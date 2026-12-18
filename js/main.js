@@ -4,14 +4,14 @@
    ========================================================================== */
 
 import * as THREE from 'three';
-import { Assets } from './assets.js?v=12';
-import { City, PALETTES } from './city.js?v=12';
-import { Hole } from './hole.js?v=12';
-import { Levels, TIERS, tierFor, tierIndex } from './levels.js?v=12';
-import { UI } from './ui.js?v=12';
-import { AudioEngine, vibrate } from './audio.js?v=12';
-import { Save } from './save.js?v=12';
-import { PowerUps, POWERUPS } from './powerups.js?v=12';
+import { Assets } from './assets.js?v=13';
+import { City, PALETTES } from './city.js?v=13';
+import { Hole } from './hole.js?v=13';
+import { Levels, TIERS, tierFor, tierIndex } from './levels.js?v=13';
+import { UI } from './ui.js?v=13';
+import { AudioEngine, vibrate } from './audio.js?v=13';
+import { Save } from './save.js?v=13';
+import { PowerUps, POWERUPS } from './powerups.js?v=13';
 
 const START_RADIUS = 0.65;
 const CAM_DIR = new THREE.Vector3(0.58, 1.02, 0.84).normalize();
@@ -561,6 +561,7 @@ class Game {
     this.hintShown = false;
     this.winTimer = 0;
     this.hits = 0;
+    this.shieldUsed = false; // Second Wind is one free hit PER LEVEL
     this.policeSpawned = false;
     this.comboWindow = 2.5 + this.save.upgradeValue('combo');
     this.hudTimer = 0;
@@ -642,9 +643,12 @@ class Game {
     const hole = this.hole;
     const city = this.city;
 
-    hole.speedMul = this.powerups.speedMul;
+    // Move Speed is a paid upgrade, so it has to reach the movement code:
+    // the power-up multiplier and the permanent one stack here.
+    const moveMul = this.powerups.speedMul * (1 + this.save.upgradeValue('speed'));
+    hole.speedMul = moveMul;
     hole.update(dt, this.input, city.bounds, {
-      speedMul: this.powerups.speedMul,
+      speedMul: moveMul,
       energyBoost: this.combo > 2 ? 0.15 : 0
     });
 

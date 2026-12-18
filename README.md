@@ -84,7 +84,9 @@ One finger is enough. The game is portrait-first but plays in landscape and on d
 
 ### Meta progression (localStorage only)
 - Coins, stars, level unlocks, win streak flame.
-- 5 permanent upgrades: Start Size, Move Speed, Magnet, Extra Time, Combo Window.
+- 7 permanent upgrades: Start Size, Move Speed, Magnet, Extra Time, Combo Window,
+  plus two that change play rather than percentages (Second Wind: one free police
+  hit per level; Wide Jaw: swallow things a quarter bigger than the hole).
 - 6 hole skins: Classic Purple, Tornado, Monster Mouth, Galaxy, Golden, Rainbow.
 - Daily challenge: one seeded city per calendar day, same for everyone, plus a
   day streak counter.
