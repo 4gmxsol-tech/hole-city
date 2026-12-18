@@ -174,7 +174,7 @@
       "name": "Rush Hour",
       "district": "downtown",
       "seed": 6066,
-      "time": 54,
+      "time": 46,
       "city": {
         "blocksX": 4,
         "blocksZ": 4,
@@ -210,7 +210,7 @@
       "name": "Big Appetite",
       "district": "downtown",
       "seed": 7077,
-      "time": 58,
+      "time": 49,
       "city": {
         "blocksX": 4,
         "blocksZ": 4,
@@ -246,7 +246,7 @@
       "name": "Demolition Day",
       "district": "downtown",
       "seed": 8088,
-      "time": 61,
+      "time": 53,
       "city": {
         "blocksX": 3,
         "blocksZ": 3,
@@ -283,7 +283,7 @@
       "name": "Point Machine",
       "district": "sunset",
       "seed": 9099,
-      "time": 53,
+      "time": 45,
       "city": {
         "blocksX": 4,
         "blocksZ": 4,
@@ -320,7 +320,7 @@
       "name": "City Eater",
       "district": "night",
       "seed": 1010,
-      "time": 62,
+      "time": 53,
       "city": {
         "blocksX": 4,
         "blocksZ": 4,
@@ -357,7 +357,7 @@
       "name": "Street Sweep",
       "district": "downtown",
       "seed": 13747,
-      "time": 64,
+      "time": 54,
       "city": {
         "blocksX": 4,
         "blocksZ": 4,
@@ -392,7 +392,7 @@
       "name": "Night Market",
       "district": "sunset",
       "seed": 14724,
-      "time": 63,
+      "time": 54,
       "city": {
         "blocksX": 4,
         "blocksZ": 4,
@@ -414,7 +414,8 @@
       "hazards": {
         "street": "press",
         "police": 2,
-        "barricades": 10
+        "barricades": 10,
+        "street2": "sweeper"
       },
       "powerups": [
         "magnet",
@@ -427,7 +428,7 @@
       "name": "Rush Hour II",
       "district": "night",
       "seed": 15701,
-      "time": 62,
+      "time": 53,
       "city": {
         "blocksX": 4,
         "blocksZ": 4,
@@ -450,7 +451,8 @@
         "street": "drag",
         "rival": true,
         "police": 2,
-        "barricades": 11
+        "barricades": 11,
+        "street2": "gate"
       },
       "powerups": [
         "magnet",
@@ -466,7 +468,7 @@
       "name": "Parking Lot",
       "district": "harbor",
       "seed": 16678,
-      "time": 61,
+      "time": 53,
       "city": {
         "blocksX": 4,
         "blocksZ": 4,
@@ -488,7 +490,8 @@
       "hazards": {
         "street": "slick",
         "police": 2,
-        "barricades": 11
+        "barricades": 11,
+        "street2": "clock"
       },
       "powerups": [
         "magnet",
@@ -504,7 +507,7 @@
       "name": "Concrete Jungle",
       "district": "park",
       "seed": 17655,
-      "time": 60,
+      "time": 51,
       "city": {
         "blocksX": 4,
         "blocksZ": 4,
@@ -526,7 +529,8 @@
       "hazards": {
         "street": "splitter",
         "police": 3,
-        "barricades": 12
+        "barricades": 12,
+        "street2": "skimmer"
       },
       "powerups": [
         "magnet",
@@ -542,7 +546,7 @@
       "name": "Harbour Wall",
       "district": "downtown",
       "seed": 18632,
-      "time": 60,
+      "time": 51,
       "city": {
         "blocksX": 4,
         "blocksZ": 4,
@@ -564,7 +568,8 @@
       "hazards": {
         "street": "skimmer",
         "police": 3,
-        "barricades": 12
+        "barricades": 12,
+        "street2": "sweeper"
       },
       "powerups": [
         "magnet",
@@ -580,7 +585,7 @@
       "name": "Neon Grid",
       "district": "sunset",
       "seed": 19609,
-      "time": 59,
+      "time": 50,
       "city": {
         "blocksX": 4,
         "blocksZ": 4,
@@ -602,7 +607,8 @@
       "hazards": {
         "street": "gate",
         "police": 3,
-        "barricades": 13
+        "barricades": 13,
+        "street2": "press"
       },
       "powerups": [
         "magnet",
@@ -618,7 +624,7 @@
       "name": "Traffic Jam",
       "district": "night",
       "seed": 20586,
-      "time": 58,
+      "time": 49,
       "city": {
         "blocksX": 5,
         "blocksZ": 5,
@@ -641,7 +647,8 @@
         "street": "clock",
         "rival": true,
         "police": 3,
-        "barricades": 13
+        "barricades": 13,
+        "street2": "slick"
       },
       "powerups": [
         "magnet",
@@ -657,7 +664,7 @@
       "name": "Skyline Row",
       "district": "harbor",
       "seed": 21563,
-      "time": 57,
+      "time": 48,
       "city": {
         "blocksX": 5,
         "blocksZ": 5,
@@ -679,7 +686,8 @@
       "hazards": {
         "street": "sweeper",
         "police": 4,
-        "barricades": 14
+        "barricades": 14,
+        "street2": "splitter"
       },
       "powerups": [
         "magnet",
@@ -695,7 +703,7 @@
       "name": "District Boss",
       "district": "park",
       "seed": 22540,
-      "time": 56,
+      "time": 48,
       "city": {
         "blocksX": 5,
         "blocksZ": 5,
@@ -717,7 +725,8 @@
       "hazards": {
         "street": "late",
         "police": 4,
-        "barricades": 14
+        "barricades": 14,
+        "street2": "gate"
       },
       "powerups": [
         "magnet",
@@ -733,7 +742,7 @@
       "name": "Old Quarter",
       "district": "downtown",
       "seed": 23517,
-      "time": 55,
+      "time": 47,
       "city": {
         "blocksX": 5,
         "blocksZ": 5,
@@ -755,7 +764,8 @@
       "hazards": {
         "street": "press",
         "police": 4,
-        "barricades": 15
+        "barricades": 15,
+        "street2": "drag"
       },
       "powerups": [
         "magnet",
@@ -771,7 +781,7 @@
       "name": "Sunset Strip",
       "district": "sunset",
       "seed": 24494,
-      "time": 54,
+      "time": 46,
       "city": {
         "blocksX": 5,
         "blocksZ": 5,
@@ -793,7 +803,8 @@
       "hazards": {
         "street": "splitter",
         "police": 4,
-        "barricades": 15
+        "barricades": 15,
+        "street2": "slick"
       },
       "powerups": [
         "magnet",
@@ -809,7 +820,7 @@
       "name": "Docklands",
       "district": "night",
       "seed": 25471,
-      "time": 53,
+      "time": 45,
       "city": {
         "blocksX": 5,
         "blocksZ": 5,
@@ -832,7 +843,8 @@
         "street": "skimmer",
         "rival": true,
         "police": 5,
-        "barricades": 16
+        "barricades": 16,
+        "street2": "clock"
       },
       "powerups": [
         "magnet",
@@ -848,7 +860,7 @@
       "name": "Inner City",
       "district": "harbor",
       "seed": 26448,
-      "time": 52,
+      "time": 45,
       "city": {
         "blocksX": 5,
         "blocksZ": 5,
@@ -870,7 +882,8 @@
       "hazards": {
         "street": "slick",
         "police": 5,
-        "barricades": 16
+        "barricades": 16,
+        "street2": "snatcher"
       },
       "powerups": [
         "magnet",
@@ -886,7 +899,7 @@
       "name": "Steel Canyon",
       "district": "park",
       "seed": 27425,
-      "time": 51,
+      "time": 43,
       "city": {
         "blocksX": 6,
         "blocksZ": 6,
@@ -908,7 +921,8 @@
       "hazards": {
         "street": "press",
         "police": 5,
-        "barricades": 17
+        "barricades": 17,
+        "street2": "sweeper"
       },
       "powerups": [
         "magnet",
@@ -924,7 +938,7 @@
       "name": "Midnight Run",
       "district": "downtown",
       "seed": 28402,
-      "time": 50,
+      "time": 42,
       "city": {
         "blocksX": 6,
         "blocksZ": 6,
@@ -946,7 +960,8 @@
       "hazards": {
         "street": "drag",
         "police": 5,
-        "barricades": 17
+        "barricades": 17,
+        "street2": "splitter"
       },
       "powerups": [
         "magnet",
@@ -962,7 +977,7 @@
       "name": "Waterfront",
       "district": "sunset",
       "seed": 29379,
-      "time": 50,
+      "time": 42,
       "city": {
         "blocksX": 6,
         "blocksZ": 6,
@@ -984,7 +999,8 @@
       "hazards": {
         "street": "snatcher",
         "police": 6,
-        "barricades": 18
+        "barricades": 18,
+        "street2": "gate"
       },
       "powerups": [
         "magnet",
@@ -1000,7 +1016,7 @@
       "name": "Tower Block",
       "district": "night",
       "seed": 30356,
-      "time": 49,
+      "time": 42,
       "city": {
         "blocksX": 6,
         "blocksZ": 6,
@@ -1023,7 +1039,8 @@
         "street": "slick",
         "rival": true,
         "police": 6,
-        "barricades": 18
+        "barricades": 18,
+        "street2": "drag"
       },
       "powerups": [
         "magnet",
@@ -1039,7 +1056,7 @@
       "name": "Final Grid",
       "district": "harbor",
       "seed": 31333,
-      "time": 48,
+      "time": 40,
       "city": {
         "blocksX": 6,
         "blocksZ": 6,
@@ -1061,7 +1078,8 @@
       "hazards": {
         "street": "drag",
         "police": 6,
-        "barricades": 19
+        "barricades": 19,
+        "street2": "clock"
       },
       "powerups": [
         "magnet",
@@ -1077,7 +1095,7 @@
       "name": "City Eater II",
       "district": "park",
       "seed": 32310,
-      "time": 47,
+      "time": 40,
       "city": {
         "blocksX": 6,
         "blocksZ": 6,
@@ -1099,7 +1117,8 @@
       "hazards": {
         "street": "late",
         "police": 6,
-        "barricades": 19
+        "barricades": 19,
+        "street2": "press"
       },
       "powerups": [
         "magnet",

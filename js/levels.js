@@ -101,7 +101,7 @@ export class Levels {
     const district = ch.districts[n % ch.districts.length];
     const step = (n - 1) % 10;
 
-    const time = Math.max(45, Math.min(95, Math.round(78 - d * 4 + (breather ? 9 : 0))));
+    const time = Math.max(36, Math.min(90, Math.round(70 - d * 4.4 + (breather ? 7 : 0))));
     const size = Math.min(6, 3 + Math.floor(d / 2));
 
     // goals are set as a share of what the city actually contains, and the clamp in
@@ -110,7 +110,7 @@ export class Levels {
     // the share creeps up with the level number so the endless tail keeps getting harder.
     const type = step % 2 === 0 ? 'objects' : 'cars';
     const size2 = size * size;
-    const share = Math.min(0.56, 0.42 + Math.max(0, n - 30) * 0.0035) * (boss ? 1.06 : 1);
+    const share = Math.min(0.58, 0.47 + Math.max(0, n - 30) * 0.0035) * (boss ? 1.06 : 1);
     const goal = type === 'cars'
       ? { type: 'cars', share, count: Math.round(6.4 * size2 * share), icon: 'car', label: 'Cars' }
       : { type: 'objects', share, count: Math.round(17 * size2 * share), icon: 'dot', label: 'Objects' };
@@ -126,8 +126,10 @@ export class Levels {
       time: time,
       hazards: {
         // The endless tail keeps the street hazards from the hand-tuned run: one
-        // per level from 6 up, gentle on breathers, nastier on chapter bosses.
+        // per level from 6 up, a second one from 12 up, gentle on breathers,
+        // nastier on chapter bosses.
         street: streetHazardFor(n, boss, breather),
+        street2: n >= 12 ? streetHazardFor(n + 4, boss, breather) : undefined,
         police: Math.min(6, 2 + Math.floor(d / 1.2) + (boss ? 1 : 0)),
         barricades: Math.min(20, 8 + Math.round(d * 1.6))
       },

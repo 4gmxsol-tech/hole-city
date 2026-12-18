@@ -557,7 +557,7 @@ class Game {
     this.city = new City(this.scene, this.assets);
     this.city.build(this.level, mulberry(this.level.seed || n * 977), { low: this.quality === 'low' });
     this.city.rival = !this.isDaily && !this.isEndless && this.level.hazards?.rival ? createRival(this.city) : null;
-    this.city.streetHazards = !this.isDaily && !this.isEndless ? buildStreetHazards(this.city, this.level.hazards?.street) : [];
+    this.city.streetHazards = !this.isDaily && !this.isEndless ? buildStreetHazards(this.city, this.level.hazards?.street, this.level.hazards?.street2) : [];
     this.hazardSlowUntil = 0;
     this.hazardClockUntil = 0;
     this.hazardSlick = false;

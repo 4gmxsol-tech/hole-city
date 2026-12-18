@@ -198,7 +198,7 @@ function makeSnatcher(city,h,k) {
   h.mark=k.ring(h.group,1.45,.10,AMBER,10);h.mark.visible=false;
 }
 // The crane needs something to grab: park it beside real street furniture.
-function chooseGrabAnchor(city) {
+function chooseGrabAnchor(city,avoid) {
   const b=city.bounds;
   const near=(x,z)=>x<b.minX+2||x>b.maxX-2||z<b.minZ+2||z>b.maxZ-2||city.nearBuilding(x,z,2.7);
   const d0=(p)=>Math.hypot(p.x-city.startPoint.x,p.z-city.startPoint.z);
@@ -213,6 +213,7 @@ function chooseGrabAnchor(city) {
       const d=Math.hypot(x-city.startPoint.x,z-city.startPoint.z);
       if(d<14||d>46)continue;
       if(city.rival&&Math.hypot(x-city.rival.x,z-city.rival.z)<16)continue;
+      if(avoid&&Math.hypot(x-avoid.x,z-avoid.z)<18)continue;
       const rank=Math.abs(d-26);
       if(!best||rank<best.rank)best={x,z,yaw:Math.atan2(o.x-x,o.z-z),rank};
     }
@@ -221,7 +222,7 @@ function chooseGrabAnchor(city) {
 }
 
 // Center of one road segment, away from the start and from vanilla barricade intersections.
-function chooseAnchor(city,kind) {
+function chooseAnchor(city,kind,avoid) {
   const {roadX,roadZ,blockX,blockZ}=city.layout;
   const out=[];
   // Road centres at block corners plus half-block steps, so a hazard can sit
@@ -238,6 +239,7 @@ function chooseAnchor(city,kind) {
     const d=Math.hypot(p.x-city.startPoint.x,p.z-city.startPoint.z);
     if(d<11||d>50)continue;
     if(city.rival&&Math.hypot(p.x-city.rival.x,p.z-city.rival.z)<18)continue;
+    if(avoid&&Math.hypot(p.x-avoid.x,p.z-avoid.z)<18)continue;
     if(city.nearBuilding(p.x,p.z,3.7))continue;
     const congestion=city.objects.filter(o=>!o.driving&&Math.hypot(o.x-p.x,o.z-p.z)<3.8).length;
     // Hazards are only felt if they sit where the eating actually happens.
@@ -252,16 +254,29 @@ function chooseAnchor(city,kind) {
   return best;
 }
 
-export function buildStreetHazards(city, id) {
-  const make={gate:makeGate,sweeper:makeSweeper,skimmer:makeSkimmer,clock:makeClock,splitter:makeSplitter,late:makeLate,press:makePress,slick:makeSlick,snatcher:makeSnatcher,drag:makeDrag}[id];
-  if(!make)return [];
-  const anchor=id==='snatcher'?chooseGrabAnchor(city):chooseAnchor(city,id);
-  if(!anchor)return [];
-  const group=new THREE.Group();group.name='Street hazard: '+id;city.group.add(group);
-  const h={...anchor,id,group,homeX:anchor.x,homeZ:anchor.z,lastHit:-100,warned:false,hits:0,lastLoss:0,phase:'wait'};
+const MAKERS={gate:makeGate,sweeper:makeSweeper,skimmer:makeSkimmer,clock:makeClock,splitter:makeSplitter,late:makeLate,press:makePress,slick:makeSlick,snatcher:makeSnatcher,drag:makeDrag};
+
+function buildOne(city,kind,avoid){
+  const make=MAKERS[kind];
+  if(!make)return null;
+  const anchor=kind==='snatcher'?chooseGrabAnchor(city,avoid):chooseAnchor(city,kind,avoid);
+  if(!anchor)return null;
+  const group=new THREE.Group();group.name='Street hazard: '+kind;city.group.add(group);
+  const h={...anchor,id:kind,group,homeX:anchor.x,homeZ:anchor.z,lastHit:-100,warned:false,hits:0,lastLoss:0,phase:'wait'};
   h.group.position.set(h.x,0,h.z);h.group.rotation.y=h.yaw;
   make(city,h,kit(city));
-  return [h];
+  return h;
+}
+
+export function buildStreetHazards(city, id, id2) {
+  const out=[];
+  const first=buildOne(city,id,null);
+  if(first)out.push(first);
+  if(id2&&id2!==id){
+    const second=buildOne(city,id2,first?{x:first.x,z:first.z}:null);
+    if(second)out.push(second);
+  }
+  return out;
 }
 
 function tell(game, key, amount, seconds = 1.35) {
