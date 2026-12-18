@@ -412,9 +412,14 @@ body {
   font-weight: 900;
   font-size: 14px;
   padding: 8px 16px;
-  border-radius: 99px;
+  border-radius: 18px;
   animation: toastIn 0.25s ease;
-  white-space: nowrap;
+  /* a long hint used to run off both sides of a phone screen: wrap instead */
+  white-space: normal;
+  text-align: center;
+  line-height: 1.35;
+  width: max-content;
+  max-width: min(92vw, 420px);
 }
 @keyframes toastIn { from { opacity: 0; transform: translate(-50%, 8px); } to { opacity: 1; transform: translate(-50%, 0); } }
 
