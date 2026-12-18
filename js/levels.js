@@ -3,7 +3,7 @@
    endless generator and the daily challenge.
    ========================================================================== */
 
-import { fetchJson } from './net.js?v=54';
+import { fetchJson } from './net.js?v=60';
 
 export function mulberry32(seed) {
   let a = seed >>> 0;
@@ -90,20 +90,16 @@ export class Levels {
     const time = Math.max(45, Math.min(95, Math.round(78 - d * 4 + (breather ? 9 : 0))));
     const size = Math.min(6, 3 + Math.floor(d / 2));
 
-    // goals scale off the clock and the difficulty number, not off a table
-    const type = boss ? 'building' : ['objects', 'cars', 'size', 'points'][step % 4];
-    let goal;
-    if (type === 'cars') {
-      goal = { type: 'cars', count: Math.round(time * (0.5 + 0.04 * d)), icon: 'car', label: 'Cars' };
-    } else if (type === 'size') {
-      goal = { type: 'size', tier: Math.min(5, 2 + Math.floor(d / 1.6)), icon: 'size', label: 'Grow' };
-    } else if (type === 'points') {
-      goal = { type: 'points', count: Math.round((1700 + 420 * d) / 50) * 50, icon: 'star', label: 'Points' };
-    } else if (type === 'building') {
-      goal = { type: 'building', count: Math.max(1, Math.round(time * 0.44 + d * 1.7)), icon: 'tower', label: 'Towers' };
-    } else {
-      goal = { type: 'objects', count: Math.round(time * (1.45 + 0.1 * d)), icon: 'dot', label: 'Objects' };
-    }
+    // goals are set as a share of what the city actually contains, and the clamp in
+    // main.js turns that share into a count once the city is built. a fixed number cannot
+    // work here: the same count is a gift on a packed map and impossible on a thin one.
+    // the share creeps up with the level number so the endless tail keeps getting harder.
+    const type = step % 2 === 0 ? 'objects' : 'cars';
+    const size2 = size * size;
+    const share = Math.min(0.56, 0.42 + Math.max(0, n - 30) * 0.0035) * (boss ? 1.06 : 1);
+    const goal = type === 'cars'
+      ? { type: 'cars', share, count: Math.round(6.4 * size2 * share), icon: 'car', label: 'Cars' }
+      : { type: 'objects', share, count: Math.round(17 * size2 * share), icon: 'dot', label: 'Objects' };
 
     return {
       id: n,

@@ -4,14 +4,14 @@
    ========================================================================== */
 
 import * as THREE from 'three';
-import { Assets } from './assets.js?v=54';
-import { City, PALETTES } from './city.js?v=54';
-import { Hole } from './hole.js?v=54';
-import { Levels, TIERS, tierFor, tierIndex } from './levels.js?v=54';
-import { UI } from './ui.js?v=54';
-import { AudioEngine, vibrate } from './audio.js?v=54';
-import { Save } from './save.js?v=54';
-import { PowerUps, POWERUPS } from './powerups.js?v=54';
+import { Assets } from './assets.js?v=60';
+import { City, PALETTES } from './city.js?v=60';
+import { Hole } from './hole.js?v=60';
+import { Levels, TIERS, tierFor, tierIndex } from './levels.js?v=60';
+import { UI } from './ui.js?v=60';
+import { AudioEngine, vibrate } from './audio.js?v=60';
+import { Save } from './save.js?v=60';
+import { PowerUps, POWERUPS } from './powerups.js?v=60';
 
 const START_RADIUS = 0.65;
 const CAM_DIR = new THREE.Vector3(0.58, 1.02, 0.84).normalize();
@@ -648,6 +648,14 @@ class Game {
     const g = this.level && this.level.goal;
     if (!g || !this.city) return;
     const objs = this.city.objects;
+    if (typeof g.share === 'number' && g.share > 0) {
+      // generated levels: the count is a share of what this city actually holds
+      const denom = g.type === 'cars'
+        ? objs.filter((o) => o.category === 'car').length
+        : objs.length;
+      g.count = Math.max(1, Math.round(denom * g.share));
+      return;
+    }
     if (g.type === 'cars') {
       const have = objs.filter((o) => o.category === 'car').length;
       g.count = Math.max(1, Math.min(g.count, Math.floor(have * 0.7)));
