@@ -1,0 +1,333 @@
+/* ==========================================================================
+   ui.js - DOM overlay: HUD, screens, floating text, lists, EN/AR text.
+   ========================================================================== */
+
+const TEXT = {
+  en: {
+    tagline: 'Eat the city. Grow the hole.',
+    play: 'PLAY', level: 'Level', map: 'Levels', skins: 'Skins', upgrades: 'Upgrades',
+    daily: 'Daily', paused: 'Paused', resume: 'Resume', restart: 'Restart', home: 'Home',
+    levelClear: 'Level clear!', coins: 'coins', score: 'Score', next: 'Next level',
+    keepEating: 'Keep eating (+15s)', doubleCoins: 'Double coins (ad)',
+    soClose: 'So close!', retry: 'Retry', extraTime: '+10 seconds (ad)',
+    settings: 'Settings', sound: 'Sound', music: 'Music', vibration: 'Vibration',
+    quality: 'Graphics', language: 'Language', reset: 'Reset progress', done: 'Done',
+    dragToMove: 'Drag to move', dayStreak: 'day streak', playDaily: "Play today's city",
+    close: 'Close', stubNote: 'Ads are not connected in this version. This is a stub - here is the reward anyway.',
+    nice: 'Nice', tip1: 'Swallow everything smaller than you.', tip2: 'Chain swallows for combo points.',
+    tip3: 'Grow big enough and the buildings are on the menu.', timeUp: "Time's up!",
+    growFirst: 'Grow bigger first!', notEnough: 'Not enough coins', locked: 'Locked',
+    buy: 'Buy', equip: 'Equip', equipped: 'Equipped', maxed: 'MAX', upgrade: 'Upgrade'
+  },
+  ar: {
+    tagline: 'كُل المدينة. كبّر الحفرة.',
+    play: 'العب', level: 'المرحلة', map: 'المراحل', skins: 'الأشكال', upgrades: 'الترقيات',
+    daily: 'اليومي', paused: 'إيقاف مؤقت', resume: 'متابعة', restart: 'إعادة', home: 'الرئيسية',
+    levelClear: 'أحسنت!', coins: 'عملة', score: 'النقاط', next: 'المرحلة التالية',
+    keepEating: 'واصل الأكل (+١٥ ثانية)', doubleCoins: 'ضاعف العملات (إعلان)',
+    soClose: 'قريب جداً!', retry: 'حاول مرة أخرى', extraTime: '+١٠ ثوانٍ (إعلان)',
+    settings: 'الإعدادات', sound: 'الصوت', music: 'الموسيقى', vibration: 'الاهتزاز',
+    quality: 'الرسومات', language: 'اللغة', reset: 'مسح التقدم', done: 'تم',
+    dragToMove: 'اسحب للتحرك', dayStreak: 'يوم متتالي', playDaily: 'العب مدينة اليوم',
+    close: 'إغلاق', stubNote: 'الإعلانات غير موصولة في هذه النسخة. هذه محاكاة فقط - وخُذ المكافأة.',
+    nice: 'تمام', tip1: 'ابلع كل شيء أصغر منك.', tip2: 'سلسل البلع لتحصل على كومبو.',
+    tip3: 'كبّر الحفرة لتبلع المباني.', timeUp: 'انتهى الوقت!',
+    growFirst: 'كبّر الحفرة أولاً!', notEnough: 'لا توجد عملات كافية', locked: 'مقفل',
+    buy: 'شراء', equip: 'استخدام', equipped: 'مُستخدم', maxed: 'الأقصى', upgrade: 'ترقية'
+  }
+};
+
+import { UPGRADES, SKINS } from './save.js';
+import { POWERUPS } from './powerups.js';
+
+// Inline SVG icons: no emoji fonts, no image files, crisp at every size.
+const SVG = {
+  dot: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7" fill="currentColor"/></svg>',
+  star: '<svg viewBox="0 0 24 24"><path d="M12 2l3 6.6 7 .9-5.1 4.9 1.3 7L12 18l-6.2 3.4 1.3-7L2 9.5l7-.9z" fill="currentColor"/></svg>',
+  car: '<svg viewBox="0 0 24 24"><path d="M4 15l1.6-5.2A2 2 0 017.5 8h9a2 2 0 011.9 1.4L20 15v4h-3v-2H7v2H4z" fill="currentColor"/><circle cx="7.5" cy="15" r="1.3" fill="#182046"/><circle cx="16.5" cy="15" r="1.3" fill="#182046"/></svg>',
+  tower: '<svg viewBox="0 0 24 24"><path d="M6 22V4h9v18z" fill="currentColor"/><path d="M15 22V9h3v13z" fill="currentColor" opacity=".7"/><g fill="#182046"><rect x="8" y="6" width="2" height="2"/><rect x="11" y="6" width="2" height="2"/><rect x="8" y="10" width="2" height="2"/><rect x="11" y="10" width="2" height="2"/><rect x="8" y="14" width="2" height="2"/><rect x="11" y="14" width="2" height="2"/></g></svg>',
+  size: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7v10M7 12h10" stroke="currentColor" stroke-width="2"/></svg>',
+  magnet: '<svg viewBox="0 0 24 24"><path d="M5 3h5v9a2 2 0 004 0V3h5v9a7 7 0 01-14 0z" fill="currentColor"/><rect x="5" y="3" width="5" height="3" fill="#ffc93c"/><rect x="14" y="3" width="5" height="3" fill="#ffc93c"/></svg>',
+  speed: '<svg viewBox="0 0 24 24"><path d="M3 5l7 7-7 7M11 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  freeze: '<svg viewBox="0 0 24 24"><g stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 2v20M2 12h20M5 5l14 14M19 5L5 19"/><path d="M9.5 4.5L12 6l2.5-1.5M9.5 19.5L12 18l2.5 1.5"/></g></svg>',
+  lightning: '<svg viewBox="0 0 24 24"><path d="M13 2L4 14h6l-1 8 9-12h-6z" fill="currentColor"/></svg>',
+  compass: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 8.5l-2.2 5.3-5.3 2.2 2.2-5.3z" fill="currentColor"/></svg>'
+};
+const ICONS = { dot: 'dot', car: 'car', tower: 'tower', size: 'size', star: 'star' };
+
+export class UI {
+  constructor() {
+    this.screens = {};
+    document.querySelectorAll('.screen').forEach((s) => { this.screens[s.dataset.screen] = s; });
+    this.current = null;
+    this.lang = 'en';
+    this.fx = document.getElementById('fx');
+    this.puSignature = '';
+    this.tipIndex = 0;
+  }
+
+  t(key) {
+    return (TEXT[this.lang] && TEXT[this.lang][key]) || TEXT.en[key] || key;
+  }
+
+  setLang(lang) {
+    this.lang = lang === 'ar' ? 'ar' : 'en';
+    document.documentElement.lang = this.lang;
+    document.documentElement.dir = this.lang === 'ar' ? 'rtl' : 'ltr';
+    document.querySelectorAll('[data-i18n]').forEach((el) => {
+      const k = el.dataset.i18n;
+      const v = this.t(k);
+      if (v) el.textContent = v;
+    });
+  }
+
+  show(name) {
+    for (const [key, el] of Object.entries(this.screens)) {
+      if (key === name) el.classList.remove('hidden');
+      else el.classList.add('hidden');
+    }
+    this.current = name;
+  }
+
+  hide(name) { if (this.screens[name]) this.screens[name].classList.add('hidden'); }
+
+  isOpen(name) { return this.current === name; }
+
+  setLoading(p) {
+    const fill = document.getElementById('load-fill');
+    if (fill) fill.style.width = Math.round(6 + p * 94) + '%';
+  }
+
+  setLoadTip(text) {
+    const el = document.getElementById('load-tip');
+    if (el) el.textContent = text;
+  }
+
+  // --- home ---------------------------------------------------------------
+  setHome(save) {
+    const coins = document.getElementById('home-coins');
+    if (coins) coins.textContent = save.coins.toLocaleString();
+    const lvl = document.getElementById('home-level');
+    if (lvl) lvl.textContent = save.data.level;
+    const stars = document.getElementById('home-stars');
+    if (stars) stars.innerHTML = this.starsHTML(save.levelStars(save.data.level), 3);
+    const streak = document.getElementById('home-streak');
+    const sn = document.getElementById('home-streak-n');
+    if (streak && sn) {
+      if (save.data.daily.streak > 0) { streak.classList.remove('hidden'); sn.textContent = save.data.daily.streak; }
+      else streak.classList.add('hidden');
+    }
+  }
+
+  starsHTML(n, total = 3) {
+    let out = '';
+    for (let i = 0; i < total; i++) out += `<i class="${i < n ? 'on' : ''}">★</i>`;
+    return out;
+  }
+
+  // --- HUD ----------------------------------------------------------------
+  setHUD({ level, stars, time, goal, goalValue, goalTotal, tier, tierProgress }) {
+    const lv = document.getElementById('hud-level');
+    if (lv) lv.textContent = level;
+    const st = document.getElementById('hud-stars');
+    if (st) st.innerHTML = this.starsHTML(stars || 0, 3);
+    this.updateTimer(time);
+    if (goal) this.updateGoal(goal, goalValue, goalTotal);
+    if (tier) this.updateSize(tier, tierProgress);
+  }
+
+  updateTimer(seconds, danger) {
+    const t = document.getElementById('timer-text');
+    const pill = document.getElementById('timer');
+    if (!t) return;
+    const s = Math.max(0, Math.ceil(seconds));
+    const m = Math.floor(s / 60);
+    t.textContent = `${m}:${String(s % 60).padStart(2, '0')}`;
+    const isDanger = danger ?? s <= 10;
+    if (pill) pill.classList.toggle('danger', isDanger && s > 0);
+  }
+
+  updateGoal(goal, value, total) {
+    const icon = document.getElementById('goal-icon');
+    const label = document.getElementById('goal-label');
+    const count = document.getElementById('goal-count');
+    const fill = document.getElementById('goal-fill');
+    if (icon) icon.innerHTML = SVG[ICONS[goal.icon] || 'dot'] || SVG.dot;
+    if (label) label.textContent = goal.label || '';
+    const v = Math.min(value, total);
+    if (count) count.textContent = `${Math.floor(v)}/${total}`;
+    if (fill) fill.style.width = Math.min(100, (v / Math.max(1, total)) * 100) + '%';
+  }
+
+  updateSize(tierName, progress) {
+    const label = document.getElementById('size-label');
+    const fill = document.getElementById('size-fill');
+    if (label) label.textContent = tierName;
+    if (fill) fill.style.height = Math.round(6 + Math.min(1, Math.max(0, progress)) * 94) + '%';
+  }
+
+  updateCombo(mult, pct) {
+    const wrap = document.getElementById('combo-wrap');
+    const text = document.getElementById('combo-text');
+    const fill = document.getElementById('combo-fill');
+    if (!wrap) return;
+    if (mult > 1 && pct > 0) {
+      wrap.classList.add('on');
+      text.textContent = `COMBO x${mult}`;
+      fill.style.width = Math.round(pct * 100) + '%';
+    } else {
+      wrap.classList.remove('on');
+    }
+  }
+
+  renderPowerups(list, counts, active, remaining) {
+    const host = document.getElementById('powerups');
+    if (!host) return;
+    const sig = list.map((id) => `${id}:${counts[id] || 0}:${active[id] ? 1 : 0}`).join('|');
+    if (sig !== this.puSignature) {
+      this.puSignature = sig;
+      host.innerHTML = list.map((id) => {
+        const def = this._puDef(id);
+        const n = counts[id] || 0;
+        const on = active[id];
+        return `<button class="pu ${on ? 'active' : ''} ${n <= 0 && !on ? 'empty' : ''}" data-act="powerup" data-id="${id}" aria-label="${def.name}">
+          <span class="ring"></span>${SVG[id] || ''}<span class="n">${n}</span></button>`;
+      }).join('');
+    }
+    // refresh counts cheaply
+    host.querySelectorAll('.pu').forEach((b) => {
+      const id = b.dataset.id;
+      const n = counts[id] || 0;
+      const el = b.querySelector('.n');
+      if (el) el.textContent = n;
+      b.classList.toggle('empty', n <= 0 && !active[id]);
+      b.classList.toggle('active', !!active[id]);
+    });
+  }
+
+  _puDef(id) {
+    return POWERUPS[id] || { icon: '?', name: id };
+  }
+
+  tutorial(on) {
+    const el = document.getElementById('tutorial');
+    if (!el) return;
+    el.classList.toggle('hidden', !on);
+  }
+
+  toast(msg, ms = 1500) {
+    const el = document.getElementById('toast');
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.remove('hidden');
+    clearTimeout(this._toastT);
+    this._toastT = setTimeout(() => el.classList.add('hidden'), ms);
+  }
+
+  // --- floating text ------------------------------------------------------
+  floatAt(text, x, y, cls = '') {
+    const d = document.createElement('div');
+    d.className = 'float-pt ' + cls;
+    d.textContent = text;
+    d.style.left = x + 'px';
+    d.style.top = y + 'px';
+    this.fx.appendChild(d);
+    d.addEventListener('animationend', () => d.remove());
+    if (this.fx.childElementCount > 40) this.fx.firstElementChild.remove();
+  }
+
+  clearFx() { this.fx.innerHTML = ''; }
+
+  // --- win / lose ---------------------------------------------------------
+  showWin({ stars, coins, score }) {
+    const st = document.getElementById('win-stars');
+    if (st) st.innerHTML = this.starsHTML(stars, 3);
+    const c = document.getElementById('win-coins');
+    if (c) c.textContent = coins;
+    const s = document.getElementById('win-score');
+    if (s) s.textContent = score.toLocaleString();
+    this.show('win');
+  }
+
+  showLose({ progress, total }) {
+    const p = document.getElementById('lose-progress');
+    const f = document.getElementById('lose-fill');
+    const title = document.getElementById('lose-title');
+    if (title) title.textContent = this.t('timeUp');
+    if (p) p.textContent = `${Math.min(progress, total)}/${total}`;
+    if (f) f.style.width = Math.min(100, (progress / Math.max(1, total)) * 100) + '%';
+    this.show('lose');
+  }
+
+  // --- meta screens -------------------------------------------------------
+  renderUpgrades(save) {
+    const host = document.getElementById('upgrade-list');
+    const coins = document.getElementById('upg-coins');
+    if (coins) coins.textContent = save.coins.toLocaleString();
+    if (!host) return;
+    host.innerHTML = UPGRADES.map((u) => {
+      const lvl = save.upgradeLevel(u.id);
+      const maxed = lvl >= u.max;
+      const cost = maxed ? 0 : (u.base * Math.pow(u.growth, lvl) / 10);
+      const c = Math.round(cost) * 10;
+      return `<div class="upg">
+        <div class="uic">${u.icon}</div>
+        <div class="info"><b>${u.name}</b><small>${u.desc}</small><span class="lvl">Lv ${lvl}/${u.max}</span></div>
+        <button data-act="buyUpgrade" data-id="${u.id}" ${maxed || save.coins < c ? 'disabled' : ''}>${maxed ? this.t('maxed') : '◉ ' + c}</button>
+      </div>`;
+    }).join('');
+  }
+
+  renderSkins(save) {
+    const host = document.getElementById('skin-grid');
+    const coins = document.getElementById('skin-coins');
+    if (coins) coins.textContent = save.coins.toLocaleString();
+    if (!host) return;
+    host.innerHTML = SKINS.map((s) => {
+      const owned = save.ownsSkin(s.id);
+      const equipped = save.data.skins.equipped === s.id;
+      const stars = save.totalStars();
+      const can = owned || (stars >= s.stars && save.coins >= s.cost);
+      return `<div class="skin ${equipped ? 'selected' : ''} ${can ? '' : 'locked'}" data-act="skin" data-id="${s.id}">
+        <div class="swatch" style="background: radial-gradient(circle at 50% 50%, ${s.core} 0 45%, ${s.glow} 62%, ${s.rim} 78%, ${s.rim2} 86%, transparent 90%)"></div>
+        <b>${s.name}</b>
+        <small>${equipped ? this.t('equipped') : owned ? this.t('equip') : (s.stars > stars ? `★ ${s.stars}` : `◉ ${s.cost}`)}</small>
+      </div>`;
+    }).join('');
+  }
+
+  renderMap(levels, save) {
+    const host = document.getElementById('map-path');
+    const stars = document.getElementById('map-stars');
+    if (stars) stars.textContent = save.totalStars();
+    if (!host) return;
+    const total = Math.max(24, save.data.level + 6);
+    const items = [];
+    for (let i = 1; i <= total; i++) {
+      const unlocked = i <= save.data.level;
+      const st = save.levelStars(i);
+      const name = i <= 10 ? levels[i - 1].name : `District ${i}`;
+      items.push(`<div class="map-node ${unlocked ? '' : 'locked'} ${i === save.data.level ? 'current' : ''}" data-act="playLevel" data-id="${i}">
+        <span class="num">${i}</span><span class="nm">${name}</span><span class="st">${'★'.repeat(st)}${'☆'.repeat(3 - st)}</span>
+      </div>`);
+    }
+    host.innerHTML = items.join('');
+  }
+
+  setDaily(streak, done) {
+    const el = document.getElementById('daily-streak');
+    if (el) el.textContent = streak;
+    const sub = document.getElementById('daily-sub');
+    if (sub) sub.textContent = done ? 'Today is done. Come back tomorrow for a new city.' : 'One seeded city per day. Same city for everyone.';
+  }
+
+  setSettings(settings) {
+    document.querySelectorAll('[data-toggle="sound"]').forEach((b) => b.classList.toggle('on', !!settings.sound));
+    document.querySelectorAll('[data-toggle="music"]').forEach((b) => b.classList.toggle('on', !!settings.music));
+    document.querySelectorAll('[data-toggle="vibration"]').forEach((b) => b.classList.toggle('on', !!settings.vibration));
+    const q = document.querySelector('[data-toggle="quality"] b');
+    if (q) q.textContent = settings.quality === 'low' ? 'Low' : settings.quality === 'high' ? 'High' : 'Auto';
+    const l = document.querySelector('[data-toggle="lang"] b');
+    if (l) l.textContent = settings.lang === 'ar' ? 'AR' : 'EN';
+  }
+}

@@ -1,0 +1,139 @@
+/* ==========================================================================
+   assets.js - manifest, GLB loading, normalisation and procedural fallbacks.
+   Every model comes from a CC0 Kenney kit (see CREDITS.md). If a file is
+   missing or fails to load we build a coloured primitive of the same size
+   class, so the city never breaks because of an asset.
+   ========================================================================== */
+
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+const FALLBACK_COLORS = ['#e2725f', '#5f86d9', '#63bf8a', '#d9a95f', '#a97fd9', '#5fb8c8'];
+
+export class Assets {
+  constructor() {
+    this.entries = [];
+    this.byId = new Map();
+    this.templates = new Map();
+    this.failed = new Set();
+    this.loader = new GLTFLoader();
+    this.sizeClasses = [];
+  }
+
+  async load(onProgress) {
+    const res = await fetch('data/assets.json', { cache: 'no-cache' });
+    if (!res.ok) throw new Error('assets.json ' + res.status);
+    const data = await res.json();
+    this.sizeClasses = data.sizeClasses || [];
+    this.entries = data.assets || [];
+    this.entries.forEach((e) => this.byId.set(e.id, e));
+
+    let done = 0;
+    const total = this.entries.length;
+    await Promise.all(this.entries.map(async (entry) => {
+      try {
+        const gltf = await this.loader.loadAsync(entry.file);
+        this.templates.set(entry.id, this.prepare(gltf.scene, entry));
+      } catch (err) {
+        this.failed.add(entry.id);
+        console.warn('[assets] missing model, using fallback:', entry.id, entry.file);
+      }
+      done++;
+      if (onProgress) onProgress(done / total);
+    }));
+  }
+
+  prepare(scene, entry) {
+    const root = new THREE.Group();
+    root.name = entry.id;
+    const inner = scene;
+
+    let rotY = entry.rotY || 0;
+    inner.rotation.y = rotY;
+    inner.updateMatrixWorld(true);
+    let box = new THREE.Box3().setFromObject(inner);
+    const size = box.getSize(new THREE.Vector3());
+
+    // Cars and trucks from Kenney are modelled along X. Turn them so the long
+    // axis runs along Z (the direction of the roads).
+    if ((entry.category === 'car' || entry.category === 'truck') && size.x > size.z) {
+      rotY += Math.PI / 2;
+      inner.rotation.y = rotY;
+      inner.updateMatrixWorld(true);
+      box = new THREE.Box3().setFromObject(inner);
+    }
+
+    const s = box.getSize(new THREE.Vector3());
+    const scale = entry.footprint / Math.max(0.001, Math.max(s.x, s.z));
+    inner.scale.setScalar(scale);
+    inner.updateMatrixWorld(true);
+
+    box = new THREE.Box3().setFromObject(inner);
+    const center = box.getCenter(new THREE.Vector3());
+    inner.position.x -= center.x;
+    inner.position.z -= center.z;
+    inner.position.y -= box.min.y;
+
+    inner.traverse((node) => {
+      if (!node.isMesh) return;
+      node.castShadow = entry.sizeClass >= 2;
+      node.receiveShadow = false;
+      node.frustumCulled = true;
+      const mats = Array.isArray(node.material) ? node.material : [node.material];
+      for (const mat of mats) {
+        if (!mat) continue;
+        if (mat.map) {
+          mat.map.colorSpace = THREE.SRGBColorSpace;
+          mat.map.magFilter = THREE.NearestFilter;
+          mat.map.minFilter = THREE.LinearMipmapLinearFilter;
+        }
+        mat.roughness = Math.min(1, (mat.roughness ?? 0.8) + 0.1);
+        mat.metalness = 0;
+      }
+    });
+
+    root.add(inner);
+    root.userData.height = box.max.y - box.min.y;
+    return root;
+  }
+
+  fallbackMesh(entry, index = 0) {
+    const fb = entry.fallback || {};
+    const size = fb.size || [entry.footprint, entry.footprint, entry.footprint];
+    const color = new THREE.Color(fb.color || FALLBACK_COLORS[index % FALLBACK_COLORS.length]);
+    let geo;
+    switch (fb.shape) {
+      case 'cylinder':
+        geo = new THREE.CylinderGeometry(size[0] / 2, size[0] / 2, size[1], 10);
+        break;
+      case 'cone':
+        geo = new THREE.ConeGeometry(size[0] / 2, size[1], 10);
+        break;
+      default:
+        geo = new THREE.BoxGeometry(size[0], size[1], size[2]);
+    }
+    const mat = new THREE.MeshStandardMaterial({ color, roughness: 0.85, metalness: 0, flatShading: true });
+    const mesh = new THREE.Mesh(geo, mat);
+    mesh.position.y = size[1] / 2;
+    mesh.castShadow = entry.sizeClass >= 2;
+    const g = new THREE.Group();
+    g.add(mesh);
+    g.userData.fallback = true;
+    g.userData.height = size[1];
+    return g;
+  }
+
+  /** A fresh clone (shared geometry/materials) or a procedural fallback. */
+  create(entry, index = 0) {
+    const tpl = this.templates.get(entry.id);
+    if (!tpl) return this.fallbackMesh(entry, index);
+    const g = tpl.clone(true);
+    g.userData.height = tpl.userData.height;
+    return g;
+  }
+
+  get(id) { return this.byId.get(id); }
+
+  get loadedCount() { return this.templates.size; }
+  get failedIds() { return [...this.failed]; }
+}

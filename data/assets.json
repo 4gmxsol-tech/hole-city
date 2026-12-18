@@ -1,0 +1,798 @@
+{
+  "version": 1,
+  "note": "Every swallowable object is data-driven. footprint = world-space diameter (max of X and Z) the model is normalised to; sizeClass drives the hole radius needed to swallow it. All models are CC0 from Kenney (see CREDITS.md).",
+  "sizeClasses": [
+    {
+      "id": 1,
+      "name": "Tiny",
+      "required": 0.55,
+      "weight": 1
+    },
+    {
+      "id": 2,
+      "name": "Small",
+      "required": 1.0,
+      "weight": 3
+    },
+    {
+      "id": 3,
+      "name": "Medium",
+      "required": 1.75,
+      "weight": 8
+    },
+    {
+      "id": 4,
+      "name": "Large",
+      "required": 3.0,
+      "weight": 22
+    },
+    {
+      "id": 5,
+      "name": "Huge",
+      "required": 5.0,
+      "weight": 70
+    }
+  ],
+  "assets": [
+    {
+      "id": "tower_a",
+      "file": "assets/models/city/building-a.glb",
+      "category": "building",
+      "sizeClass": 5,
+      "footprint": 8.5,
+      "points": 500,
+      "coins": 40,
+      "rotY": 0,
+      "swallowable": true,
+      "fallback": {
+        "shape": "box",
+        "color": "#e2725f",
+        "size": [
+          8.5,
+          15,
+          8.5
+        ]
+      }
+    },
+    {
+      "id": "tower_b",
+      "file": "assets/models/city/building-b.glb",
+      "category": "building",
+      "sizeClass": 5,
+      "footprint": 8.5,
+      "points": 500,
+      "coins": 40,
+      "rotY": 0,
+      "swallowable": true,
+      "fallback": {
+        "shape": "box",
+        "color": "#5f86d9",
+        "size": [
+          8.5,
+          14,
+          8.5
+        ]
+      }
+    },
+    {
+      "id": "tower_c",
+      "file": "assets/models/city/building-c.glb",
+      "category": "building",
+      "sizeClass": 5,
+      "footprint": 7.5,
+      "points": 500,
+      "coins": 40,
+      "rotY": 0,
+      "swallowable": true,
+      "fallback": {
+        "shape": "box",
+        "color": "#63bf8a",
+        "size": [
+          7.5,
+          12,
+          7.5
+        ]
+      }
+    },
+    {
+      "id": "tower_d",
+      "file": "assets/models/city/building-d.glb",
+      "category": "building",
+      "sizeClass": 5,
+      "footprint": 9.0,
+      "points": 500,
+      "coins": 40,
+      "rotY": 0,
+      "swallowable": true,
+      "fallback": {
+        "shape": "box",
+        "color": "#d9a95f",
+        "size": [
+          9,
+          17,
+          9
+        ]
+      }
+    },
+    {
+      "id": "tower_e",
+      "file": "assets/models/city/building-e.glb",
+      "category": "building",
+      "sizeClass": 5,
+      "footprint": 8.0,
+      "points": 500,
+      "coins": 40,
+      "rotY": 0,
+      "swallowable": true,
+      "fallback": {
+        "shape": "box",
+        "color": "#a97fd9",
+        "size": [
+          8,
+          13,
+          8
+        ]
+      }
+    },
+    {
+      "id": "tower_f",
+      "file": "assets/models/city/building-f.glb",
+      "category": "building",
+      "sizeClass": 5,
+      "footprint": 8.5,
+      "points": 500,
+      "coins": 40,
+      "rotY": 0,
+      "swallowable": true,
+      "fallback": {
+        "shape": "box",
+        "color": "#5fb8c8",
+        "size": [
+          8.5,
+          14,
+          8.5
+        ]
+      }
+    },
+    {
+      "id": "tower_skya",
+      "file": "assets/models/city/building-skyscraper-a.glb",
+      "category": "building",
+      "sizeClass": 5,
+      "footprint": 9.5,
+      "points": 500,
+      "coins": 40,
+      "rotY": 0,
+      "swallowable": true,
+      "fallback": {
+        "shape": "box",
+        "color": "#8fa3c9",
+        "size": [
+          9.5,
+          22,
+          9.5
+        ]
+      }
+    },
+    {
+      "id": "tower_skyb",
+      "file": "assets/models/city/building-skyscraper-b.glb",
+      "category": "building",
+      "sizeClass": 5,
+      "footprint": 9.5,
+      "points": 500,
+      "coins": 40,
+      "rotY": 0,
+      "swallowable": true,
+      "fallback": {
+        "shape": "box",
+        "color": "#c9a98f",
+        "size": [
+          9.5,
+          21,
+          9.5
+        ]
+      }
+    },
+    {
+      "id": "house_a",
+      "file": "assets/models/city/low-detail-building-a.glb",
+      "category": "house",
+      "sizeClass": 4,
+      "footprint": 6.8,
+      "points": 150,
+      "coins": 15,
+      "rotY": 0,
+      "swallowable": true,
+      "fallback": {
+        "shape": "box",
+        "color": "#e8b04b",
+        "size": [
+          6.8,
+          9,
+          6.8
+        ]
+      }
+    },
+    {
+      "id": "house_b",
+      "file": "assets/models/city/low-detail-building-b.glb",
+      "category": "house",
+      "sizeClass": 4,
+      "footprint": 6.2,
+      "points": 150,
+      "coins": 15,
+      "rotY": 0,
+      "swallowable": true,
+      "fallback": {
+        "shape": "box",
+        "color": "#d97b6c",
+        "size": [
+          6.2,
+          8,
+          6.2
+        ]
+      }
+    },
+    {
+      "id": "house_c",
+      "file": "assets/models/city/low-detail-building-c.glb",
+      "category": "house",
+      "sizeClass": 4,
+      "footprint": 7.0,
+      "points": 150,
+      "coins": 15,
+      "rotY": 0,
+      "swallowable": true,
+      "fallback": {
+        "shape": "box",
+        "color": "#7fb7d9",
+        "size": [
+          7,
+          8.5,
+          7
+        ]
+      }
+    },
+    {
+      "id": "villa_a",
+      "file": "assets/models/houses/building-type-a.glb",
+      "category": "house",
+      "sizeClass": 4,
+      "footprint": 5.8,
+      "points": 150,
+      "coins": 15,
+      "rotY": 0,
+      "swallowable": true,
+      "fallback": {
+        "shape": "box",
+        "color": "#e8c07a",
+        "size": [
+          5.8,
+          6,
+          5.8
+        ]
+      }
+    },
+    {
+      "id": "villa_b",
+      "file": "assets/models/houses/building-type-b.glb",
+      "category": "house",
+      "sizeClass": 4,
+      "footprint": 5.8,
+      "points": 150,
+      "coins": 15,
+      "rotY": 0,
+      "swallowable": true,
+      "fallback": {
+        "shape": "box",
+        "color": "#cfd6dd",
+        "size": [
+          5.8,
+          6.5,
+          5.8
+        ]
+      }
+    },
+    {
+      "id": "villa_c",
+      "file": "assets/models/houses/building-type-c.glb",
+      "category": "house",
+      "sizeClass": 4,
+      "footprint": 5.8,
+      "points": 150,
+      "coins": 15,
+      "rotY": 0,
+      "swallowable": true,
+      "fallback": {
+        "shape": "box",
+        "color": "#e09a8a",
+        "size": [
+          5.8,
+          5.5,
+          5.8
+        ]
+      }
+    },
+    {
+      "id": "villa_d",
+      "file": "assets/models/houses/building-type-d.glb",
+      "category": "house",
+      "sizeClass": 4,
+      "footprint": 5.8,
+      "points": 150,
+      "coins": 15,
+      "rotY": 0,
+      "swallowable": true,
+      "fallback": {
+        "shape": "box",
+        "color": "#a9c9a9",
+        "size": [
+          5.8,
+          6,
+          5.8
+        ]
+      }
+    },
+    {
+      "id": "car_sedan",
+      "file": "assets/models/cars/sedan.glb",
+      "category": "car",
+      "sizeClass": 3,
+      "footprint": 3.4,
+      "points": 25,
+      "coins": 3,
+      "rotY": 0,
+      "swallowable": true,
+      "fallback": {
+        "shape": "box",
+        "color": "#e74c3c",
+        "size": [
+          1.7,
+          1.0,
+          3.4
+        ]
+      }
+    },
+    {
+      "id": "car_hatch",
+      "file": "assets/models/cars/hatchback-sports.glb",
+      "category": "car",
+      "sizeClass": 3,
+      "footprint": 3.3,
+      "points": 25,
+      "coins": 3,
+      "rotY": 0,
+      "swallowable": true,
+      "fallback": {
+        "shape": "box",
+        "color": "#f1c40f",
+        "size": [
+          1.7,
+          1.0,
+          3.3
+        ]
+      }
+    },
+    {
+      "id": "car_taxi",
+      "file": "assets/models/cars/taxi.glb",
+      "category": "car",
+      "sizeClass": 3,
+      "footprint": 3.5,
+      "points": 30,
+      "coins": 3,
+      "rotY": 0,
+      "swallowable": true,
+      "fallback": {
+        "shape": "box",
+        "color": "#ffcc33",
+        "size": [
+          1.8,
+          1.1,
+          3.5
+        ]
+      }
+    },
+    {
+      "id": "car_suv",
+      "file": "assets/models/cars/suv.glb",
+      "category": "car",
+      "sizeClass": 3,
+      "footprint": 3.7,
+      "points": 30,
+      "coins": 3,
+      "rotY": 0,
+      "swallowable": true,
+      "fallback": {
+        "shape": "box",
+        "color": "#3498db",
+        "size": [
+          1.9,
+          1.2,
+          3.7
+        ]
+      }
+    },
+    {
+      "id": "car_van",
+      "file": "assets/models/cars/van.glb",
+      "category": "car",
+      "sizeClass": 3,
+      "footprint": 4.2,
+      "points": 35,
+      "coins": 4,
+      "rotY": 0,
+      "swallowable": true,
+      "fallback": {
+        "shape": "box",
+        "color": "#ecf0f1",
+        "size": [
+          2.0,
+          1.6,
+          4.2
+        ]
+      }
+    },
+    {
+      "id": "truck",
+      "file": "assets/models/cars/truck.glb",
+      "category": "truck",
+      "sizeClass": 4,
+      "footprint": 5.4,
+      "points": 150,
+      "coins": 15,
+      "rotY": 0,
+      "swallowable": true,
+      "fallback": {
+        "shape": "box",
+        "color": "#e67e22",
+        "size": [
+          2.4,
+          2.0,
+          5.4
+        ]
+      }
+    },
+    {
+      "id": "delivery",
+      "file": "assets/models/cars/delivery.glb",
+      "category": "truck",
+      "sizeClass": 4,
+      "footprint": 5.2,
+      "points": 150,
+      "coins": 15,
+      "rotY": 0,
+      "swallowable": true,
+      "fallback": {
+        "shape": "box",
+        "color": "#95a5a6",
+        "size": [
+          2.3,
+          2.2,
+          5.2
+        ]
+      }
+    },
+    {
+      "id": "garbage_truck",
+      "file": "assets/models/cars/garbage-truck.glb",
+      "category": "truck",
+      "sizeClass": 4,
+      "footprint": 5.8,
+      "points": 180,
+      "coins": 18,
+      "rotY": 0,
+      "swallowable": true,
+      "fallback": {
+        "shape": "box",
+        "color": "#7f8c8d",
+        "size": [
+          2.5,
+          2.4,
+          5.8
+        ]
+      }
+    },
+    {
+      "id": "cone",
+      "file": "assets/models/props/construction-cone.glb",
+      "category": "prop",
+      "sizeClass": 1,
+      "footprint": 0.8,
+      "points": 5,
+      "coins": 1,
+      "rotY": 0,
+      "swallowable": true,
+      "fallback": {
+        "shape": "cone",
+        "color": "#ff7a1a",
+        "size": [
+          0.8,
+          1.1,
+          0.8
+        ]
+      }
+    },
+    {
+      "id": "sign_stop",
+      "file": "assets/models/props/road-sign-stop.glb",
+      "category": "prop",
+      "sizeClass": 1,
+      "footprint": 0.9,
+      "points": 6,
+      "coins": 1,
+      "rotY": 0,
+      "swallowable": true,
+      "fallback": {
+        "shape": "cylinder",
+        "color": "#e74c3c",
+        "size": [
+          0.9,
+          2.2,
+          0.9
+        ]
+      }
+    },
+    {
+      "id": "rock_small",
+      "file": "assets/models/nature/rock_smallA.glb",
+      "category": "nature",
+      "sizeClass": 1,
+      "footprint": 1.0,
+      "points": 6,
+      "coins": 1,
+      "rotY": 0,
+      "swallowable": true,
+      "fallback": {
+        "shape": "cylinder",
+        "color": "#9aa0a6",
+        "size": [
+          1.0,
+          0.6,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "bush",
+      "file": "assets/models/nature/plant_bush.glb",
+      "category": "nature",
+      "sizeClass": 1,
+      "footprint": 1.2,
+      "points": 7,
+      "coins": 1,
+      "rotY": 0,
+      "swallowable": true,
+      "fallback": {
+        "shape": "cylinder",
+        "color": "#4caf50",
+        "size": [
+          1.2,
+          1.0,
+          1.2
+        ]
+      }
+    },
+    {
+      "id": "flower",
+      "file": "assets/models/nature/flower_purpleA.glb",
+      "category": "nature",
+      "sizeClass": 1,
+      "footprint": 0.7,
+      "points": 4,
+      "coins": 1,
+      "rotY": 0,
+      "swallowable": true,
+      "fallback": {
+        "shape": "cone",
+        "color": "#b06bd6",
+        "size": [
+          0.7,
+          0.7,
+          0.7
+        ]
+      }
+    },
+    {
+      "id": "dumpster",
+      "file": "assets/models/props/dumpster.glb",
+      "category": "prop",
+      "sizeClass": 2,
+      "footprint": 2.0,
+      "points": 12,
+      "coins": 2,
+      "rotY": 0,
+      "swallowable": true,
+      "fallback": {
+        "shape": "box",
+        "color": "#2e7d32",
+        "size": [
+          2.0,
+          1.3,
+          1.3
+        ]
+      }
+    },
+    {
+      "id": "traffic_light",
+      "file": "assets/models/props/traffic-light.glb",
+      "category": "prop",
+      "sizeClass": 2,
+      "footprint": 0.9,
+      "points": 12,
+      "coins": 2,
+      "rotY": 0,
+      "swallowable": true,
+      "fallback": {
+        "shape": "cylinder",
+        "color": "#37474f",
+        "size": [
+          0.9,
+          3.4,
+          0.9
+        ]
+      }
+    },
+    {
+      "id": "lamp",
+      "file": "assets/models/props/light-curved.glb",
+      "category": "prop",
+      "sizeClass": 2,
+      "footprint": 1.0,
+      "points": 12,
+      "coins": 2,
+      "rotY": 0,
+      "swallowable": true,
+      "fallback": {
+        "shape": "cylinder",
+        "color": "#546e7a",
+        "size": [
+          1.0,
+          5.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "id": "barrier",
+      "file": "assets/models/props/construction-barrier.glb",
+      "category": "prop",
+      "sizeClass": 2,
+      "footprint": 2.2,
+      "points": 12,
+      "coins": 2,
+      "rotY": 0,
+      "swallowable": true,
+      "fallback": {
+        "shape": "box",
+        "color": "#f39c12",
+        "size": [
+          2.2,
+          1.0,
+          0.5
+        ]
+      }
+    },
+    {
+      "id": "bench",
+      "file": "assets/models/furniture/bench.glb",
+      "category": "prop",
+      "sizeClass": 2,
+      "footprint": 2.4,
+      "points": 14,
+      "coins": 2,
+      "rotY": 0,
+      "swallowable": true,
+      "fallback": {
+        "shape": "box",
+        "color": "#a1662f",
+        "size": [
+          2.4,
+          0.9,
+          0.9
+        ]
+      }
+    },
+    {
+      "id": "planter",
+      "file": "assets/models/houses/planter.glb",
+      "category": "prop",
+      "sizeClass": 2,
+      "footprint": 1.8,
+      "points": 10,
+      "coins": 2,
+      "rotY": 0,
+      "swallowable": true,
+      "fallback": {
+        "shape": "box",
+        "color": "#b0714a",
+        "size": [
+          1.8,
+          1.0,
+          1.8
+        ]
+      }
+    },
+    {
+      "id": "tree_small",
+      "file": "assets/models/houses/tree-small.glb",
+      "category": "nature",
+      "sizeClass": 2,
+      "footprint": 2.6,
+      "points": 14,
+      "coins": 2,
+      "rotY": 0,
+      "swallowable": true,
+      "fallback": {
+        "shape": "cone",
+        "color": "#3f9b4a",
+        "size": [
+          2.6,
+          4.0,
+          2.6
+        ]
+      }
+    },
+    {
+      "id": "tree_pine",
+      "file": "assets/models/nature/tree_default.glb",
+      "category": "nature",
+      "sizeClass": 2,
+      "footprint": 3.4,
+      "points": 15,
+      "coins": 2,
+      "rotY": 0,
+      "swallowable": true,
+      "fallback": {
+        "shape": "cone",
+        "color": "#2f7d3a",
+        "size": [
+          3.4,
+          5.0,
+          3.4
+        ]
+      }
+    },
+    {
+      "id": "bush_large",
+      "file": "assets/models/nature/plant_bushLarge.glb",
+      "category": "nature",
+      "sizeClass": 2,
+      "footprint": 2.0,
+      "points": 12,
+      "coins": 2,
+      "rotY": 0,
+      "swallowable": true,
+      "fallback": {
+        "shape": "cylinder",
+        "color": "#43a047",
+        "size": [
+          2.0,
+          1.6,
+          2.0
+        ]
+      }
+    },
+    {
+      "id": "tree_large",
+      "file": "assets/models/houses/tree-large.glb",
+      "category": "nature",
+      "sizeClass": 3,
+      "footprint": 4.2,
+      "points": 40,
+      "coins": 4,
+      "rotY": 0,
+      "swallowable": true,
+      "fallback": {
+        "shape": "cone",
+        "color": "#2e7d32",
+        "size": [
+          4.2,
+          7.0,
+          4.2
+        ]
+      }
+    }
+  ]
+}

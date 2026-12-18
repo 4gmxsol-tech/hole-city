@@ -1,0 +1,1172 @@
+/* ==========================================================================
+   main.js - boot, renderer, scene, game loop, state machine, input, camera,
+   swallow logic, particles, screen shake, stubs.
+   ========================================================================== */
+
+import * as THREE from 'three';
+import { Assets } from './assets.js';
+import { City, PALETTES } from './city.js';
+import { Hole } from './hole.js';
+import { Levels, TIERS, tierFor, tierIndex } from './levels.js';
+import { UI } from './ui.js';
+import { AudioEngine, vibrate } from './audio.js';
+import { Save } from './save.js';
+import { PowerUps, POWERUPS } from './powerups.js';
+
+const START_RADIUS = 0.65;
+const CAM_DIR = new THREE.Vector3(0.62, 1.0, 0.88).normalize();
+
+/* -------------------------------------------------------------------------- */
+/*  Particles + debris                                                        */
+/* -------------------------------------------------------------------------- */
+
+const P_VERT = /* glsl */`
+  attribute vec3 aColor;
+  attribute float aSize;
+  varying vec3 vColor;
+  void main() {
+    vColor = aColor;
+    vec4 mv = modelViewMatrix * vec4(position, 1.0);
+    gl_PointSize = aSize * (220.0 / max(0.1, -mv.z));
+    gl_Position = projectionMatrix * mv;
+  }
+`;
+const P_FRAG = /* glsl */`
+  varying vec3 vColor;
+  void main() {
+    vec2 c = gl_PointCoord - 0.5;
+    float d = length(c);
+    if (d > 0.5) discard;
+    float a = smoothstep(0.5, 0.05, d);
+    gl_FragColor = vec4(vColor, a);
+    #include <colorspace_fragment>
+  }
+`;
+
+class Effects {
+  constructor(scene) {
+    this.scene = scene;
+    this.max = 520;
+    this.pos = new Float32Array(this.max * 3);
+    this.col = new Float32Array(this.max * 3);
+    this.size = new Float32Array(this.max);
+    this.vel = new Float32Array(this.max * 3);
+    this.life = new Float32Array(this.max);
+    this.lifeMax = new Float32Array(this.max);
+    this.cursor = 0;
+
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(this.pos, 3));
+    geo.setAttribute('aColor', new THREE.BufferAttribute(this.col, 3));
+    geo.setAttribute('aSize', new THREE.BufferAttribute(this.size, 1));
+    this.geo = geo;
+    const mat = new THREE.ShaderMaterial({
+      vertexShader: P_VERT,
+      fragmentShader: P_FRAG,
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending
+    });
+    this.points = new THREE.Points(geo, mat);
+    this.points.frustumCulled = false;
+    scene.add(this.points);
+
+    this.debris = [];
+    const dGeo = new THREE.BoxGeometry(1, 1, 1);
+    this.debrisGeo = dGeo;
+    for (let i = 0; i < 42; i++) {
+      const m = new THREE.Mesh(dGeo, new THREE.MeshStandardMaterial({ color: '#cccccc', roughness: 0.9 }));
+      m.visible = false;
+      m.castShadow = false;
+      scene.add(m);
+      this.debris.push({ mesh: m, v: new THREE.Vector3(), r: new THREE.Vector3(), life: 0 });
+    }
+    this.debrisCursor = 0;
+  }
+
+  burst(p, color, count = 14, speed = 5, size = 4, life = 0.6) {
+    const c = new THREE.Color(color);
+    for (let i = 0; i < count; i++) {
+      const idx = this.cursor;
+      this.cursor = (this.cursor + 1) % this.max;
+      this.pos[idx * 3] = p.x + (Math.random() - 0.5) * 0.4;
+      this.pos[idx * 3 + 1] = p.y + Math.random() * 0.3;
+      this.pos[idx * 3 + 2] = p.z + (Math.random() - 0.5) * 0.4;
+      const a = Math.random() * Math.PI * 2;
+      const up = 1.2 + Math.random() * 2.4;
+      const sp = speed * (0.4 + Math.random() * 0.9);
+      this.vel[idx * 3] = Math.cos(a) * sp;
+      this.vel[idx * 3 + 1] = up;
+      this.vel[idx * 3 + 2] = Math.sin(a) * sp;
+      this.col[idx * 3] = c.r;
+      this.col[idx * 3 + 1] = c.g;
+      this.col[idx * 3 + 2] = c.b;
+      this.size[idx] = size * (0.5 + Math.random());
+      this.life[idx] = life * (0.6 + Math.random() * 0.7);
+      this.lifeMax[idx] = this.life[idx];
+    }
+  }
+
+  spawnDebris(p, color, count = 8) {
+    for (let i = 0; i < count; i++) {
+      const d = this.debris[this.debrisCursor];
+      this.debrisCursor = (this.debrisCursor + 1) % this.debris.length;
+      d.mesh.visible = true;
+      d.mesh.material.color.set(color);
+      const s = 0.25 + Math.random() * 0.7;
+      d.mesh.scale.set(s, s * (0.6 + Math.random()), s);
+      d.mesh.position.set(p.x + (Math.random() - 0.5) * 2, p.y + Math.random() * 2, p.z + (Math.random() - 0.5) * 2);
+      d.mesh.rotation.set(Math.random() * 3, Math.random() * 3, Math.random() * 3);
+      const a = Math.random() * Math.PI * 2;
+      d.v.set(Math.cos(a) * (2 + Math.random() * 5), 3 + Math.random() * 5, Math.sin(a) * (2 + Math.random() * 5));
+      d.r.set(Math.random() * 6 - 3, Math.random() * 6 - 3, Math.random() * 6 - 3);
+      d.life = 1.2 + Math.random() * 0.6;
+      d.baseScale = s;
+    }
+  }
+
+  update(dt) {
+    for (let i = 0; i < this.max; i++) {
+      if (this.life[i] <= 0) { this.size[i] = 0; continue; }
+      this.life[i] -= dt;
+      const k = Math.max(0, this.life[i] / this.lifeMax[i]);
+      this.vel[i * 3 + 1] -= 9 * dt;
+      this.pos[i * 3] += this.vel[i * 3] * dt;
+      this.pos[i * 3 + 1] += this.vel[i * 3 + 1] * dt;
+      this.pos[i * 3 + 2] += this.vel[i * 3 + 2] * dt;
+      this.size[i] = Math.max(0, this.size[i]) * (0.985);
+      this.col[i * 3] *= 0.985;
+      this.col[i * 3 + 1] *= 0.985;
+      this.col[i * 3 + 2] *= 0.985;
+      if (this.life[i] <= 0) this.size[i] = 0;
+    }
+    this.geo.attributes.position.needsUpdate = true;
+    this.geo.attributes.aColor.needsUpdate = true;
+    this.geo.attributes.aSize.needsUpdate = true;
+
+    for (const d of this.debris) {
+      if (d.life <= 0) continue;
+      d.life -= dt;
+      d.v.y -= 22 * dt;
+      d.mesh.position.addScaledVector(d.v, dt);
+      d.mesh.rotation.x += d.r.x * dt;
+      d.mesh.rotation.y += d.r.y * dt;
+      d.mesh.rotation.z += d.r.z * dt;
+      if (d.mesh.position.y < 0.2) { d.mesh.position.y = 0.2; d.v.y *= -0.35; d.v.x *= 0.6; d.v.z *= 0.6; }
+      if (d.life <= 0) d.mesh.visible = false;
+    }
+  }
+
+  clear() {
+    for (let i = 0; i < this.max; i++) { this.life[i] = 0; this.size[i] = 0; }
+    for (const d of this.debris) { d.life = 0; d.mesh.visible = false; }
+    this.geo.attributes.aSize.needsUpdate = true;
+  }
+}
+
+/* -------------------------------------------------------------------------- */
+/*  Game                                                                      */
+/* -------------------------------------------------------------------------- */
+
+class Game {
+  constructor() {
+    this.canvas = document.getElementById('scene');
+    this.renderer = new THREE.WebGLRenderer({ canvas: this.canvas, antialias: true, powerPreference: 'high-performance' });
+    this.renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+    this.renderer.setSize(window.innerWidth, window.innerHeight, false);
+    this.renderer.outputColorSpace = THREE.SRGBColorSpace;
+    this.renderer.shadowMap.enabled = true;
+    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    this.renderer.toneMapping = THREE.NoToneMapping;
+
+    this.scene = new THREE.Scene();
+    this.scene.background = new THREE.Color('#8fd3ff');
+    this.camera = new THREE.OrthographicCamera(-12, 12, 12, -12, 1, 600);
+    this.viewSpan = 18;
+    this.camera.position.set(60, 90, 80);
+    this.lookTarget = new THREE.Vector3(0, 0, 0);
+    this.camera.lookAt(this.lookTarget);
+
+    this.clock = new THREE.Clock();
+    this.state = 'loading';
+    this.pausedByHide = false;
+
+    this.save = new Save();
+    this.assets = new Assets();
+    this.levels = new Levels();
+    this.ui = new UI();
+    this.audio = new AudioEngine();
+    this.powerups = new PowerUps();
+    this.effects = new Effects(this.scene);
+
+    this.hole = null;
+    this.city = null;
+    this.level = null;
+    this.levelNumber = 1;
+    this.isDaily = false;
+
+    this.timeLeft = 60;
+    this.score = 0;
+    this.coinsEarned = 0;
+    this.swallowed = 0;
+    this.carsSwallowed = 0;
+    this.buildingsSwallowed = 0;
+    this.combo = 0;
+    this.comboTimer = 0;
+    this.maxCombo = 0;
+    this.goalMet = false;
+    this.keepEating = false;
+    this.tutorialDone = false;
+    this.shake = 0;
+    this.elapsed = 0;
+    this.hintShown = false;
+
+    this.input = { x: 0, y: 0 };
+    this.keys = new Set();
+    this.pointer = { active: false, id: null, ox: 0, oy: 0, x: 0, y: 0 };
+    this.cameraHomeAngle = 0;
+    this.compassArrow = null;
+
+    this.fps = 60;
+    this.frames = 0;
+    this.fpsTime = 0;
+
+    this._bindEvents();
+    this._setupLights();
+    this._setupUI();
+  }
+
+  // --- setup --------------------------------------------------------------
+  _setupLights() {
+    this.hemi = new THREE.HemisphereLight('#dff3ff', '#8aa86a', 1.05);
+    this.scene.add(this.hemi);
+
+    this.sun = new THREE.DirectionalLight('#fff3d6', 1.45);
+    this.sun.position.set(-38, 62, 34);
+    this.sun.castShadow = true;
+    this.sun.shadow.mapSize.set(2048, 2048);
+    const sc = this.sun.shadow.camera;
+    sc.left = -42; sc.right = 42; sc.top = 42; sc.bottom = -42; sc.near = 1; sc.far = 220;
+    this.sun.shadow.bias = -0.0006;
+    this.sun.shadow.normalBias = 0.02;
+    this.scene.add(this.sun);
+    this.sunTarget = new THREE.Object3D();
+    this.scene.add(this.sunTarget);
+    this.sun.target = this.sunTarget;
+
+    this.fill = new THREE.DirectionalLight('#cfe4ff', 0.5);
+    this.fill.position.set(30, 24, -30);
+    this.scene.add(this.fill);
+  }
+
+  _setupUI() {
+    this.ui.setLang(this.save.settings.lang || 'en');
+    this.ui.setSettings(this.save.settings);
+
+    document.getElementById('ui').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-act]');
+      if (btn) {
+        e.preventDefault();
+        this.onAction(btn.dataset.act, btn.dataset);
+        return;
+      }
+      const toggle = e.target.closest('[data-toggle]');
+      if (toggle) {
+        e.preventDefault();
+        this.onToggle(toggle.dataset.toggle);
+      }
+    });
+  }
+
+  _bindEvents() {
+    window.addEventListener('resize', () => this.resize());
+    window.addEventListener('orientationchange', () => setTimeout(() => this.resize(), 120));
+
+    const canvas = this.canvas;
+    const start = (e) => {
+      if (this.state !== 'playing') return;
+      this.audio.resume();
+      const p = e.touches ? e.touches[0] : e;
+      this.pointer.active = true;
+      this.pointer.id = e.pointerId ?? 'touch';
+      this.pointer.ox = p.clientX;
+      this.pointer.oy = p.clientY;
+      this.pointer.x = p.clientX;
+      this.pointer.y = p.clientY;
+      if (canvas.setPointerCapture && e.pointerId !== undefined) {
+        try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+      }
+    };
+    const move = (e) => {
+      if (!this.pointer.active) return;
+      const p = e.touches ? e.touches[0] : e;
+      this.pointer.x = p.clientX;
+      this.pointer.y = p.clientY;
+      const dx = this.pointer.x - this.pointer.ox;
+      const dy = this.pointer.y - this.pointer.oy;
+      const max = 62;
+      let nx = dx / max;
+      let ny = dy / max;
+      const len = Math.hypot(nx, ny);
+      if (len > 1) { nx /= len; ny /= len; }
+      this.input.x = nx;
+      this.input.y = ny;
+      if (e.cancelable) e.preventDefault();
+    };
+    const end = () => {
+      this.pointer.active = false;
+      this.pointer.id = null;
+      this.input.x = 0;
+      this.input.y = 0;
+    };
+
+    canvas.addEventListener('pointerdown', start);
+    window.addEventListener('pointermove', move, { passive: false });
+    window.addEventListener('pointerup', end);
+    window.addEventListener('pointercancel', end);
+    canvas.addEventListener('touchstart', start, { passive: true });
+    window.addEventListener('touchmove', move, { passive: false });
+    window.addEventListener('touchend', end);
+
+    window.addEventListener('keydown', (e) => {
+      this.audio.resume();
+      const k = e.key.toLowerCase();
+      if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' '].includes(k)) e.preventDefault();
+      this.keys.add(k);
+      this.updateKeyboard();
+      if (k === 'escape' && this.state === 'playing') this.pause();
+      if (k === 'escape' && this.state === 'paused') this.resume();
+    });
+    window.addEventListener('keyup', (e) => {
+      this.keys.delete(e.key.toLowerCase());
+      this.updateKeyboard();
+    });
+    window.addEventListener('blur', () => { this.keys.clear(); this.input.x = 0; this.input.y = 0; });
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden && this.state === 'playing') {
+        this.pausedByHide = true;
+        this.pause();
+      }
+    });
+
+    // block page scroll / pull to refresh / double tap zoom
+    document.addEventListener('gesturestart', (e) => e.preventDefault());
+    document.addEventListener('dblclick', (e) => e.preventDefault());
+    window.addEventListener('contextmenu', (e) => { if (this.state === 'playing') e.preventDefault(); });
+  }
+
+  updateKeyboard() {
+    let x = 0, y = 0;
+    if (this.keys.has('a') || this.keys.has('arrowleft')) x -= 1;
+    if (this.keys.has('d') || this.keys.has('arrowright')) x += 1;
+    if (this.keys.has('w') || this.keys.has('arrowup')) y -= 1;
+    if (this.keys.has('s') || this.keys.has('arrowdown')) y += 1;
+    if (x || y) {
+      const l = Math.hypot(x, y);
+      this.input.x = x / l;
+      this.input.y = y / l;
+    } else if (!this.pointer.active) {
+      this.input.x = 0;
+      this.input.y = 0;
+    }
+  }
+
+  resize() {
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    this.renderer.setPixelRatio(Math.min(this.quality === 'low' ? 1 : 2, window.devicePixelRatio || 1));
+    this.renderer.setSize(w, h, false);
+    this.updateFrustum(this.viewSpan || 18);
+  }
+
+  updateFrustum(span) {
+    this.viewSpan = span;
+    const aspect = window.innerWidth / Math.max(1, window.innerHeight);
+    const hw = span / 2;
+    const hh = hw / Math.max(0.2, aspect);
+    this.camera.left = -hw;
+    this.camera.right = hw;
+    this.camera.top = hh;
+    this.camera.bottom = -hh;
+    this.camera.updateProjectionMatrix();
+  }
+
+  // --- boot ---------------------------------------------------------------
+  async boot() {
+    this.ui.setLoading(0.02);
+    this.ui.setLoadTip('Warming up the city...');
+    try {
+      await Promise.all([
+        this.assets.load((p) => this.ui.setLoading(p * 0.85)),
+        this.levels.load()
+      ]);
+    } catch (err) {
+      console.error('[boot] failed to load data', err);
+      this.ui.setLoadTip('Could not load game data. Check the console.');
+      return;
+    }
+    this.ui.setLoading(0.95);
+    if (this.assets.failedIds.length) {
+      console.warn('[boot] models that fell back to primitives:', this.assets.failedIds.join(', '));
+    }
+    this.applyQuality();
+    this.updateFrustum(40);
+    this.buildMenuCity();
+    this.ui.setLoading(1);
+    this.ui.setLang(this.save.settings.lang || 'en');
+    this.ui.setHome(this.save);
+    this.ui.show('home');
+    this.state = 'home';
+    this.ui.setLoadTip('Ready!');
+    this.clock.start();
+    this.renderer.setAnimationLoop(() => this.frame());
+    this.ready = true;
+  }
+
+  applyQuality() {
+    const mobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+    const q = this.save.settings.quality || 'auto';
+    this.quality = q === 'auto' ? (mobile ? 'low' : 'high') : q;
+    const high = this.quality === 'high';
+    this.renderer.shadowMap.enabled = high;
+    this.renderer.setPixelRatio(Math.min(high ? 2 : 1.5, window.devicePixelRatio || 1));
+    if (this.sun) {
+      this.sun.castShadow = high;
+      this.sun.shadow.mapSize.set(high ? 2048 : 1024, high ? 2048 : 1024);
+    }
+    this.renderer.shadowMap.needsUpdate = true;
+  }
+
+  buildMenuCity() {
+    if (this.city) this.city.dispose();
+    const level = this.levels.get(1);
+    const menuLevel = {
+      ...level,
+      city: { blocksX: 3, blocksZ: 3, block: 22, road: 8, buildings: 0.6, props: 1.15, parked: 3, traffic: 2, palette: 'day' }
+    };
+    this.city = new City(this.scene, this.assets);
+    this.city.build(menuLevel, mulberry(level.seed || 1011));
+    this.applyPalette(this.city.palette);
+    if (this.hole) { this.hole.group.visible = false; }
+    this.cameraHomeAngle = 0.6;
+  }
+
+  // --- level lifecycle ----------------------------------------------------
+  startLevel(n, opts = {}) {
+    this.audio.resume();
+    this.levelNumber = n;
+    this.isDaily = !!opts.daily;
+    this.level = this.isDaily ? this.levels.daily(this.save.todayKey()) : this.levels.get(n);
+
+    if (this.city) this.city.dispose();
+    this.effects.clear();
+    this.city = new City(this.scene, this.assets);
+    this.city.build(this.level, mulberry(this.level.seed || n * 977));
+
+    this.applyPalette(this.city.palette);
+
+    if (!this.hole) this.hole = new Hole(this.scene, this.save.skin());
+    this.hole.setSkin(this.save.skin());
+    this.hole.group.visible = true;
+
+    const startR = START_RADIUS + this.save.upgradeValue('startSize');
+    const sp = this.city.startPoint || { x: this.city.layout.blockX[0], z: this.city.layout.blockZ[0] };
+    const sx = sp.x;
+    const sz = sp.z;
+    this.hole.reset(sx, sz, startR);
+
+    this.timeLeft = (this.level.time || 70) + this.save.upgradeValue('extraTime');
+    this.levelTime = this.timeLeft;
+    this.score = 0;
+    this.coinsEarned = 0;
+    this.swallowed = 0;
+    this.carsSwallowed = 0;
+    this.buildingsSwallowed = 0;
+    this.combo = 0;
+    this.comboTimer = 0;
+    this.maxCombo = 0;
+    this.goalMet = false;
+    this.keepEating = false;
+    this.shake = 0;
+    this.elapsed = 0;
+    this.hintShown = false;
+    this.winTimer = 0;
+    this.comboWindow = 2.5 + this.save.upgradeValue('combo');
+    this.hudTimer = 0;
+    this.powerups.resetForLevel(this.level.powerups || []);
+    this.powerupActive = {};
+    this.tutorialDone = this.save.data.seenTutorial || !this.level.tutorial;
+    this.ui.tutorial(!this.tutorialDone && this.level.tutorial);
+
+    this.ui.clearFx();
+    this.ui.show('hud');
+    this.updateHUD(true);
+    this.refreshPowerups(true);
+    this.state = 'playing';
+    this.trackEvent('level_start', { level: this.isDaily ? 'daily' : n });
+    this.camera.position.copy(this.cameraPositionFor(this.hole.x, this.hole.z, startR));
+    this.lookTarget.set(this.hole.x, 0, this.hole.z);
+  }
+
+  applyPalette(p) {
+    this.palette = p;
+    this.scene.background = new THREE.Color(p.sky);
+    this.hemi.color.set(p.hemiSky);
+    this.hemi.groundColor.set(p.hemiGround);
+    this.hemi.intensity = p.hemi;
+    this.sun.color.set(p.sunColor);
+    this.sun.intensity = p.sun;
+    this.fill.intensity = 0.25 + p.ambient * 0.2;
+  }
+
+  cameraPositionFor(x, z, r) {
+    return new THREE.Vector3(x, 0, z).addScaledVector(CAM_DIR, 140);
+  }
+
+  spanFor(r) {
+    return Math.min(96, 14 + r * 5.6);
+  }
+
+  // --- frame --------------------------------------------------------------
+  frame() {
+    const dt = Math.min(0.05, this.clock.getDelta());
+    this.frames++;
+    this.fpsTime += dt;
+    if (this.fpsTime >= 0.5) {
+      this.fps = Math.round(this.frames / this.fpsTime);
+      this.frames = 0;
+      this.fpsTime = 0;
+    }
+
+    if (this.state === 'playing') this.update(dt);
+    else if (this.state === 'home') this.updateHome(dt);
+    else if (this.state === 'paused' || this.state === 'win' || this.state === 'lose') {
+      if (this.city) this.city.update(dt * 0.25, this.hole);
+      this.updateCamera(dt, true);
+      this.effects.update(dt);
+    }
+
+    this.renderer.render(this.scene, this.camera);
+  }
+
+  updateHome(dt) {
+    this.cameraHomeAngle += dt * 0.08;
+    const dist = 130;
+    const dir = new THREE.Vector3(Math.cos(this.cameraHomeAngle) * 0.55, 1.0, Math.sin(this.cameraHomeAngle) * 0.8).normalize();
+    const desired = new THREE.Vector3(0, 0, 0).addScaledVector(dir, dist);
+    this.camera.position.lerp(desired, 1 - Math.exp(-dt * 1.6));
+    this.lookTarget.lerp(new THREE.Vector3(0, 0, 0), 1 - Math.exp(-dt * 2));
+    this.camera.lookAt(this.lookTarget);
+    if (Math.abs(this.viewSpan - 40) > 0.01) this.updateFrustum(40);
+    if (this.city) this.city.update(dt, null);
+    this.effects.update(dt);
+    this.updateSun();
+  }
+
+  update(dt) {
+    this.elapsed += dt;
+    const hole = this.hole;
+    const city = this.city;
+
+    hole.speedMul = this.powerups.speedMul;
+    hole.update(dt, this.input, city.bounds, {
+      speedMul: this.powerups.speedMul,
+      energyBoost: this.combo > 2 ? 0.15 : 0
+    });
+
+    city.update(dt, hole);
+    this.powerups.update(dt);
+
+    // timer
+    if (!this.powerups.frozen) this.timeLeft -= dt;
+    if (this.timeLeft <= 0 && !this.goalMet) {
+      this.timeLeft = 0;
+      this.lose();
+      return;
+    }
+    if (this.timeLeft <= 0 && this.goalMet) {
+      this.timeLeft = 0;
+      this.win();
+      return;
+    }
+
+    // combo drain
+    if (this.comboTimer > 0) {
+      this.comboTimer -= dt;
+      if (this.comboTimer <= 0) { this.combo = 0; this.comboTimer = 0; }
+    }
+
+    this.checkSwallows(dt);
+    this.updateSwallows(dt);
+    this.updateCompass(dt);
+
+    if (this.winTimer > 0) {
+      this.winTimer -= dt;
+      if (this.winTimer <= 0) { this.winTimer = 0; this.win(); }
+    }
+    this.updateCamera(dt);
+    this.effects.update(dt);
+
+    if (this.tutorialDone === false && this.swallowed > 0) {
+      this.tutorialDone = true;
+      this.ui.tutorial(false);
+      this.save.data.seenTutorial = true;
+      this.save.save();
+    }
+
+    this.hudTimer = (this.hudTimer || 0) + dt;
+    if (this.hudTimer >= 0.1) { this.hudTimer = 0; this.updateHUD(); }
+    this.updateSun();
+
+    if (this.shake > 0) this.shake = Math.max(0, this.shake - dt * 2.6);
+  }
+
+  updateSun() {
+    if (!this.hole) return;
+    const x = this.hole.x;
+    const z = this.hole.z;
+    this.sun.position.set(x - 38, 62, z + 34);
+    this.sunTarget.position.set(x, 0, z);
+    this.sunTarget.updateMatrixWorld();
+  }
+
+  updateCamera(dt, still = false) {
+    if (!this.hole) return;
+    const target = new THREE.Vector3(this.hole.x, 0, this.hole.z);
+    const desired = this.cameraPositionFor(this.hole.x, this.hole.z, this.hole.radius);
+    const k = 1 - Math.exp(-dt * 4.2);
+    this.camera.position.lerp(desired, still ? k * 0.4 : k);
+    this.lookTarget.lerp(target, 1 - Math.exp(-dt * 5.5));
+    this.camera.lookAt(this.lookTarget);
+    const span = this.spanFor(this.hole.radius);
+    if (Math.abs(span - this.viewSpan) > 0.01) this.updateFrustum(span);
+
+    if (this.shake > 0.001) {
+      const s = this.shake * 0.45;
+      this.camera.position.x += (Math.random() - 0.5) * s;
+      this.camera.position.y += (Math.random() - 0.5) * s;
+      this.camera.position.z += (Math.random() - 0.5) * s;
+    }
+  }
+
+  // --- swallowing ---------------------------------------------------------
+  checkSwallows(dt) {
+    const hole = this.hole;
+    const magnetR = hole.radius * (2.3 + this.save.upgradeValue('magnet')) * this.powerups.magnetMul;
+    for (const o of this.city.objects) {
+      if (o.state !== 'idle') continue;
+      const dx = o.x - hole.x;
+      const dz = o.z - hole.z;
+      const d = Math.hypot(dx, dz);
+      const canEat = o.req <= hole.radius;
+
+      if (canEat) {
+        if (d < hole.radius * 0.94) {
+          this.swallow(o);
+          continue;
+        }
+        // magnet pull for loose objects
+        if (d < magnetR && o.sizeClass <= 3) {
+          const pull = (1 - d / magnetR) * (o.sizeClass <= 1 ? 7 : 3.2) * dt;
+          o.x -= (dx / (d || 1)) * pull;
+          o.z -= (dz / (d || 1)) * pull;
+          o.group.position.x = o.x;
+          o.group.position.z = o.z;
+        }
+      } else if (d < hole.radius + o.radius * 0.75) {
+        o.wobble = 1;
+        if (o.hintCooldown <= 0 && !this.hintShown && this.elapsed < 25) {
+          o.hintCooldown = 2.5;
+          this.hintShown = true;
+          this.ui.toast(this.ui.t('growFirst'));
+          setTimeout(() => { this.hintShown = false; }, 2600);
+        }
+      }
+    }
+  }
+
+  comboMultiplier() {
+    if (this.combo >= 12) return 10;
+    if (this.combo >= 8) return 5;
+    if (this.combo >= 5) return 3;
+    if (this.combo >= 3) return 2;
+    return 1;
+  }
+
+  swallow(o, silent = false) {
+    if (o.state !== 'idle') return;
+    o.state = 'swallow';
+    o.t = 0;
+    o.startX = o.x;
+    o.startZ = o.z;
+    o.startY = o.group.position.y;
+    o.swirl = Math.random() * Math.PI * 2;
+    o.dur = o.sizeClass >= 5 ? 1.5 : o.sizeClass >= 4 ? 0.75 : 0.45;
+    o.debrisDone = false;
+
+    this.combo = this.comboTimer > 0 ? this.combo + 1 : 1;
+    this.comboTimer = this.comboWindow;
+    this.maxCombo = Math.max(this.maxCombo, this.combo);
+    const mult = this.comboMultiplier();
+    const points = Math.round(o.points * mult);
+    this.score += points;
+    const coins = Math.max(1, Math.round(o.coins * (1 + (mult - 1) * 0.35)));
+    this.coinsEarned += coins;
+    this.swallowed++;
+    if (o.category === 'car') this.carsSwallowed++;
+    if (o.sizeClass === 5) this.buildingsSwallowed++;
+
+    this.hole.grow(o.weight);
+
+    const wp = new THREE.Vector3(o.x, 1.2 + o.radius * 0.3, o.z);
+    const scr = this.project(wp);
+    if (scr) {
+      this.ui.floatAt(`+${points}`, scr.x, scr.y, mult > 1 ? 'gold' : '');
+      if (mult > 1 && this.combo === 3) {
+        this.ui.floatAt(`COMBO x${mult}`, scr.x, scr.y - 34, 'purple big');
+      } else if (mult > 1 && this.combo % 3 === 0) {
+        this.ui.floatAt(`x${mult}`, scr.x + 40, scr.y - 18, 'purple');
+      }
+    }
+
+    const color = o.sizeClass >= 5 ? '#ffd54a' : o.sizeClass >= 3 ? '#c4b5fd' : '#e9c8ff';
+    this.effects.burst(wp, color, o.sizeClass >= 4 ? 26 : 12, o.sizeClass >= 4 ? 8 : 5, o.sizeClass >= 4 ? 7 : 4, 0.7);
+
+    if (o.sizeClass >= 5) {
+      this.audio.rumble();
+      this.shake = Math.max(this.shake, 1);
+      vibrate(60, this.save.settings.vibration);
+      this.ui.floatAt('BUILDING!', scr ? scr.x : innerWidth / 2, (scr ? scr.y : innerHeight / 2) - 60, 'gold big');
+    } else if (o.sizeClass >= 3) {
+      this.audio.gulp(Math.min(6, this.combo));
+      vibrate(18, this.save.settings.vibration);
+    } else {
+      this.audio.gulp(Math.min(8, this.combo));
+    }
+    if (mult > 1) this.audio.comboUp(mult);
+
+    if (o.isGoal) {
+      this.goalMet = true;
+    }
+
+    if (this.level.goal.type === 'size') {
+      const target = TIERS[this.level.goal.tier]?.min ?? 3;
+      if (this.hole.radius >= target) this.goalMet = true;
+    } else if (!this.goalMet) {
+      const g = this.level.goal;
+      const val = g.type === 'objects' ? this.swallowed
+        : g.type === 'cars' ? this.carsSwallowed
+          : g.type === 'building' ? this.buildingsSwallowed
+            : g.type === 'points' ? this.score : 0;
+      if (val >= g.count) this.goalMet = true;
+    }
+
+    if (this.goalMet && !this.keepEating && this.state === 'playing' && this.winTimer <= 0) {
+      this.winTimer = 0.9;
+    }
+  }
+
+  updateSwallows(dt) {
+    const hole = this.hole;
+    for (const o of this.city.objects) {
+      if (o.state !== 'swallow') continue;
+      o.t += dt;
+      const p = Math.min(1, o.t / o.dur);
+      const dx = o.startX - hole.x;
+      const dz = o.startZ - hole.z;
+      const r0 = Math.hypot(dx, dz) || 0.001;
+      const a0 = Math.atan2(dz, dx);
+      const ang = a0 + p * 3.4;
+      const r = r0 * (1 - p) * 0.95;
+      const x = hole.x + Math.cos(ang) * r;
+      const z = hole.z + Math.sin(ang) * r;
+      const y = o.startY + Math.sin(p * Math.PI) * 0.35 - p * p * (o.sizeClass >= 5 ? 3.4 : 1.7);
+
+      o.group.position.set(x, y, z);
+      o.group.rotation.y = o.yaw + p * 6;
+      const s = Math.max(0.02, 1 - p * 0.98);
+      o.group.scale.setScalar(s);
+
+      if (o.sizeClass >= 5) {
+        if (p < 0.32) {
+          o.group.rotation.z = Math.sin(this.elapsed * 50) * 0.05 * (1 - p);
+          if (!o.debrisDone) {
+            this.effects.burst(new THREE.Vector3(o.x, 1.5, o.z), '#f3d9a4', 30, 7, 6, 0.9);
+            o.debrisDone = true;
+          }
+        } else if (!o.shook) {
+          o.shook = true;
+          this.effects.spawnDebris(new THREE.Vector3(o.x, 1.4, o.z), '#cfcfcf', 10);
+          this.shake = Math.max(this.shake, 1);
+        }
+      }
+
+      if (p >= 1) {
+        o.state = 'gone';
+        o.group.visible = false;
+      }
+    }
+  }
+
+  // --- power-ups ----------------------------------------------------------
+  onPowerUp(id) {
+    this.audio.powerup();
+    this.powerupActive[id] = true;
+    this.refreshPowerups(true);
+    this.ui.toast(POWERUPS[id].name);
+    if (id === 'compass') this.ensureCompass();
+  }
+
+  ensureCompass() {
+    if (this.compassArrow) return;
+    const geo = new THREE.ConeGeometry(0.32, 1.1, 4);
+    geo.rotateX(Math.PI / 2);
+    const mat = new THREE.MeshStandardMaterial({ color: '#ffd54a', emissive: '#a86300', emissiveIntensity: 0.6, roughness: 0.5 });
+    this.compassArrow = new THREE.Mesh(geo, mat);
+    this.compassArrow.position.y = 2.4;
+    this.scene.add(this.compassArrow);
+  }
+
+  updateCompass(dt) {
+    if (!this.compassArrow) return;
+    const on = this.powerups.compassOn;
+    this.compassArrow.visible = on;
+    if (!on) return;
+    const target = this.city.nearest(this.hole.x, this.hole.z, (o) => o.req <= this.hole.radius * 1.6);
+    if (!target) return;
+    const ang = Math.atan2(target.z - this.hole.z, target.x - this.hole.x);
+    this.compassArrow.position.set(this.hole.x, 2.6 + this.hole.radius * 0.2, this.hole.z);
+    this.compassArrow.rotation.y = -ang + Math.PI / 2;
+    this.compassArrow.position.y += Math.sin(this.elapsed * 4) * 0.15;
+  }
+
+  lightningStrike() {
+    const list = this.city.inRadius(this.hole.x, this.hole.z, 26, (o) => o.req <= this.hole.radius && o.sizeClass <= 3);
+    if (!list.length) {
+      this.ui.toast(this.ui.t('growFirst'));
+      return;
+    }
+    this.audio.zap();
+    this.shake = Math.max(this.shake, 0.4);
+    list.slice(0, 24).forEach((o, i) => {
+      setTimeout(() => {
+        if (this.state === 'playing' && o.state === 'idle') this.swallow(o);
+      }, i * 45);
+    });
+  }
+
+  // --- HUD ----------------------------------------------------------------
+  goalValue() {
+    const g = this.level.goal;
+    if (g.type === 'objects') return this.swallowed;
+    if (g.type === 'cars') return this.carsSwallowed;
+    if (g.type === 'building') return this.buildingsSwallowed;
+    if (g.type === 'points') return this.score;
+    if (g.type === 'size') {
+      const target = TIERS[g.tier]?.min ?? 3;
+      return Math.min(1, this.hole.radius / target);
+    }
+    return 0;
+  }
+
+  goalTotal() {
+    const g = this.level.goal;
+    return g.type === 'size' ? 1 : g.count;
+  }
+
+  updateHUD(force = false) {
+    const g = this.level.goal;
+    const val = this.goalValue();
+    const total = this.goalTotal();
+    const tier = tierFor(this.hole.radius);
+    const idx = tierIndex(this.hole.radius);
+    const next = TIERS[Math.min(TIERS.length - 1, idx + 1)];
+    const prog = next.min > tier.min ? (this.hole.radius - tier.min) / (next.min - tier.min) : 1;
+
+    this.ui.setHUD({
+      level: this.isDaily ? '★' : this.levelNumber,
+      stars: this.isDaily ? 0 : this.save.levelStars(this.levelNumber),
+      time: this.timeLeft,
+      goal: g.type === 'size' ? { ...g, label: this.ui.lang === 'ar' ? 'كبّر الحفرة' : `Reach ${TIERS[g.tier]?.name || 'Large'}` } : g,
+      goalValue: g.type === 'size' ? val * 100 : val,
+      goalTotal: g.type === 'size' ? 100 : total,
+      tier: tier.name,
+      tierProgress: prog
+    });
+
+    const mult = this.comboMultiplier();
+    this.ui.updateCombo(mult, this.comboTimer / this.comboWindow);
+    this.refreshPowerups();
+  }
+
+  refreshPowerups(force = false) {
+    const list = (this.level && this.level.powerups) ? this.level.powerups : [];
+    const active = {};
+    for (const id of Object.keys(POWERUPS)) active[id] = this.powerups.isActive(id);
+    this.ui.renderPowerups(list, this.powerups.counts, active);
+  }
+
+  project(v) {
+    const p = v.clone().project(this.camera);
+    if (p.z > 1) return null;
+    return { x: (p.x * 0.5 + 0.5) * window.innerWidth, y: (-p.y * 0.5 + 0.5) * window.innerHeight };
+  }
+
+  // --- state changes ------------------------------------------------------
+  pause() {
+    if (this.state !== 'playing') return;
+    this.input.x = 0;
+    this.input.y = 0;
+    this.pointer.active = false;
+    this.state = 'paused';
+    this.ui.show('pause');
+  }
+
+  resume() {
+    if (this.state !== 'paused') return;
+    this.state = 'playing';
+    this.ui.show('hud');
+    this.clock.getDelta();
+  }
+
+  win() {
+    if (this.state !== 'playing') return;
+    this.state = 'win';
+    const frac = this.timeLeft / Math.max(1, this.levelTime);
+    let stars = 1;
+    if (frac >= 0.18) stars = 2;
+    if (frac >= 0.38 || this.maxCombo >= 8) stars = 3;
+    const bonus = 25 + stars * 15;
+    const coins = this.coinsEarned + bonus;
+    this.save.addCoins(coins);
+    if (!this.isDaily) {
+      this.save.setStars(this.levelNumber, stars);
+      this.save.unlockLevel(this.levelNumber + 1);
+    } else {
+      this.save.completeDaily(this.score);
+    }
+    this.save.data.totalSwallows += this.swallowed;
+    this.save.save();
+    this.audio.win();
+    vibrate([20, 40, 30], this.save.settings.vibration);
+    this.trackEvent('level_win', { level: this.isDaily ? 'daily' : this.levelNumber, stars, score: this.score });
+    this.ui.showWin({ stars, coins, score: this.score });
+    this.finalStars = stars;
+    this.finalCoins = coins;
+  }
+
+  lose() {
+    if (this.state !== 'playing') return;
+    this.state = 'lose';
+    this.audio.lose();
+    this.trackEvent('level_lose', { level: this.isDaily ? 'daily' : this.levelNumber, score: this.score });
+    this.ui.showLose({ progress: this.goalValue(), total: this.goalTotal() });
+  }
+
+  keepEatingNow() {
+    if (this.state !== 'win') return;
+    this.keepEating = true;
+    this.timeLeft = 15;
+    this.goalMet = true;
+    this.state = 'playing';
+    this.ui.show('hud');
+    this.ui.toast('+15s');
+  }
+
+  nextLevel() {
+    const next = this.isDaily ? this.save.data.level : this.levelNumber + 1;
+    this.startLevel(next);
+  }
+
+  quitToHome() {
+    this.state = 'home';
+    this.save.save();
+    if (this.city) this.city.dispose();
+    this.city = null;
+    this.buildMenuCity();
+    this.ui.setHome(this.save);
+    this.ui.show('home');
+    if (this.hole) this.hole.group.visible = false;
+  }
+
+  // --- actions ------------------------------------------------------------
+  onAction(act, data) {
+    this.audio.resume();
+    this.audio.click();
+    switch (act) {
+      case 'play':
+        this.startLevel(this.save.data.level);
+        break;
+      case 'pause': this.pause(); break;
+      case 'resume': this.resume(); break;
+      case 'restart':
+        this.startLevel(this.levelNumber, { daily: this.isDaily });
+        break;
+      case 'quit': this.quitToHome(); break;
+      case 'next': this.nextLevel(); break;
+      case 'keepEating': this.keepEatingNow(); break;
+      case 'doubleCoins': this.showRewardedAd('doubleCoins', () => { this.save.addCoins(this.finalCoins || 0); this.ui.toast('+' + (this.finalCoins || 0)); }); break;
+      case 'extraTime': this.showRewardedAd('extraTime', () => {
+        if (this.state === 'lose') { this.state = 'playing'; this.timeLeft = 10; this.ui.show('hud'); }
+      }); break;
+      case 'powerup': {
+        const id = data.id;
+        if (this.powerups.activate(id, this)) this.refreshPowerups(true);
+        break;
+      }
+      case 'map':
+        this.ui.renderMap(this.levels.hand, this.save);
+        this.ui.show('map');
+        break;
+      case 'skins':
+        this.ui.renderSkins(this.save);
+        this.ui.show('skins');
+        break;
+      case 'upgrades':
+        this.ui.renderUpgrades(this.save);
+        this.ui.show('upgrades');
+        break;
+      case 'daily':
+        this.ui.setDaily(this.save.data.daily.streak, this.save.dailyDone());
+        this.ui.show('daily');
+        break;
+      case 'settings': this.ui.setSettings(this.save.settings); this.ui.show('settings'); break;
+      case 'closeSettings': this.ui.show(this.state === 'home' ? 'home' : 'pause'); break;
+      case 'closeDaily': this.ui.show('home'); break;
+      case 'back': this.ui.show('home'); break;
+      case 'startDaily': this.startLevel(1, { daily: true }); break;
+      case 'buyUpgrade': {
+        if (this.save.buyUpgrade(data.id)) { this.audio.coin(); this.ui.renderUpgrades(this.save); this.trackEvent('upgrade_bought', { id: data.id }); }
+        else this.ui.toast(this.ui.t('notEnough'));
+        break;
+      }
+      case 'skin': {
+        const id = data.id;
+        if (this.save.ownsSkin(id)) { this.save.equipSkin(id); this.hole && this.hole.setSkin(this.save.skin()); }
+        else if (this.save.buySkin(id)) { this.audio.chime(); this.trackEvent('skin_unlocked', { id }); }
+        else this.ui.toast(this.ui.t('notEnough'));
+        this.ui.renderSkins(this.save);
+        break;
+      }
+      case 'playLevel': {
+        const n = parseInt(data.id, 10);
+        if (n <= this.save.data.level) this.startLevel(n);
+        break;
+      }
+      case 'reset':
+        if (confirm('Reset all progress?')) { this.save.reset(); this.ui.setHome(this.save); this.ui.show('home'); }
+        break;
+      case 'stubOk':
+        if (this.stubCallback) { const cb = this.stubCallback; this.stubCallback = null; cb(); }
+        this.ui.show(this.stubReturn || 'home');
+        break;
+      default: break;
+    }
+  }
+
+  onToggle(kind) {
+    const s = this.save.settings;
+    if (kind === 'sound') { s.sound = !s.sound; this.audio.setSound(s.sound); }
+    else if (kind === 'music') { s.music = !s.music; this.audio.setMusic(s.music); }
+    else if (kind === 'vibration') { s.vibration = !s.vibration; vibrate(30, s.vibration); }
+    else if (kind === 'quality') {
+      const order = ['auto', 'high', 'low'];
+      s.quality = order[(order.indexOf(s.quality) + 1) % order.length];
+      this.applyQuality();
+    } else if (kind === 'lang') {
+      s.lang = s.lang === 'ar' ? 'en' : 'ar';
+      this.ui.setLang(s.lang);
+      if (this.level) this.updateHUD(true);
+    }
+    this.save.save();
+    this.ui.setSettings(s);
+  }
+
+  // --- stubs (no SDKs, no keys, no tracking) ------------------------------
+  showRewardedAd(reason, cb) {
+    this.stubReturn = this.state === 'home' ? 'home' : this.ui.current;
+    this.stubCallback = cb;
+    const title = document.getElementById('stub-title');
+    if (title) title.textContent = reason === 'doubleCoins' ? 'Double coins' : '+10 seconds';
+    this.ui.show('stub');
+  }
+
+  showInterstitial() { /* frequency-capped interstitial stub - intentionally empty */ }
+
+  trackEvent(name, data) {
+    // Analytics stub: no SDK, no network, no identifiers.
+    if (this.debugEvents) this.debugEvents.push({ name, data, t: Date.now() });
+  }
+
+  iapRemoveAds() { this.ui.toast('Soon'); }
+  iapCoinPack() { this.ui.toast('Soon'); }
+}
+
+/* -------------------------------------------------------------------------- */
+
+function mulberry(seed) {
+  let a = seed >>> 0;
+  return function () {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), 1 | t);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+const game = new Game();
+window.__holeCity = game;
+
+game.ready = false;
+game.debug = {
+  info: () => ({
+    state: game.state,
+    ready: !!game.ready,
+    radius: game.hole ? +game.hole.radius.toFixed(2) : null,
+    score: game.score,
+    swallowed: game.swallowed,
+    cars: game.carsSwallowed,
+    buildings: game.buildingsSwallowed,
+    timeLeft: +game.timeLeft.toFixed(1),
+    objects: game.city ? game.city.objects.length : 0,
+    idle: game.city ? game.city.objects.filter((o) => o.state === 'idle').length : 0,
+    goal: game.level ? game.level.goal : null,
+    goalMet: game.goalMet,
+    fps: game.fps,
+    failedAssets: game.assets.failedIds,
+    loadedAssets: game.assets.loadedCount
+  }),
+  teleport: (x, z) => { game.hole.pos.set(x, z); game.hole.group.position.set(x, 0, z); },
+  setRadius: (r) => { game.hole.setRadius(r, false); },
+  growTo: (r) => { game.hole.setRadius(r, false); },
+  startLevel: (n) => game.startLevel(n),
+  nearest: (kind) => {
+    const o = game.city.nearest(game.hole.x, game.hole.z, (ob) => !kind || ob.category === kind);
+    return o ? { id: o.id, x: +o.x.toFixed(2), z: +o.z.toFixed(2), class: o.sizeClass, req: o.req } : null;
+  },
+  nearestBuilding: () => {
+    const o = game.city.nearest(game.hole.x, game.hole.z, (ob) => ob.sizeClass === 5);
+    return o ? { id: o.id, x: +o.x.toFixed(2), z: +o.z.toFixed(2), req: o.req } : null;
+  },
+  input: (x, y) => { game.input.x = x; game.input.y = y; },
+  pointer: (type, x, y) => {
+    const ev = new PointerEvent(type, { clientX: x, clientY: y, pointerId: 1, bubbles: true, cancelable: true });
+    (type === 'pointerdown' ? game.canvas : window).dispatchEvent(ev);
+  },
+  swallowNearest: () => {
+    const o = game.city.nearest(game.hole.x, game.hole.z, (ob) => ob.req <= game.hole.radius);
+    if (o) game.swallow(o);
+    return !!o;
+  },
+  setCoins: (n) => { game.save.data.coins = n; game.save.save(); },
+  setTime: (t) => { game.timeLeft = t; },
+  pos: () => ({ x: +game.hole.x.toFixed(2), z: +game.hole.z.toFixed(2) }),
+  clearSave: () => { game.save.reset(); }
+};
+
+game.boot();
+
+// Expose upgrade/skin tables for the UI renderer without a second import cycle.
+export { game };

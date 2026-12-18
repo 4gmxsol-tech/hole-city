@@ -1,0 +1,227 @@
+/* ==========================================================================
+   audio.js - every sound is generated with the WebAudio API.
+   No audio files are shipped. Audio only starts after the first user gesture.
+   ========================================================================== */
+
+export class AudioEngine {
+  constructor() {
+    this.ctx = null;
+    this.master = null;
+    this.sfxBus = null;
+    this.musicBus = null;
+    this.soundOn = true;
+    this.musicOn = true;
+    this.musicTimer = null;
+    this.musicStep = 0;
+    this.nextNoteTime = 0;
+    this.started = false;
+    this.noiseBuffer = null;
+  }
+
+  init() {
+    if (this.ctx) return;
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return;
+    try {
+      this.ctx = new Ctx();
+      this.master = this.ctx.createGain();
+      this.master.gain.value = 0.9;
+      this.master.connect(this.ctx.destination);
+
+      this.sfxBus = this.ctx.createGain();
+      this.sfxBus.gain.value = 0.85;
+      this.sfxBus.connect(this.master);
+
+      this.musicBus = this.ctx.createGain();
+      this.musicBus.gain.value = 0.0;
+      this.musicBus.connect(this.master);
+
+      const len = Math.floor(this.ctx.sampleRate * 1.2);
+      this.noiseBuffer = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+      const d = this.noiseBuffer.getChannelData(0);
+      for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    } catch (err) {
+      console.warn('[audio] WebAudio unavailable', err);
+    }
+  }
+
+  resume() {
+    this.init();
+    if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+    if (!this.started) {
+      this.started = true;
+      if (this.musicOn) this.startMusic();
+    }
+  }
+
+  setSound(on) {
+    this.soundOn = on;
+  }
+
+  setMusic(on) {
+    this.musicOn = on;
+    if (!this.ctx) return;
+    if (on && this.started) this.startMusic();
+    else this.stopMusic();
+  }
+
+  get t() { return this.ctx ? this.ctx.currentTime : 0; }
+
+  tone({ freq = 440, to = null, dur = 0.2, type = 'sine', gain = 0.2, delay = 0, attack = 0.008, bus = null }) {
+    if (!this.ctx || !this.soundOn) return;
+    const t0 = this.t + delay;
+    const osc = this.ctx.createOscillator();
+    const g = this.ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, t0);
+    if (to) osc.frequency.exponentialRampToValueAtTime(Math.max(20, to), t0 + dur);
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(Math.max(0.0002, gain), t0 + attack);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    osc.connect(g);
+    g.connect(bus || this.sfxBus);
+    osc.start(t0);
+    osc.stop(t0 + dur + 0.02);
+  }
+
+  noise({ dur = 0.3, gain = 0.2, freq = 900, q = 0.8, type = 'lowpass', delay = 0, to = null, bus = null }) {
+    if (!this.ctx || !this.soundOn || !this.noiseBuffer) return;
+    const t0 = this.t + delay;
+    const src = this.ctx.createBufferSource();
+    src.buffer = this.noiseBuffer;
+    const filter = this.ctx.createBiquadFilter();
+    filter.type = type;
+    filter.frequency.setValueAtTime(freq, t0);
+    if (to) filter.frequency.exponentialRampToValueAtTime(Math.max(40, to), t0 + dur);
+    filter.Q.value = q;
+    const g = this.ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(Math.max(0.0002, gain), t0 + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    src.connect(filter);
+    filter.connect(g);
+    g.connect(bus || this.sfxBus);
+    src.start(t0);
+    src.stop(t0 + dur + 0.02);
+  }
+
+  // --- game sounds --------------------------------------------------------
+  gulp(combo = 1) {
+    const pitch = Math.min(2.2, 1 + (combo - 1) * 0.09);
+    this.tone({ freq: 260 * pitch, to: 70, dur: 0.26, type: 'sine', gain: 0.32 });
+    this.tone({ freq: 520 * pitch, to: 160, dur: 0.14, type: 'triangle', gain: 0.09, delay: 0.01 });
+    this.noise({ dur: 0.16, gain: 0.1, freq: 700, to: 220 });
+  }
+
+  chime() {
+    this.tone({ freq: 880, dur: 0.18, type: 'sine', gain: 0.12 });
+    this.tone({ freq: 1320, dur: 0.22, type: 'sine', gain: 0.09, delay: 0.07 });
+  }
+
+  comboUp(level) {
+    const base = 520 + Math.min(6, level) * 70;
+    this.tone({ freq: base, to: base * 1.5, dur: 0.18, type: 'triangle', gain: 0.14 });
+  }
+
+  rumble() {
+    this.noise({ dur: 1.5, gain: 0.34, freq: 260, to: 55, q: 1.2 });
+    this.tone({ freq: 90, to: 34, dur: 1.2, type: 'sine', gain: 0.3 });
+    this.noise({ dur: 0.5, gain: 0.16, freq: 1800, to: 400, delay: 0.1 });
+  }
+
+  zap() {
+    this.tone({ freq: 1400, to: 240, dur: 0.22, type: 'sawtooth', gain: 0.1 });
+    this.noise({ dur: 0.22, gain: 0.12, freq: 3000, to: 600, type: 'bandpass', q: 2 });
+  }
+
+  win() {
+    const notes = [523.25, 659.25, 783.99, 1046.5];
+    notes.forEach((f, i) => this.tone({ freq: f, dur: 0.34, type: 'triangle', gain: 0.2, delay: i * 0.11 }));
+    this.tone({ freq: 1567.98, dur: 0.6, type: 'sine', gain: 0.1, delay: 0.45 });
+  }
+
+  lose() {
+    const notes = [392, 329.63, 261.63];
+    notes.forEach((f, i) => this.tone({ freq: f, dur: 0.3, type: 'sine', gain: 0.17, delay: i * 0.14 }));
+  }
+
+  click() {
+    this.tone({ freq: 620, to: 760, dur: 0.07, type: 'square', gain: 0.05 });
+  }
+
+  coin() {
+    this.tone({ freq: 1180, dur: 0.07, type: 'square', gain: 0.05 });
+    this.tone({ freq: 1560, dur: 0.09, type: 'square', gain: 0.04, delay: 0.05 });
+  }
+
+  powerup() {
+    this.tone({ freq: 300, to: 1200, dur: 0.3, type: 'triangle', gain: 0.14 });
+    this.noise({ dur: 0.3, gain: 0.06, freq: 2400, to: 5000, type: 'bandpass', q: 3 });
+  }
+
+  // --- music --------------------------------------------------------------
+  startMusic() {
+    if (!this.ctx || !this.musicOn || this.musicTimer) return;
+    this.musicBus.gain.setTargetAtTime(0.55, this.t, 0.6);
+    this.nextNoteTime = this.t + 0.1;
+    this.musicStep = 0;
+    this.musicTimer = setInterval(() => this.scheduleMusic(), 220);
+  }
+
+  stopMusic() {
+    if (this.musicTimer) {
+      clearInterval(this.musicTimer);
+      this.musicTimer = null;
+    }
+    if (this.ctx && this.musicBus) this.musicBus.gain.setTargetAtTime(0.0, this.t, 0.2);
+  }
+
+  scheduleMusic() {
+    if (!this.ctx || !this.musicOn) return;
+    const scale = [0, 3, 5, 7, 10, 12, 15, 12, 10, 7, 5, 3];
+    const root = 196; // G3
+    const stepDur = 0.28;
+    while (this.nextNoteTime < this.t + 0.6) {
+      const i = this.musicStep % scale.length;
+      const semi = scale[i];
+      const freq = root * Math.pow(2, semi / 12);
+      const t0 = this.nextNoteTime;
+      // soft pluck
+      const osc = this.ctx.createOscillator();
+      const g = this.ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, t0);
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(0.07, t0 + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.24);
+      osc.connect(g);
+      g.connect(this.musicBus);
+      osc.start(t0);
+      osc.stop(t0 + 0.3);
+
+      if (i % 4 === 0) {
+        const bass = this.ctx.createOscillator();
+        const bg = this.ctx.createGain();
+        bass.type = 'sine';
+        bass.frequency.setValueAtTime(root / 2, t0);
+        bg.gain.setValueAtTime(0.0001, t0);
+        bg.gain.exponentialRampToValueAtTime(0.08, t0 + 0.03);
+        bg.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.5);
+        bass.connect(bg);
+        bg.connect(this.musicBus);
+        bass.start(t0);
+        bass.stop(t0 + 0.55);
+      }
+
+      this.nextNoteTime += stepDur;
+      this.musicStep++;
+    }
+  }
+}
+
+export function vibrate(ms, enabled) {
+  if (!enabled) return;
+  if (navigator.vibrate) {
+    try { navigator.vibrate(ms); } catch (err) { /* ignore */ }
+  }
+}
