@@ -34,8 +34,8 @@ const TEXT = {
     daily: 'اليومي', paused: 'إيقاف مؤقت', resume: 'متابعة', restart: 'إعادة', home: 'الرئيسية',
     police: 'شرطة', policeCar: 'عربة شرطة!', secondWind: 'نفس ثانٍ', building: 'مبنى!', soon: 'قريباً', combo: 'كومبو',
     levelClear: 'أحسنت!', coins: 'عملة', score: 'النقاط', next: 'المرحلة التالية',
-    keepEating: 'واصل الأكل (+١٥ ثانية)', doubleCoins: 'ضاعف العملات (إعلان)',
-    soClose: 'قريب جداً!', retry: 'حاول مرة أخرى', extraTime: '+١٠ ثوانٍ (إعلان)',
+    keepEating: 'واصل الأكل (+15 ثانية)', doubleCoins: 'ضاعف العملات (إعلان)',
+    soClose: 'قريب جداً!', retry: 'حاول مرة أخرى', extraTime: '+10 ثوانٍ (إعلان)',
     settings: 'الإعدادات', sound: 'الصوت', music: 'الموسيقى', vibration: 'الاهتزاز',
     quality: 'الرسومات', language: 'اللغة', reset: 'مسح التقدم', done: 'تم',
     dragToMove: 'اسحب للتحرك', dayStreak: 'يوم متتالي', playDaily: 'العب مدينة اليوم',
@@ -85,8 +85,8 @@ const AR_NAMES = {
   }
 };
 
-import { UPGRADES, SKINS, ACHIEVEMENTS } from './save.js?v=65';
-import { POWERUPS } from './powerups.js?v=65';
+import { UPGRADES, SKINS, ACHIEVEMENTS } from './save.js?v=66';
+import { POWERUPS } from './powerups.js?v=66';
 
 // Inline SVG icons: no emoji fonts, no image files, crisp at every size.
 const SVG = {
