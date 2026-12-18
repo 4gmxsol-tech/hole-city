@@ -40,6 +40,20 @@ const CHAPTERS = [
   { name: 'City Eater', districts: ['sunset', 'night', 'harbor', 'downtown'] }
 ];
 
+/* Street hazard for a generated level. Levels 1-5 stay clear so the hand-tuned
+   opening teaches the rules first; after that the ten hazards rotate, with the
+   boss levels getting one of the ones that takes something away. */
+const HAZARD_ROTATION = ['gate', 'sweeper', 'clock', 'splitter', 'skimmer', 'press', 'slick', 'drag', 'snatcher', 'late'];
+const HAZARD_BOSS = ['press', 'snatcher', 'drag', 'skimmer', 'splitter'];
+const HAZARD_BREATHER = ['gate', 'slick', 'clock', 'sweeper'];
+
+export function streetHazardFor(n, boss, breather) {
+  if (n < 6) return undefined;
+  if (boss) return HAZARD_BOSS[n % HAZARD_BOSS.length];
+  if (breather) return HAZARD_BREATHER[n % HAZARD_BREATHER.length];
+  return HAZARD_ROTATION[(n * 3 + Math.floor(n / 10)) % HAZARD_ROTATION.length];
+}
+
 export function chapterFor(n) {
   const i = Math.min(CHAPTERS.length - 1, Math.floor((n - 1) / 10));
   return CHAPTERS[i];
@@ -111,6 +125,9 @@ export class Levels {
       seed: 9000 + n * 7919,
       time: time,
       hazards: {
+        // The endless tail keeps the street hazards from the hand-tuned run: one
+        // per level from 6 up, gentle on breathers, nastier on chapter bosses.
+        street: streetHazardFor(n, boss, breather),
         police: Math.min(6, 2 + Math.floor(d / 1.2) + (boss ? 1 : 0)),
         barricades: Math.min(20, 8 + Math.round(d * 1.6))
       },
