@@ -4,14 +4,14 @@
    ========================================================================== */
 
 import * as THREE from 'three';
-import { Assets } from './assets.js?v=37';
-import { City, PALETTES } from './city.js?v=37';
-import { Hole } from './hole.js?v=37';
-import { Levels, TIERS, tierFor, tierIndex } from './levels.js?v=37';
-import { UI } from './ui.js?v=37';
-import { AudioEngine, vibrate } from './audio.js?v=37';
-import { Save } from './save.js?v=37';
-import { PowerUps, POWERUPS } from './powerups.js?v=37';
+import { Assets } from './assets.js?v=38';
+import { City, PALETTES } from './city.js?v=38';
+import { Hole } from './hole.js?v=38';
+import { Levels, TIERS, tierFor, tierIndex } from './levels.js?v=38';
+import { UI } from './ui.js?v=38';
+import { AudioEngine, vibrate } from './audio.js?v=38';
+import { Save } from './save.js?v=38';
+import { PowerUps, POWERUPS } from './powerups.js?v=38';
 
 const START_RADIUS = 0.65;
 const CAM_DIR = new THREE.Vector3(0.58, 1.02, 0.84).normalize();
@@ -1114,8 +1114,14 @@ class Game {
     this.save.save();
     this.state = 'lose';
     this.updateMarker(this.hole);
-    this.audio.lose();
-    this.ui.showLose({ progress: this.score, total: Math.max(this.score, best) || 1, title: isBest ? this.ui.t('newBest') : this.ui.t('runOver') });
+    if (isBest) this.audio.win(); else this.audio.lose();
+    this.ui.showEndlessRun({
+      score: this.score,
+      wave: this.endlessWave,
+      coins: this.coinsEarned,
+      best: Math.max(this.score, best),
+      isBest
+    });
     this.ui.setHome(this.save);
   }
 

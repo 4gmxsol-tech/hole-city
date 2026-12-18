@@ -159,6 +159,19 @@
       </div>
     </section>
 
+    <!-- ============ ENDLESS RESULT ============ -->
+    <section class="screen modal hidden" data-screen="endlessResult">
+      <div class="card win">
+        <h2 id="er-title">RUN OVER</h2>
+        <div class="reward"><span class="ic">★</span><b id="er-score">0</b><small data-i18n="score">Score</small></div>
+        <div class="reward small"><span data-i18n="wave">WAVE</span> <b id="er-wave">1</b></div>
+        <div class="reward small"><span class="ic">◉</span><b id="er-coins">0</b><small data-i18n="coins">coins</small></div>
+        <div class="reward small"><span data-i18n="best">best</span> <b id="er-best">0</b></div>
+        <button class="big-btn" data-act="restart"><span data-i18n="again">Again</span></button>
+        <button class="ghost-btn" data-act="quit"><span data-i18n="home">Home</span></button>
+      </div>
+    </section>
+
     <!-- ============ UPGRADES ============ -->
     <section class="screen panel hidden" data-screen="upgrades">
       <div class="panel-head">
@@ -245,7 +258,7 @@
 
   </div>
 </div>
-<script type="module" src="js/main.js?v=37"></script>
+<script type="module" src="js/main.js?v=38"></script>
 <noscript><p style="color:#fff;font:16px sans-serif;padding:24px">Hole City needs JavaScript and WebGL.</p></noscript>
 </body>
 </html>

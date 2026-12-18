@@ -23,7 +23,7 @@ const TEXT = {
     msn_combo: 'Chain a x{n} combo', msn_wins: 'Clear {n} levels', finalPush: 'FINAL PUSH',
     newPowerup: 'NEW:', achievement: 'ACHIEVEMENT', achievements: 'Trophies',
     endless: 'ENDLESS', endlessTip: 'No clock. Eat until the city is gone.', best: 'best',
-    noClock: 'no clock', wave: 'WAVE', runOver: 'RUN OVER', newBest: 'NEW BEST!',
+    noClock: 'no clock', wave: 'WAVE', runOver: 'RUN OVER', newBest: 'NEW BEST!', again: 'Again',
     finale: 'The city is on the menu!', finaleGoal: 'Swallow a house'
   },
   ar: {
@@ -46,13 +46,13 @@ const TEXT = {
     msn_combo: 'سلسلة كومبو ×{n}', msn_wins: 'أكمل {n} مراحل', finalPush: 'الدفعة الأخيرة',
     newPowerup: 'جديد:', achievement: 'إنجاز', achievements: 'الجوائز',
     endless: 'بلا نهاية', endlessTip: 'بلا وقت. كُل حتى تفرغ المدينة.', best: 'الأفضل',
-    noClock: 'بلا وقت', wave: 'الموجة', runOver: 'انتهت المحاولة', newBest: 'أفضل نتيجة!',
+    noClock: 'بلا وقت', wave: 'الموجة', runOver: 'انتهت المحاولة', newBest: 'أفضل نتيجة!', again: 'مرة أخرى',
     finale: 'المدينة صارت على القائمة!', finaleGoal: 'ابلع بيتاً'
   }
 };
 
-import { UPGRADES, SKINS, ACHIEVEMENTS } from './save.js?v=37';
-import { POWERUPS } from './powerups.js?v=37';
+import { UPGRADES, SKINS, ACHIEVEMENTS } from './save.js?v=38';
+import { POWERUPS } from './powerups.js?v=38';
 
 // Inline SVG icons: no emoji fonts, no image files, crisp at every size.
 const SVG = {
@@ -279,6 +279,16 @@ export class UI {
     const s = document.getElementById('win-score');
     if (s) s.textContent = score.toLocaleString();
     this.show('win');
+  }
+
+  showEndlessRun({ score, wave, coins, best, isBest }) {
+    const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+    set('er-title', isBest ? this.t('newBest') : this.t('runOver'));
+    set('er-score', score.toLocaleString());
+    set('er-wave', wave);
+    set('er-coins', coins.toLocaleString());
+    set('er-best', best.toLocaleString());
+    this.show('endlessResult');
   }
 
   showLose({ progress, total, title: customTitle }) {
