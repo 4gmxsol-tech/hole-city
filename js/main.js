@@ -4,16 +4,16 @@
    ========================================================================== */
 
 import * as THREE from 'three';
-import { Assets } from './assets.js?v=88';
-import { City, PALETTES } from './city.js?v=88';
-import { Hole } from './hole.js?v=88';
-import { createRival, updateRival, updateRivalStolen } from './rival.js?v=88';
-import { buildStreetHazards, updateStreetHazards } from './street-hazards.js?v=88';
-import { Levels, TIERS, tierFor, tierIndex } from './levels.js?v=88';
-import { UI } from './ui.js?v=88';
-import { AudioEngine, vibrate } from './audio.js?v=88';
-import { Save } from './save.js?v=88';
-import { PowerUps, POWERUPS } from './powerups.js?v=88';
+import { Assets } from './assets.js?v=89';
+import { City, PALETTES } from './city.js?v=89';
+import { Hole } from './hole.js?v=89';
+import { createRival, updateRival, updateRivalStolen } from './rival.js?v=89';
+import { buildStreetHazards, updateStreetHazards } from './street-hazards.js?v=89';
+import { Levels, TIERS, tierFor, tierIndex } from './levels.js?v=89';
+import { UI } from './ui.js?v=89';
+import { AudioEngine, vibrate } from './audio.js?v=89';
+import { Save } from './save.js?v=89';
+import { PowerUps, POWERUPS } from './powerups.js?v=89';
 
 const START_RADIUS = 0.65;
 const RECOIL_INPUT = { x: 0, y: 0 };
@@ -1618,7 +1618,7 @@ class Game {
     this.save.save();
     this.audio.lose();
     this.trackEvent('level_lose', { level: this.isDaily ? 'daily' : this.levelNumber, score: this.score });
-    this.ui.showLose({ progress: this.goalValue(), total: this.goalTotal(), revive: REVIVE_COST, coins: this.save.data.coins });
+    this.ui.showLose({ progress: this.goalValue(), total: this.goalTotal(), revive: REVIVE_COST, coins: this.save.data.coins, goal: this.level && this.level.goal });
   }
 
   nextLevel() {

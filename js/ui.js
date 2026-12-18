@@ -27,7 +27,7 @@ const TEXT = {
     police: 'POLICE', policeCar: 'POLICE CAR!', secondWind: 'SECOND WIND', building: 'BUILDING!', soon: 'Soon', combo: 'COMBO',
     levelClear: 'Level clear!', coins: 'coins', score: 'Score', next: 'Next level',
     doubleCoins: 'Double coins',
-    soClose: 'So close!', retry: 'Retry', qualityDropped: 'Graphics lowered to keep the game smooth', replayPay: 'Replay: a quarter of the coins', needCoins: 'You need {n} coins for that', alreadyDoubled: 'Already doubled', extraTime: '+10 seconds · {n} coins',
+    soClose: 'So close!', youAte: 'You ate', retry: 'Retry', qualityDropped: 'Graphics lowered to keep the game smooth', replayPay: 'Replay: a quarter of the coins', needCoins: 'You need {n} coins for that', alreadyDoubled: 'Already doubled', extraTime: '+10 seconds · {n} coins',
     settings: 'Settings', sound: 'Sound', music: 'Music', vibration: 'Vibration',
     quality: 'Graphics', language: 'Language', reset: 'Reset progress', done: 'Done',
     dragToMove: 'Drag to move', introEat: 'Eat the cones', introCars: 'You grew: now eat a car', dayStreak: 'day streak', playDaily: "Play today's city",
@@ -70,7 +70,7 @@ const TEXT = {
     police: 'شرطة', policeCar: 'عربة شرطة!', secondWind: 'نفس ثانٍ', building: 'مبنى!', soon: 'قريباً', combo: 'كومبو',
     levelClear: 'أحسنت!', coins: 'عملة', score: 'النقاط', next: 'المرحلة التالية',
     doubleCoins: 'ضاعف العملات',
-    soClose: 'قريب جداً!', retry: 'حاول مرة أخرى', qualityDropped: 'خفّضنا الرسومات ليبقى اللعب سلساً', replayPay: 'إعادة: ربع العملات فقط', needCoins: 'تحتاج {n} عملة لذلك', alreadyDoubled: 'تمت المضاعفة', extraTime: '+10 ثوانٍ · {n} عملة',
+    soClose: 'قريب جداً!', youAte: 'أكلت', retry: 'حاول مرة أخرى', qualityDropped: 'خفّضنا الرسومات ليبقى اللعب سلساً', replayPay: 'إعادة: ربع العملات فقط', needCoins: 'تحتاج {n} عملة لذلك', alreadyDoubled: 'تمت المضاعفة', extraTime: '+10 ثوانٍ · {n} عملة',
     settings: 'الإعدادات', sound: 'الصوت', music: 'الموسيقى', vibration: 'الاهتزاز',
     quality: 'الرسومات', language: 'اللغة', reset: 'مسح التقدم', done: 'تم',
     dragToMove: 'اسحب للتحرك', introEat: 'كل الأقماع', introCars: 'كبرت: كل عربية الآن', dayStreak: 'يوم متتالي', playDaily: 'العب مدينة اليوم',
@@ -128,8 +128,8 @@ const AR_NAMES = {
   }
 };
 
-import { UPGRADES, SKINS, ACHIEVEMENTS } from './save.js?v=88';
-import { POWERUPS } from './powerups.js?v=88';
+import { UPGRADES, SKINS, ACHIEVEMENTS } from './save.js?v=89';
+import { POWERUPS } from './powerups.js?v=89';
 
 // Inline SVG icons: no emoji fonts, no image files, crisp at every size.
 const SVG = {
@@ -442,7 +442,7 @@ export class UI {
     this.show('endlessResult');
   }
 
-  showLose({ progress, total, title: customTitle, revive, coins = 0 }) {
+  showLose({ progress, total, title: customTitle, revive, coins = 0, goal }) {
     const p = document.getElementById('lose-progress');
     const f = document.getElementById('lose-fill');
     const reviveBtn = document.querySelector('[data-act="extraTime"]');
@@ -453,9 +453,17 @@ export class UI {
       const label = reviveBtn.querySelector('span');
       if (label) label.textContent = this.t('extraTime').replace('{n}', revive);
     }
+    // A loss is the screen that decides whether someone comes back, so it says
+    // what they nearly did and calls a near miss a near miss.
+    const done = Math.min(progress, total);
+    const near = total > 0 && done / total >= 0.7;
     const title = document.getElementById('lose-title');
-    if (title) title.textContent = customTitle || this.t('timeUp');
-    if (p) p.textContent = this.count(Math.min(progress, total), total);
+    if (title) title.textContent = customTitle || this.t(near ? 'soClose' : 'timeUp');
+    if (p) {
+      const noun = goal ? this.goalLabel(goal) : '';
+      const nounText = this.lang === 'en' ? noun.toLowerCase() : noun;
+      p.textContent = (this.t('youAte') + ' ' + this.count(done, total) + (nounText ? ' ' + nounText : '')).trim();
+    }
     if (f) f.style.width = Math.min(100, (progress / Math.max(1, total)) * 100) + '%';
     this.show('lose');
   }
