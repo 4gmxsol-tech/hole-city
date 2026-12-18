@@ -49,6 +49,7 @@ Pack: https://kenney.nl/assets/car-kit - licence: CC0 1.0 (see `License.txt` in 
 | `assets/models/cars/suv.glb` | Kenney | CC0 1.0 |
 | `assets/models/cars/van.glb` | Kenney | CC0 1.0 |
 | `assets/models/cars/truck.glb` | Kenney | CC0 1.0 |
+| `assets/models/cars/police.glb` | Kenney | CC0 1.0 |
 | `assets/models/cars/delivery.glb` | Kenney | CC0 1.0 |
 | `assets/models/cars/garbage-truck.glb` | Kenney | CC0 1.0 |
 
