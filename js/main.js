@@ -366,6 +366,50 @@ class Game {
     window.addEventListener('contextmenu', (e) => { if (this.state === 'playing') e.preventDefault(); });
   }
 
+  /** A ring drawn over everything at the hole's screen position. Shown whenever
+   *  the hole is behind a building or off screen, so it can never be lost. */
+  updateMarker(hole) {
+    if (!this.markerEl) {
+      const el = document.createElement('div');
+      el.id = 'hole-marker';
+      el.style.cssText = 'position:fixed;left:0;top:0;width:74px;height:74px;margin:-37px 0 0 -37px;'
+        + 'pointer-events:none;z-index:40;opacity:0;transition:opacity .12s linear;will-change:transform;';
+      el.innerHTML = '<svg viewBox="0 0 74 74" width="74" height="74">'
+        + '<circle cx="37" cy="37" r="24" fill="none" stroke="#e9c8ff" stroke-width="3" opacity="0.95"/>'
+        + '<circle cx="37" cy="37" r="24" fill="none" stroke="#a855f7" stroke-width="7" opacity="0.35"/>'
+        + '<circle cx="37" cy="37" r="7" fill="#a855f7" opacity="0.9"/>'
+        + '</svg>';
+      document.body.appendChild(el);
+      this.markerEl = el;
+    }
+    const el = this.markerEl;
+    if (!this.city || !this.hole || this.state === 'menu' || this.state === 'title') {
+      el.style.opacity = '0';
+      return;
+    }
+    const v = new THREE.Vector3(hole.x, 0.6, hole.z).project(this.camera);
+    const w = window.innerWidth;
+    const hgt = window.innerHeight;
+    const sx = (v.x * 0.5 + 0.5) * w;
+    const sy = (-v.y * 0.5 + 0.5) * hgt;
+    const pad = 40;
+    const off = v.z > 1 || sx < pad || sx > w - pad || sy < pad || sy > hgt - pad;
+    const occluded = this.city.objects.some((o) => o.ghost);
+    if (!off && !occluded) { el.style.opacity = '0'; return; }
+    const cx = Math.max(pad, Math.min(w - pad, sx));
+    const cy = Math.max(pad, Math.min(hgt - pad, sy));
+    el.style.opacity = '1';
+    el.style.transform = 'translate(' + cx.toFixed(1) + 'px,' + cy.toFixed(1) + 'px)';
+    const pulse = 1 + Math.sin(performance.now() / 220) * 0.06;
+    el.firstChild.style.transform = 'scale(' + pulse.toFixed(3) + ')';
+    el.firstChild.style.transformOrigin = '37px 37px';
+  }
+
+  registerWorker() {
+    if (!('serviceWorker' in navigator)) return;
+    navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => {});
+  }
+
   updateKeyboard() {
     let x = 0, y = 0;
     if (this.keys.has('a') || this.keys.has('arrowleft')) x -= 1;
@@ -434,6 +478,7 @@ class Game {
     this.clock.start();
     this.renderer.setAnimationLoop(() => this.frame());
     this.ready = true;
+    this.registerWorker();
   }
 
   applyQuality() {
@@ -497,7 +542,7 @@ class Game {
       this.ui.floatAt('+' + b.points, window.innerWidth / 2, window.innerHeight * 0.46, 'gold');
       this.audio.zap();
     };
-    this.barrierCount = this.city.buildBarriers(this.hole);
+    this.barrierCount = this.city.buildBarriers(this.hole, (this.level.hazards && this.level.hazards.barricades) || 8);
 
     this.timeLeft = (this.level.time || 70) + this.save.upgradeValue('extraTime');
     this.levelTime = this.timeLeft;
@@ -530,6 +575,7 @@ class Game {
     this.refreshPowerups(true);
     this.state = 'playing';
     this.trackEvent('level_start', { level: this.isDaily ? 'daily' : n });
+    if (this.isDaily && this.level.modifier) this.ui.toast('DAILY: ' + this.level.modifier.name.toUpperCase());
     this.camera.position.copy(this.cameraPositionFor(this.hole.x, this.hole.z, startR));
     this.lookTarget.set(this.hole.x, 0, this.hole.z);
   }
@@ -607,15 +653,23 @@ class Game {
     city.blockHole(hole);
     city.updateBarriers(dt);
     city.updateOcclusion(this.camera, hole);
+    this.updateMarker(hole);
 
     // police arrive once the hole is worth chasing, and you can eat them later
-    if (!this.policeSpawned && hole.radius >= 2.6 && (this.levelNumber >= 3 || this.isDaily)) {
-      this.policeSpawned = true;
-      const n = city.spawnPolice(2, hole);
-      if (n) {
-        this.ui.toast('POLICE!');
-        this.audio.zap();
-        vibrate(60, this.save.settings.vibration);
+    if (this.levelNumber >= 3 || this.isDaily) {
+      // police arrive one at a time as the hole grows, never a swarm at small size
+      const maxP = (this.level.hazards && this.level.hazards.police) || 2;
+      const want = hole.radius >= 5.5 ? maxP
+        : hole.radius >= 3.6 ? Math.min(maxP, 2)
+          : hole.radius >= 2.6 ? 1 : 0;
+      if (city.police.length < want) {
+        const n = city.spawnPolice(want - city.police.length, hole);
+        if (n && !this.policeSpawned) {
+          this.policeSpawned = true;
+          this.ui.toast('POLICE!');
+          this.audio.zap();
+          vibrate(60, this.save.settings.vibration);
+        }
       }
     }
     if (this.policeSpawned) {
@@ -705,7 +759,7 @@ class Game {
       const dx = o.x - hole.x;
       const dz = o.z - hole.z;
       const d = Math.hypot(dx, dz);
-      const canEat = o.req <= hole.radius;
+      const canEat = o.req <= hole.radius * (1 + this.save.upgradeValue('reach'));
 
       if (canEat) {
         if (d < hole.radius * 0.94) {
@@ -748,6 +802,15 @@ class Game {
 
   policeHit(p) {
     p.hitCooldown = 3.2;
+    if (this.save.upgradeLevel('shield') > 0 && !this.shieldUsed) {
+      this.shieldUsed = true;
+      this.hole.setRadius(this.hole.targetRadius, false);
+      this.shake = 0.5;
+      this.ui.toast('SECOND WIND');
+      this.audio.powerup();
+      vibrate(60, this.save.settings.vibration);
+      return;
+    }
     const dx = this.hole.x - p.x;
     const dz = this.hole.z - p.z;
     const d = Math.hypot(dx, dz) || 1;

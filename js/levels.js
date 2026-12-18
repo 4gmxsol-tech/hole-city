@@ -23,6 +23,35 @@ export function hashString(str) {
   return h >>> 0;
 }
 
+
+/* --------------------------------------------------------------------------
+   The curve. Levels 1-10 stay hand-tuned as onboarding; everything past that
+   is generated from one difficulty number so the ramp is smooth, with a
+   breather every fifth level and a chapter boss every tenth.
+   -------------------------------------------------------------------------- */
+
+const CHAPTERS = [
+  { name: 'Quiet Streets', districts: ['suburb', 'park'] },
+  { name: 'Downtown', districts: ['downtown', 'sunset'] },
+  { name: 'Night Shift', districts: ['night', 'harbor'] },
+  { name: 'Gridlock', districts: ['downtown', 'night', 'harbor'] },
+  { name: 'City Eater', districts: ['sunset', 'night', 'harbor', 'downtown'] }
+];
+
+export function chapterFor(n) {
+  const i = Math.min(CHAPTERS.length - 1, Math.floor((n - 1) / 10));
+  return CHAPTERS[i];
+}
+
+/** Everything about a generated level comes from this one number. */
+export function difficultyAt(n) {
+  const chapter = Math.floor((n - 1) / 10);
+  const step = (n - 1) % 10;
+  const boss = n % 10 === 0;
+  const breather = n % 5 === 0 && !boss;
+  return chapter * 1.0 + step * 0.1 + (boss ? 1.4 : 0) - (breather ? 0.55 : 0);
+}
+
 export class Levels {
   constructor() {
     this.data = null;
@@ -50,52 +79,71 @@ export class Levels {
   }
 
   generate(n) {
-    const districts = this.gen.districts || ['suburb', 'downtown', 'park', 'sunset', 'night', 'harbor'];
-    const cycle = this.gen.goalCycle || ['objects', 'cars', 'size', 'points', 'building'];
-    const idx = n - this.hand.length - 1;
-    const rng = mulberry32(9000 + n * 7919);
-    const district = districts[n % districts.length];
-    const type = cycle[idx % cycle.length];
-    const steps = Math.floor(idx / cycle.length);
-    const t = this.gen.time || [70, 95];
-    const time = Math.round(t[0] + rng() * (t[1] - t[0]));
-    const size = Math.min(5, 3 + Math.floor(n / 8));
+    const ch = chapterFor(n);
+    const d = Math.max(0.5, difficultyAt(n));
+    const boss = n % 10 === 0;
+    const breather = n % 5 === 0 && !boss;
+    const district = ch.districts[n % ch.districts.length];
+    const step = (n - 1) % 10;
 
+    const time = Math.max(45, Math.min(95, Math.round(78 - d * 4 + (breather ? 9 : 0))));
+    const size = Math.min(6, 3 + Math.floor(d / 2));
+
+    // goals scale off the clock and the difficulty number, not off a table
+    const type = boss ? 'building' : ['objects', 'cars', 'size', 'points'][step % 4];
     let goal;
     if (type === 'cars') {
-      goal = { type: 'cars', count: (this.gen.baseCounts.cars + steps * this.gen.countStep.cars), icon: 'car', label: 'Cars' };
+      goal = { type: 'cars', count: Math.round(time * (0.5 + 0.04 * d)), icon: 'car', label: 'Cars' };
     } else if (type === 'size') {
-      goal = { type: 'size', tier: Math.min(4, 3 + Math.floor(steps / 2)), icon: 'size', label: 'Grow' };
+      goal = { type: 'size', tier: Math.min(5, 2 + Math.floor(d / 1.6)), icon: 'size', label: 'Grow' };
     } else if (type === 'points') {
-      goal = { type: 'points', count: (this.gen.baseCounts.points + steps * this.gen.countStep.points), icon: 'star', label: 'Points' };
+      goal = { type: 'points', count: Math.round((1700 + 420 * d) / 50) * 50, icon: 'star', label: 'Points' };
     } else if (type === 'building') {
-      goal = { type: 'building', count: Math.min(3, 1 + Math.floor(steps / 3)), icon: 'tower', label: 'Towers' };
+      goal = { type: 'building', count: Math.max(1, Math.round(time * 0.44 + d * 1.7)), icon: 'tower', label: 'Towers' };
     } else {
-      goal = { type: 'objects', count: (this.gen.baseCounts.objects + steps * this.gen.countStep.objects), icon: 'dot', label: 'Objects' };
+      goal = { type: 'objects', count: Math.round(time * (1.45 + 0.1 * d)), icon: 'dot', label: 'Objects' };
     }
 
     return {
       id: n,
-      name: `District ${n}`,
+      name: ch.name + ' ' + (step + 1),
+      chapter: ch.name,
+      boss: boss,
       generated: true,
-      district,
+      district: district,
       seed: 9000 + n * 7919,
-      time,
+      time: time,
+      hazards: {
+        police: Math.min(6, 2 + Math.floor(d / 1.2) + (boss ? 1 : 0)),
+        barricades: Math.min(20, 8 + Math.round(d * 1.6))
+      },
       city: {
         blocksX: size,
         blocksZ: size,
         block: 22 + (n % 2) * 2,
         road: 8 + (n % 3),
-        buildings: Math.min(this.gen.maxBuildings || 0.95, 0.6 + steps * 0.05),
+        buildings: Math.min(0.95, 0.6 + d * 0.06),
         props: 1.1 + (n % 3) * 0.15,
         parked: 3 + Math.min(4, Math.floor(n / 6)),
-        traffic: 2 + Math.min(4, Math.floor(n / 7)),
+        traffic: 2 + Math.min(5, Math.floor(n / 5)),
         palette: district === 'park' ? 'park' : district === 'harbor' ? 'harbor' : district,
         parkBlocks: district === 'park' ? 0.45 : 0.1
       },
-      goal,
-      powerups: ['magnet', 'speed', 'freeze', 'lightning', 'compass']
+      goal: goal,
+      powerups: boss ? ['magnet', 'freeze'] : ['magnet', 'speed', 'freeze', 'lightning', 'compass']
     };
+  }
+
+  /** The rule the daily plays under. Rotates by date, so it is worth a look. */
+  dailyModifier(dateKey) {
+    const seed = hashString('mod-' + dateKey);
+    const mods = [
+      { id: 'standard', name: 'Standard city', police: 0, time: 0 },
+      { id: 'police', name: 'Double police', police: 2, time: 0 },
+      { id: 'clock', name: 'Short clock', police: 0, time: -18 },
+      { id: 'heavy', name: 'Heavy city', police: 1, time: 8 }
+    ];
+    return mods[seed % mods.length];
   }
 
   /** One fixed, seeded level per calendar day. */
@@ -113,16 +161,19 @@ export class Levels {
         : type === 'building'
           ? { type: 'building', count: 1, icon: 'tower', label: 'Towers' }
           : { type: 'objects', count: 40 + Math.floor(rng() * 25), icon: 'dot', label: 'Objects' };
+    const mod = this.dailyModifier(dateKey);
     return {
       id: 'daily',
       daily: true,
+      modifier: mod,
+      hazards: { police: 2 + (mod.police || 0), barricades: 10 },
       name: 'Daily City',
       district,
       seed,
-      time: 90,
+      time: 90 + (mod.time || 0),
       city: {
         blocksX: 4, blocksZ: 4, block: 23, road: 9,
-        buildings: 0.75, props: 1.3, parked: 5, traffic: 4,
+        buildings: mod.id === 'heavy' ? 0.92 : 0.75, props: 1.3, parked: 5, traffic: 4,
         palette: district === 'park' ? 'park' : district === 'harbor' ? 'harbor' : district,
         parkBlocks: district === 'park' ? 0.45 : 0.12
       },

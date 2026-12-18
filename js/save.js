@@ -10,7 +10,9 @@ export const UPGRADES = [
   { id: 'speed', icon: '➤', name: 'Move Speed', desc: 'Slide across the city faster.', max: 8, base: 100, growth: 1.7, step: 0.06 },
   { id: 'magnet', icon: '◎', name: 'Magnet', desc: 'Pull loose objects in from further away.', max: 6, base: 140, growth: 1.8, step: 0.3 },
   { id: 'extraTime', icon: '◷', name: 'Extra Time', desc: 'A few more seconds on every level.', max: 5, base: 160, growth: 1.9, step: 2 },
-  { id: 'combo', icon: '★', name: 'Combo Window', desc: 'More time to chain swallows together.', max: 5, base: 130, growth: 1.8, step: 0.35 }
+  { id: 'combo', icon: '★', name: 'Combo Window', desc: 'More time to chain swallows together.', max: 5, base: 130, growth: 1.8, step: 0.35 },
+  { id: 'shield', icon: '⛨', name: 'Second Wind', desc: 'Shrug off one police hit every level.', max: 1, base: 900, growth: 1, step: 1 },
+  { id: 'reach', icon: '◉', name: 'Wide Jaw', desc: 'Swallow things a quarter bigger than you.', max: 1, base: 1100, growth: 1, step: 0.25 }
 ];
 
 export const SKINS = [
@@ -32,7 +34,7 @@ const DEFAULT_DATA = () => ({
   level: 1,
   stars: {},
   best: {},
-  upgrades: { startSize: 0, speed: 0, magnet: 0, extraTime: 0, combo: 0 },
+  upgrades: { startSize: 0, speed: 0, magnet: 0, extraTime: 0, combo: 0, shield: 0, reach: 0 },
   skins: { owned: ['classic'], equipped: 'classic' },
   settings: { sound: true, music: true, vibration: true, lang: 'en', quality: 'auto' },
   daily: { lastDate: '', streak: 0, best: 0 },

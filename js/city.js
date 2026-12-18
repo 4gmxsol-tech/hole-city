@@ -662,7 +662,7 @@ export class City {
   }
 
   /** Static barricades: they block a small hole and are smashed by a big one. */
-  buildBarriers(hole) {
+  buildBarriers(hole, count = 8) {
     const { roadX, roadZ } = this.layout;
     const red = this.mat(new THREE.MeshStandardMaterial({ color: '#e03a3a', roughness: 0.7 }));
     const white = this.mat(new THREE.MeshStandardMaterial({ color: '#f2f2f2', roughness: 0.7 }));
@@ -682,7 +682,7 @@ export class City {
     const picked = [];
     for (const sp of spots) {
       if (picked.every((p) => Math.hypot(p[0] - sp[0], p[1] - sp[1]) > 34)) picked.push(sp);
-      if (picked.length >= 8) break;
+      if (picked.length >= count) break;
     }
     picked.forEach(([x, z], idx) => {
       const g = new THREE.Group();
@@ -821,13 +821,18 @@ export class City {
       let hit = false;
       if (tall) {
         const t = ((o.x - cx) * dx + (o.z - cz) * dz) / dd;
-        if (t > 0.04 && t < 0.97) {
+        const r = (o.radius || 3.2) * 0.9;
+        const h = o.group.userData.height || 9;
+        // the hole standing inside the footprint: the walls are around it, so the
+        // building always counts as in the way no matter where its centre projects
+        const holeDist = Math.hypot(hole.x - o.x, hole.z - o.z);
+        if (holeDist < r * 0.95 && h > 3) {
+          hit = true;
+        } else if (t > 0.02 && t < 1.02) {
           const px = cx + dx * t;
           const pz = cz + dz * t;
-          const r = (o.radius || 3.2) * 0.9;
           if ((px - o.x) * (px - o.x) + (pz - o.z) * (pz - o.z) < r * r) {
             const y = cy + (0.2 - cy) * t;
-            const h = o.group.userData.height || 9;
             if (y < h) hit = true;
           }
         }
