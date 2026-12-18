@@ -147,13 +147,14 @@ function makePress(city,h,k) {
 }
 function makeDrag(city,h,k) {
   k.cyl(h.group,1.02,1.22,.28,8,STEEL,0,.28);
-  k.cyl(h.group,.34,.44,1.15,8,PLATE,0,.82);
-  h.head=new THREE.Group();h.head.position.set(0,1.34,0);h.group.add(h.head);
+  k.cyl(h.group,.42,.52,1.10,8,PLATE,0,.80);
+  h.head=new THREE.Group();h.head.position.set(0,.52,0);h.group.add(h.head);
+  k.box(h.head,1.62,.62,.62,STEEL,0,0,0);
+  k.box(h.head,1.34,.20,.30,AMBER,0,.44,0,false);
   for(const s of [-1,1]){
-    k.box(h.head,.30,1.12,.40,AMBER,0,.58,s*.46,false);
-    k.box(h.head,.34,.30,.34,RED,0,1.22,s*.46,false);
+    k.box(h.head,.40,.44,1.46,AMBER,s*.61,0,.92,false);
+    k.box(h.head,.46,.48,.36,RED,s*.61,0,1.66,false);
   }
-  k.box(h.head,.30,.40,1.26,PLATE,0,1.18,0);
   h.field=new THREE.Mesh(city.geo(new THREE.CircleGeometry(6.2,26)),city.mat(new THREE.MeshBasicMaterial({color:AMBER,transparent:true,opacity:.09,depthWrite:false})));
   h.field.rotation.x=-Math.PI/2;h.field.position.y=.212;h.group.add(h.field);
   h.halo=k.ring(h.group,3.9,.11,AMBER,16);
@@ -194,6 +195,7 @@ function makeSnatcher(city,h,k) {
     h.fingers.push({group:f,side});
   }
   h.halo=k.ring(h.group,2.55,.10,AMBER,12);
+  h.mark=k.ring(h.group,1.45,.10,AMBER,10);h.mark.visible=false;
 }
 // The crane needs something to grab: park it beside real street furniture.
 function chooseGrabAnchor(city) {
@@ -532,6 +534,14 @@ function animateSnatcher(game,h,dt) {
     }
   }
   h.halo.material.opacity=h.phase==='wait'?.26:.64;
+  const carry=(h.phase==='lift'||h.phase==='swingOut'||h.phase==='drop')&&!!h.target;
+  h.mark.visible=carry;
+  if(carry){
+    const c=Math.cos(h.yaw),sn=Math.sin(h.yaw);
+    const wx=h.target.x-h.x,wz=h.target.z-h.z;
+    h.mark.position.set(wx*c-wz*sn,.30,wx*sn+wz*c);
+    h.mark.scale.setScalar(1+.12*Math.sin(now*9));
+  }
 }
 
 export function updateStreetHazards(game, dt) {
