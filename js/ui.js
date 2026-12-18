@@ -249,11 +249,11 @@ export class UI {
     this.show('win');
   }
 
-  showLose({ progress, total }) {
+  showLose({ progress, total, title: customTitle }) {
     const p = document.getElementById('lose-progress');
     const f = document.getElementById('lose-fill');
     const title = document.getElementById('lose-title');
-    if (title) title.textContent = this.t('timeUp');
+    if (title) title.textContent = customTitle || this.t('timeUp');
     if (p) p.textContent = `${Math.min(progress, total)}/${total}`;
     if (f) f.style.width = Math.min(100, (progress / Math.max(1, total)) * 100) + '%';
     this.show('lose');

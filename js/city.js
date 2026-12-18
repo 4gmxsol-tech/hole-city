@@ -113,6 +113,7 @@ export class City {
     this.holeUniforms = { uHolePos: { value: new THREE.Vector2(0, 0) }, uHoleR: { value: 0 } };
     this.goalTower = null;
     this.driving = [];
+    this.police = [];
     this.time = 0;
     this.low = false;
   }
@@ -141,6 +142,7 @@ export class City {
     this.scene.add(this.group);
     this.objects = [];
     this.driving = [];
+    this.police = [];
     this.goalTower = null;
 
     const W = nx * B + (nx + 1) * R;
@@ -658,6 +660,45 @@ export class City {
     }
   }
 
+  /** Police units spawn from the edges once the hole is worth chasing. */
+  spawnPolice(count, hole) {
+    const entry = this.assets.get('police');
+    if (!entry) return 0;
+    const W = this.layout.W;
+    for (let i = 0; i < count; i++) {
+      const a = (i / count) * Math.PI * 2 + 0.7;
+      const x = Math.max(this.bounds.minX + 3, Math.min(this.bounds.maxX - 3, hole.x + Math.cos(a) * W * 0.34));
+      const z = Math.max(this.bounds.minZ + 3, Math.min(this.bounds.maxZ - 3, hole.z + Math.sin(a) * W * 0.34));
+      const obj = this.addObject(entry, x, z, 0, { y: 0.11 });
+      if (!obj) continue;
+      obj.isPolice = true;
+      obj.speed = 7.2;
+      obj.hitCooldown = 0;
+      obj.group.userData.police = true;
+      this.police.push(obj);
+    }
+    return this.police.length;
+  }
+
+  updatePolice(dt, hole) {
+    for (const o of this.police) {
+      if (o.state !== 'idle') continue;
+      if (o.hitCooldown > 0) o.hitCooldown -= dt;
+      const dx = hole.x - o.x;
+      const dz = hole.z - o.z;
+      const d = Math.hypot(dx, dz) || 1;
+      // speed up a little when the hole is close, so they can cut it off
+      const sp = o.speed * (d < 14 ? 1.18 : 1);
+      o.x += (dx / d) * sp * dt;
+      o.z += (dz / d) * sp * dt;
+      o.x = Math.max(this.bounds.minX, Math.min(this.bounds.maxX, o.x));
+      o.z = Math.max(this.bounds.minZ, Math.min(this.bounds.maxZ, o.z));
+      o.group.position.set(o.x, 0.11, o.z);
+      o.group.rotation.y = Math.atan2(dx, dz);
+      o.group.position.y = 0.11 + Math.abs(Math.sin(this.time * 9 + o.x)) * 0.03;
+    }
+  }
+
   setHoleCarve(x, z, r) {
     this.holeUniforms.uHolePos.value.set(x, z);
     this.holeUniforms.uHoleR.value = r;
@@ -701,6 +742,7 @@ export class City {
     this.group = null;
     this.objects = [];
     this.driving = [];
+    this.police = [];
     this.goalTower = null;
     this.goalRing = null;
   }

@@ -793,6 +793,26 @@
           4.2
         ]
       }
+    },
+    {
+      "id": "police",
+      "file": "assets/models/cars/police.glb",
+      "category": "police",
+      "sizeClass": 3,
+      "footprint": 3.6,
+      "points": 80,
+      "coins": 8,
+      "rotY": 0,
+      "swallowable": true,
+      "fallback": {
+        "shape": "box",
+        "color": "#2f4fd8",
+        "size": [
+          1.9,
+          1.2,
+          3.6
+        ]
+      }
     }
   ]
 }

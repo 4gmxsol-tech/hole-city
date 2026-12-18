@@ -494,6 +494,8 @@ class Game {
     this.elapsed = 0;
     this.hintShown = false;
     this.winTimer = 0;
+    this.hits = 0;
+    this.policeSpawned = false;
     this.comboWindow = 2.5 + this.save.upgradeValue('combo');
     this.hudTimer = 0;
     this.powerups.resetForLevel(this.level.powerups || []);
@@ -581,6 +583,21 @@ class Game {
 
     city.update(dt, hole);
     city.setHoleCarve(hole.x, hole.z, hole.radius * 0.995);
+
+    // police arrive once the hole is worth chasing, and you can eat them later
+    if (!this.policeSpawned && hole.radius >= 2.2 && (this.levelNumber >= 3 || this.isDaily)) {
+      this.policeSpawned = true;
+      const n = city.spawnPolice(2, hole);
+      if (n) {
+        this.ui.toast('POLICE!');
+        this.audio.zap();
+        vibrate(60, this.save.settings.vibration);
+      }
+    }
+    if (this.policeSpawned) {
+      city.updatePolice(dt, hole);
+      this.checkPolice();
+    }
     this.powerups.update(dt);
 
     // timer
@@ -689,6 +706,46 @@ class Game {
         }
       }
     }
+  }
+
+  checkPolice() {
+    for (const p of this.city.police) {
+      if (p.state !== 'idle') continue;
+      const d = Math.hypot(p.x - this.hole.x, p.z - this.hole.z);
+      if (d > this.hole.radius * 0.95 + p.radius * 0.55) continue;
+      if (this.hole.radius >= 4.2) {
+        this.swallow(p);
+        this.ui.toast('POLICE CAR!');
+      } else if (p.hitCooldown <= 0) {
+        this.policeHit(p);
+      }
+    }
+  }
+
+  policeHit(p) {
+    p.hitCooldown = 2.6;
+    const dx = this.hole.x - p.x;
+    const dz = this.hole.z - p.z;
+    const d = Math.hypot(dx, dz) || 1;
+    this.hole.pos.x += (dx / d) * 2.8;
+    this.hole.pos.y += (dz / d) * 2.8;
+    this.hole.vel.set((dx / d) * 9, (dz / d) * 9);
+    this.timeLeft = Math.max(0, this.timeLeft - 2);
+    this.hits = (this.hits || 0) + 1;
+    this.shake = 1.3;
+    this.audio.zap();
+    vibrate(120, this.save.settings.vibration);
+    this.ui.floatAt('-2s', window.innerWidth / 2, window.innerHeight * 0.42, 'gold big');
+    if (this.hits >= 3) this.busted();
+    else this.ui.toast(`POLICE ${this.hits}/3`);
+  }
+
+  busted() {
+    if (this.state !== 'playing') return;
+    this.state = 'lose';
+    this.audio.lose();
+    this.trackEvent('level_lose', { level: this.isDaily ? 'daily' : this.levelNumber, reason: 'busted' });
+    this.ui.showLose({ progress: this.goalValue(), total: this.goalTotal(), title: 'BUSTED' });
   }
 
   comboMultiplier() {
@@ -941,8 +998,8 @@ class Game {
     this.state = 'win';
     const frac = this.timeLeft / Math.max(1, this.levelTime);
     let stars = 1;
-    if (frac >= 0.18) stars = 2;
-    if (frac >= 0.38 || this.maxCombo >= 8) stars = 3;
+    if (frac >= 0.28) stars = 2;
+    if (frac >= 0.48 && this.maxCombo >= 4) stars = 3;
     const bonus = 25 + stars * 15;
     const coins = this.coinsEarned + bonus;
     this.save.addCoins(coins);
