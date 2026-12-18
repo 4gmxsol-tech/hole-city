@@ -225,6 +225,8 @@ class Game {
     this.input = { x: 0, y: 0 };
     this.keys = new Set();
     this.pointer = { active: false, id: null, ox: 0, oy: 0, x: 0, y: 0 };
+    this.raycaster = new THREE.Raycaster();
+    this.groundPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
     this.cameraHomeAngle = 0;
     this.compassArrow = null;
 
@@ -284,6 +286,21 @@ class Game {
     window.addEventListener('orientationchange', () => setTimeout(() => this.resize(), 120));
 
     const canvas = this.canvas;
+    // The hole sits this far above the finger so a thumb never covers it.
+    const FINGER_LIFT = 58;
+    const aim = (cx, cy) => {
+      if (!this.hole) return;
+      const r = canvas.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      const ndc = new THREE.Vector2(
+        ((cx - r.left) / r.width) * 2 - 1,
+        -((cy - r.top) / r.height) * 2 + 1
+      );
+      this.raycaster.setFromCamera(ndc, this.camera);
+      const hit = new THREE.Vector3();
+      const ok = this.raycaster.ray.intersectPlane(this.groundPlane, hit);
+      if (ok) this.hole.setTarget(hit.x, hit.z);
+    };
     const start = (e) => {
       if (this.state !== 'playing') return;
       this.audio.resume();
@@ -294,6 +311,7 @@ class Game {
       this.pointer.oy = p.clientY;
       this.pointer.x = p.clientX;
       this.pointer.y = p.clientY;
+      aim(p.clientX, p.clientY - FINGER_LIFT);
       if (canvas.setPointerCapture && e.pointerId !== undefined) {
         try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
       }
@@ -303,22 +321,13 @@ class Game {
       const p = e.touches ? e.touches[0] : e;
       this.pointer.x = p.clientX;
       this.pointer.y = p.clientY;
-      const dx = this.pointer.x - this.pointer.ox;
-      const dy = this.pointer.y - this.pointer.oy;
-      const max = 62;
-      let nx = dx / max;
-      let ny = dy / max;
-      const len = Math.hypot(nx, ny);
-      if (len > 1) { nx /= len; ny /= len; }
-      this.input.x = nx;
-      this.input.y = ny;
+      aim(p.clientX, p.clientY - FINGER_LIFT);
       if (e.cancelable) e.preventDefault();
     };
     const end = () => {
+      // the target stays where the finger left it, so the hole eases in and stops
       this.pointer.active = false;
       this.pointer.id = null;
-      this.input.x = 0;
-      this.input.y = 0;
     };
 
     canvas.addEventListener('pointerdown', start);
@@ -367,6 +376,7 @@ class Game {
       const l = Math.hypot(x, y);
       this.input.x = x / l;
       this.input.y = y / l;
+      if (this.hole) this.hole.clearTarget();
     } else if (!this.pointer.active) {
       this.input.x = 0;
       this.input.y = 0;
@@ -596,6 +606,7 @@ class Game {
     city.setHoleCarve(hole.x, hole.z, hole.radius * 0.995);
     city.blockHole(hole);
     city.updateBarriers(dt);
+    city.updateOcclusion(this.camera, hole);
 
     // police arrive once the hole is worth chasing, and you can eat them later
     if (!this.policeSpawned && hole.radius >= 2.6 && (this.levelNumber >= 3 || this.isDaily)) {

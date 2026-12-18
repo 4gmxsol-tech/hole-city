@@ -799,6 +799,58 @@ export class City {
     }
   }
 
+  /**
+   * Any building between the camera and the hole turns translucent so the
+   * player can always see the vortex. Pure segment/cylinder maths: no raycasts.
+   */
+  updateOcclusion(cam, hole) {
+    if (!this.ghostMat) {
+      this.ghostMat = new THREE.MeshStandardMaterial({
+        color: '#a9c2ff', roughness: 1, transparent: true, opacity: 0.26,
+        depthWrite: false, side: THREE.DoubleSide
+      });
+    }
+    const cx = cam.position.x;
+    const cy = cam.position.y;
+    const cz = cam.position.z;
+    const dx = hole.x - cx;
+    const dz = hole.z - cz;
+    const dd = dx * dx + dz * dz || 1;
+    for (const o of this.objects) {
+      const tall = o.sizeClass >= 4 && o.state === 'idle';
+      let hit = false;
+      if (tall) {
+        const t = ((o.x - cx) * dx + (o.z - cz) * dz) / dd;
+        if (t > 0.04 && t < 0.97) {
+          const px = cx + dx * t;
+          const pz = cz + dz * t;
+          const r = (o.radius || 3.2) * 0.9;
+          if ((px - o.x) * (px - o.x) + (pz - o.z) * (pz - o.z) < r * r) {
+            const y = cy + (0.2 - cy) * t;
+            const h = o.group.userData.height || 9;
+            if (y < h) hit = true;
+          }
+        }
+      }
+      if (hit !== !!o.ghost) this.setGhost(o, hit);
+    }
+  }
+
+  setGhost(o, on) {
+    if (!o.meshList) {
+      o.meshList = [];
+      o.group.traverse((c) => { if (c.isMesh) o.meshList.push(c); });
+      o.origMats = o.meshList.map((m) => m.material);
+    }
+    if (on) {
+      for (const m of o.meshList) m.material = this.ghostMat;
+      o.ghost = true;
+    } else {
+      o.meshList.forEach((m, i) => { m.material = o.origMats[i]; });
+      o.ghost = false;
+    }
+  }
+
   setHoleCarve(x, z, r) {
     this.holeUniforms.uHolePos.value.set(x, z);
     this.holeUniforms.uHoleR.value = r;

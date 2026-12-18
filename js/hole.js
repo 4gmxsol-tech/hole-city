@@ -133,6 +133,7 @@ export class Hole {
     this.targetRadius = 0.65;
     this.vel = new THREE.Vector2(0, 0);
     this.pos = new THREE.Vector2(0, 0);
+    this.target = null;
     this.speedMul = 1;
     this.energy = 0;
     this.time = 0;
@@ -297,9 +298,15 @@ export class Hole {
     this.sparkMat.uniforms.uColor.value.set(skin.rim);
   }
 
+  /** Screen-space drag target: the hole eases toward it instead of snapping. */
+  setTarget(x, z) { this.target = { x, z }; }
+
+  clearTarget() { this.target = null; }
+
   reset(x, z, radius) {
     this.pos.set(x, z);
     this.vel.set(0, 0);
+    this.target = null;
     this.radius = radius;
     this.targetRadius = radius;
     this.group.position.set(x, 0.17, z);
@@ -328,9 +335,23 @@ export class Hole {
   update(dt, input, bounds, opts = {}) {
     this.time += dt;
     const maxSpeed = (9.2 + this.radius * 0.55) * (opts.speedMul ?? 1);
-    const desiredX = input.x * maxSpeed;
-    const desiredZ = input.y * maxSpeed;
-    const k = Math.min(1, dt * 7.5);
+    let desiredX;
+    let desiredZ;
+    if (this.target) {
+      // follow the finger: speed scales with the distance still to cover, so the
+      // hole accelerates out of a stop and eases in instead of overshooting
+      const tx = this.target.x - this.pos.x;
+      const tz = this.target.z - this.pos.y;
+      const td = Math.hypot(tx, tz);
+      const want = Math.min(maxSpeed, td * 7.5);
+      desiredX = td > 0.001 ? (tx / td) * want : 0;
+      desiredZ = td > 0.001 ? (tz / td) * want : 0;
+      if (td < 0.06 && Math.hypot(this.vel.x, this.vel.y) < 0.35) this.target = null;
+    } else {
+      desiredX = input.x * maxSpeed;
+      desiredZ = input.y * maxSpeed;
+    }
+    const k = Math.min(1, dt * 9);
     this.vel.x += (desiredX - this.vel.x) * k;
     this.vel.y += (desiredZ - this.vel.y) * k;
     if (Math.abs(this.vel.x) < 0.001) this.vel.x = 0;
