@@ -75,7 +75,7 @@ window.fetch=function(u,o){var k=String(u).replace(/^\\.?\\//,'');if(Object.prot
   const css = fs.readFileSync(path.join(ROOT, 'css/style.css'), 'utf8');
   html = html.replace('<link rel="stylesheet" href="css/style.css" />', '<style>\n' + css + '\n</style>');
   html = html.replace(/<script type="importmap">[\s\S]*?<\/script>/, '');
-  html = html.replace(/<script type="module" src="js\/main\.js\?v=79"><\/script>/, '<!--BUNDLE-->');
+  html = html.replace(/<script type="module" src="js\/main\.js\?v=\d+"><\/script>/, '<!--BUNDLE-->');
   if (/src="js\/|href="css\/|importmap/.test(html)) throw new Error('build left an external reference behind');
   // Data-URI scripts: the HTML parser never sees the JS, so shader source with
   // newlines or stray markup can never break the document.

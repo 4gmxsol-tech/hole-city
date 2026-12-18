@@ -4,16 +4,16 @@
    ========================================================================== */
 
 import * as THREE from 'three';
-import { Assets } from './assets.js?v=79';
-import { City, PALETTES } from './city.js?v=79';
-import { Hole } from './hole.js?v=79';
-import { createRival, updateRival, updateRivalStolen } from './rival.js?v=79';
-import { buildStreetHazards, updateStreetHazards } from './street-hazards.js?v=79';
-import { Levels, TIERS, tierFor, tierIndex } from './levels.js?v=79';
-import { UI } from './ui.js?v=79';
-import { AudioEngine, vibrate } from './audio.js?v=79';
-import { Save } from './save.js?v=79';
-import { PowerUps, POWERUPS } from './powerups.js?v=79';
+import { Assets } from './assets.js?v=80';
+import { City, PALETTES } from './city.js?v=80';
+import { Hole } from './hole.js?v=80';
+import { createRival, updateRival, updateRivalStolen } from './rival.js?v=80';
+import { buildStreetHazards, updateStreetHazards } from './street-hazards.js?v=80';
+import { Levels, TIERS, tierFor, tierIndex } from './levels.js?v=80';
+import { UI } from './ui.js?v=80';
+import { AudioEngine, vibrate } from './audio.js?v=80';
+import { Save } from './save.js?v=80';
+import { PowerUps, POWERUPS } from './powerups.js?v=80';
 
 const START_RADIUS = 0.65;
 const RECOIL_INPUT = { x: 0, y: 0 };
@@ -1706,11 +1706,7 @@ class Game {
         break;
       }
       case 'reset':
-        if (confirm('Reset all progress?')) { this.save.reset(); this.ui.setHome(this.save); this.ui.show('home'); }
-        break;
-      case 'stubOk':
-        if (this.stubCallback) { const cb = this.stubCallback; this.stubCallback = null; cb(); }
-        this.ui.show(this.stubReturn || 'home');
+        if (confirm(this.ui.t('resetConfirm'))) { this.save.reset(); this.ui.setHome(this.save); this.ui.show('home'); }
         break;
       default: break;
     }
@@ -1733,17 +1729,6 @@ class Game {
     this.save.save();
     this.ui.setSettings(s);
   }
-
-  // --- stubs (no SDKs, no keys, no tracking) ------------------------------
-  showRewardedAd(reason, cb) {
-    this.stubReturn = this.state === 'home' ? 'home' : this.ui.current;
-    this.stubCallback = cb;
-    const title = document.getElementById('stub-title');
-    if (title) title.textContent = reason === 'doubleCoins' ? 'Double coins' : '+10 seconds';
-    this.ui.show('stub');
-  }
-
-  showInterstitial() { /* frequency-capped interstitial stub - intentionally empty */ }
 
   trackEvent(name, data) {
     // Analytics stub: no SDK, no network, no identifiers.

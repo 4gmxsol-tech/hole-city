@@ -29,7 +29,7 @@ const TEXT = {
     settings: 'Settings', sound: 'Sound', music: 'Music', vibration: 'Vibration',
     quality: 'Graphics', language: 'Language', reset: 'Reset progress', done: 'Done',
     dragToMove: 'Drag to move', introEat: 'Eat the cones', introCars: 'You grew: now eat a car', dayStreak: 'day streak', playDaily: "Play today's city",
-    close: 'Close', stubNote: 'Ads are not connected in this version. This is a stub - here is the reward anyway.',
+    close: 'Close', resetConfirm: 'Reset all progress? This clears every level and coin.', back: 'Back',
     nice: 'Nice', tip1: 'Swallow everything smaller than you.', tip2: 'Chain swallows for combo points.',
     tip3: 'Grow big enough and the buildings are on the menu.', timeUp: "Time's up!",
     growFirst: 'Grow bigger first!', notEnough: 'Not enough coins', locked: 'Locked',
@@ -44,7 +44,7 @@ const TEXT = {
     starNext: 'Next star: finish with more than {n}% of the clock left',
     starNextCombo: 'Next star: 48% of the clock left and a x4 combo',
     allStars: 'Three stars. Nothing left to prove here.',
-    loading: 'Warming up the city...', dailySub: 'One seeded city per day. Same city for everyone.', dailyDone: 'Today is done. Come back tomorrow for a new city.', rewardedAd: 'Rewarded ad', autoQ: 'Auto', qLow: 'Low', qHigh: 'High', lvlShort: 'Lv'
+    loading: 'Warming up the city...', dailySub: 'One seeded city per day. Same city for everyone.', dailyDone: 'Today is done. Come back tomorrow for a new city.', autoQ: 'Auto', qLow: 'Low', qHigh: 'High', lvlShort: 'Lv'
   },
   ar: {
     tagline: 'كُل المدينة. كبّر الحفرة.',
@@ -72,7 +72,7 @@ const TEXT = {
     settings: 'الإعدادات', sound: 'الصوت', music: 'الموسيقى', vibration: 'الاهتزاز',
     quality: 'الرسومات', language: 'اللغة', reset: 'مسح التقدم', done: 'تم',
     dragToMove: 'اسحب للتحرك', introEat: 'كل الأقماع', introCars: 'كبرت: كل عربية الآن', dayStreak: 'يوم متتالي', playDaily: 'العب مدينة اليوم',
-    close: 'إغلاق', stubNote: 'الإعلانات غير موصولة في هذه النسخة. هذه محاكاة فقط - وخُذ المكافأة.',
+    close: 'إغلاق', resetConfirm: 'أتصفّر كل التقدّم؟ سيُمحى كل مستوى وكل عملة.', back: 'رجوع',
     nice: 'تمام', tip1: 'ابلع كل شيء أصغر منك.', tip2: 'سلسل البلع لتحصل على كومبو.',
     tip3: 'كبّر الحفرة لتبلع المباني.', timeUp: 'انتهى الوقت!',
     growFirst: 'كبّر الحفرة أولاً!', notEnough: 'لا توجد عملات كافية', locked: 'مقفل',
@@ -87,7 +87,7 @@ const TEXT = {
     starNext: 'النجمة التالية: أنهِ المرحلة وبقي أكثر من {n}% من الوقت',
     starNextCombo: 'النجمة التالية: بقي 48% من الوقت مع كومبو ×4',
     allStars: 'ثلاث نجوم. لا شيء آخر لتثبته هنا.',
-    loading: 'نجهّز المدينة...', dailySub: 'مدينة واحدة كل يوم، نفسها للجميع.', dailyDone: 'أنجزت مدينة اليوم. عُد غداً لمدينة جديدة.', rewardedAd: 'إعلان بمكافأة', autoQ: 'تلقائي', qLow: 'منخفض', qHigh: 'عالي', lvlShort: 'المستوى'
+    loading: 'نجهّز المدينة...', dailySub: 'مدينة واحدة كل يوم، نفسها للجميع.', dailyDone: 'أنجزت مدينة اليوم. عُد غداً لمدينة جديدة.', autoQ: 'تلقائي', qLow: 'منخفض', qHigh: 'عالي', lvlShort: 'المستوى'
   }
 };
 
@@ -126,8 +126,8 @@ const AR_NAMES = {
   }
 };
 
-import { UPGRADES, SKINS, ACHIEVEMENTS } from './save.js?v=79';
-import { POWERUPS } from './powerups.js?v=79';
+import { UPGRADES, SKINS, ACHIEVEMENTS } from './save.js?v=80';
+import { POWERUPS } from './powerups.js?v=80';
 
 // Inline SVG icons: no emoji fonts, no image files, crisp at every size.
 const SVG = {

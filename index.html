@@ -43,7 +43,7 @@
         <div class="pill coin"><span class="ic">◉</span><b id="home-coins">0</b></div>
         <div class="home-top-right">
           <div class="pill streak hidden" id="home-streak"><span class="ic">🔥</span><b id="home-streak-n">0</b></div>
-          <button class="icon-btn" data-act="settings" aria-label="Settings">⚙</button>
+          <button class="icon-btn" data-act="settings" data-i18n-aria="settings" aria-label="Settings">⚙</button>
         </div>
       </div>
 
@@ -128,8 +128,8 @@
         <button class="ghost-btn" data-act="restart"><span data-i18n="restart">Restart</span></button>
         <button class="ghost-btn" data-act="quit"><span data-i18n="home">Home</span></button>
         <div class="toggle-row">
-          <span data-i18n="sound">Sound</span><button class="switch" data-toggle="sound" aria-label="Sound"></button>
-          <span data-i18n="vibration">Vibration</span><button class="switch" data-toggle="vibration" aria-label="Vibration"></button>
+          <span data-i18n="sound">Sound</span><button class="switch" data-toggle="sound" data-i18n-aria="sound" aria-label="Sound"></button>
+          <span data-i18n="vibration">Vibration</span><button class="switch" data-toggle="vibration" data-i18n-aria="vibration" aria-label="Vibration"></button>
         </div>
       </div>
     </section>
@@ -176,7 +176,7 @@
     <!-- ============ UPGRADES ============ -->
     <section class="screen panel hidden" data-screen="upgrades">
       <div class="panel-head">
-        <button class="icon-btn" data-act="back" aria-label="Back">‹</button>
+        <button class="icon-btn" data-act="back" data-i18n-aria="back" aria-label="Back">‹</button>
         <h2 data-i18n="upgrades">Upgrades</h2>
         <div class="pill coin"><span class="ic">◉</span><b id="upg-coins">0</b></div>
       </div>
@@ -186,7 +186,7 @@
     <!-- ============ SKINS ============ -->
     <section class="screen panel hidden" data-screen="skins">
       <div class="panel-head">
-        <button class="icon-btn" data-act="back" aria-label="Back">‹</button>
+        <button class="icon-btn" data-act="back" data-i18n-aria="back" aria-label="Back">‹</button>
         <h2 data-i18n="skins">Skins</h2>
         <div class="pill coin"><span class="ic">◉</span><b id="skin-coins">0</b></div>
       </div>
@@ -196,7 +196,7 @@
     <!-- ============ TROPHIES ============ -->
     <section class="screen panel hidden" data-screen="achievements">
       <div class="panel-head">
-        <button class="icon-btn" data-act="back" aria-label="Back">‹</button>
+        <button class="icon-btn" data-act="back" data-i18n-aria="back" aria-label="Back">‹</button>
         <h2 data-i18n="achievements">Trophies</h2>
         <div class="pill coin"><span class="ic">★</span><b id="ach-count">0/6</b></div>
       </div>
@@ -206,7 +206,7 @@
     <!-- ============ MISSIONS ============ -->
     <section class="screen panel hidden" data-screen="missions">
       <div class="panel-head">
-        <button class="icon-btn" data-act="back" aria-label="Back">‹</button>
+        <button class="icon-btn" data-act="back" data-i18n-aria="back" aria-label="Back">‹</button>
         <h2 data-i18n="missions">Missions</h2>
         <div class="pill coin"><span class="ic">★</span><b id="msn-count">0/3</b></div>
       </div>
@@ -216,7 +216,7 @@
     <!-- ============ LEVEL MAP ============ -->
     <section class="screen panel hidden" data-screen="map">
       <div class="panel-head">
-        <button class="icon-btn" data-act="back" aria-label="Back">‹</button>
+        <button class="icon-btn" data-act="back" data-i18n-aria="back" aria-label="Back">‹</button>
         <h2 data-i18n="map">Levels</h2>
         <div class="pill coin"><span class="ic">★</span><b id="map-stars">0</b></div>
       </div>
@@ -227,11 +227,11 @@
     <section class="screen modal hidden" data-screen="settings">
       <div class="card settings">
         <h2 data-i18n="settings">Settings</h2>
-        <div class="set-row"><span data-i18n="sound">Sound</span><button class="switch" data-toggle="sound" aria-label="Sound"></button></div>
-        <div class="set-row"><span data-i18n="music">Music</span><button class="switch" data-toggle="music" aria-label="Music"></button></div>
-        <div class="set-row"><span data-i18n="vibration">Vibration</span><button class="switch" data-toggle="vibration" aria-label="Vibration"></button></div>
-        <div class="set-row"><span data-i18n="quality">Graphics</span><button class="seg" data-toggle="quality" aria-label="Graphics"><b data-i18n="autoQ">Auto</b></button></div>
-        <div class="set-row"><span data-i18n="language">Language</span><button class="seg" data-toggle="lang" aria-label="Language"><b>EN</b></button></div>
+        <div class="set-row"><span data-i18n="sound">Sound</span><button class="switch" data-toggle="sound" data-i18n-aria="sound" aria-label="Sound"></button></div>
+        <div class="set-row"><span data-i18n="music">Music</span><button class="switch" data-toggle="music" data-i18n-aria="music" aria-label="Music"></button></div>
+        <div class="set-row"><span data-i18n="vibration">Vibration</span><button class="switch" data-toggle="vibration" data-i18n-aria="vibration" aria-label="Vibration"></button></div>
+        <div class="set-row"><span data-i18n="quality">Graphics</span><button class="seg" data-toggle="quality" data-i18n-aria="quality" aria-label="Graphics"><b data-i18n="autoQ">Auto</b></button></div>
+        <div class="set-row"><span data-i18n="language">Language</span><button class="seg" data-toggle="lang" data-i18n-aria="language" aria-label="Language"><b>EN</b></button></div>
         <button class="ghost-btn" data-act="reset"><span data-i18n="reset">Reset progress</span></button>
         <button class="big-btn" data-act="closeSettings"><span data-i18n="done">Done</span></button>
       </div>
@@ -248,14 +248,6 @@
       </div>
     </section>
 
-    <!-- ============ ADS / IAP STUB ============ -->
-    <section class="screen modal hidden" data-screen="stub">
-      <div class="card">
-        <h2 id="stub-title" data-i18n="rewardedAd">Rewarded ad</h2>
-        <p class="stub-note" data-i18n="stubNote">Ads are not connected in this version. This is a stub - here is the reward anyway.</p>
-        <button class="big-btn" data-act="stubOk"><span data-i18n="nice">Nice</span></button>
-      </div>
-    </section>
 
   </div>
 </div>
@@ -294,7 +286,7 @@
   });
 })();
 </script>
-<script type="module" src="js/main.js?v=79"></script>
+<script type="module" src="js/main.js?v=80"></script>
 <noscript><p style="color:#fff;font:16px sans-serif;padding:24px">Hole City needs JavaScript and WebGL.</p></noscript>
 </body>
 </html>
