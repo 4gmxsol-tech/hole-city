@@ -85,8 +85,8 @@ const AR_NAMES = {
   }
 };
 
-import { UPGRADES, SKINS, ACHIEVEMENTS } from './save.js?v=62';
-import { POWERUPS } from './powerups.js?v=62';
+import { UPGRADES, SKINS, ACHIEVEMENTS } from './save.js?v=64';
+import { POWERUPS } from './powerups.js?v=64';
 
 // Inline SVG icons: no emoji fonts, no image files, crisp at every size.
 const SVG = {
@@ -463,6 +463,13 @@ export class UI {
       </div>`);
     }
     host.innerHTML = items.join('');
+    // open the map where the player actually is, not at the far end of the road
+    const cur = host.querySelector('.map-node.current');
+    if (cur && cur.scrollIntoView) {
+      requestAnimationFrame(() => {
+        try { cur.scrollIntoView({ block: 'center' }); } catch (e) { cur.scrollIntoView(); }
+      });
+    }
   }
 
   setDaily(streak, done) {
