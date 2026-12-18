@@ -4,16 +4,16 @@
    ========================================================================== */
 
 import * as THREE from 'three';
-import { Assets } from './assets.js?v=76';
-import { City, PALETTES } from './city.js?v=76';
-import { Hole } from './hole.js?v=76';
-import { createRival, updateRival, updateRivalStolen } from './rival.js?v=76';
-import { buildStreetHazards, updateStreetHazards } from './street-hazards.js?v=76';
-import { Levels, TIERS, tierFor, tierIndex } from './levels.js?v=76';
-import { UI } from './ui.js?v=76';
-import { AudioEngine, vibrate } from './audio.js?v=76';
-import { Save } from './save.js?v=76';
-import { PowerUps, POWERUPS } from './powerups.js?v=76';
+import { Assets } from './assets.js?v=77';
+import { City, PALETTES } from './city.js?v=77';
+import { Hole } from './hole.js?v=77';
+import { createRival, updateRival, updateRivalStolen } from './rival.js?v=77';
+import { buildStreetHazards, updateStreetHazards } from './street-hazards.js?v=77';
+import { Levels, TIERS, tierFor, tierIndex } from './levels.js?v=77';
+import { UI } from './ui.js?v=77';
+import { AudioEngine, vibrate } from './audio.js?v=77';
+import { Save } from './save.js?v=77';
+import { PowerUps, POWERUPS } from './powerups.js?v=77';
 
 const START_RADIUS = 0.65;
 const RECOIL_INPUT = { x: 0, y: 0 };
@@ -559,6 +559,7 @@ class Game {
     this.city.rival = !this.isDaily && !this.isEndless && this.level.hazards?.rival ? createRival(this.city) : null;
     this.city.streetHazards = !this.isDaily && !this.isEndless ? buildStreetHazards(this.city, this.level.hazards?.street) : [];
     this.hazardSlowUntil = 0;
+    this.hazardClockUntil = 0;
     this.rivalRecoil = 0;
     this.rivalNoticeUntil = 0;
 
@@ -799,7 +800,7 @@ class Game {
     this.powerups.update(dt);
 
     // timer
-    if (!this.isEndless && !this.powerups.frozen) this.timeLeft -= dt;
+    if (!this.isEndless && !this.powerups.frozen) this.timeLeft -= dt * (this.elapsed < this.hazardClockUntil ? 2 : 1);
     if (!this.isEndless && this.timeLeft <= 0 && !this.goalMet) {
       this.timeLeft = 0;
       this.lose();
@@ -924,7 +925,7 @@ class Game {
         }
       } else if (d < hole.radius + o.radius * 0.75) {
         o.wobble = 1;
-        if (o.hintCooldown <= 0 && !this.hintShown && this.elapsed < 25) {
+        if (o.hintCooldown <= 0 && !this.hintShown && this.elapsed < 25 && this.elapsed >= this.rivalNoticeUntil) {
           o.hintCooldown = 2.5;
           this.hintShown = true;
           this.ui.toast(this.ui.t('growFirst'));
@@ -1408,7 +1409,7 @@ class Game {
       const timer = document.getElementById('timer-text');
       if (timer) timer.textContent = (this.ui.lang === 'ar' ? 'م' : 'W') + this.endlessWave;
       const pill = document.getElementById('timer');
-      if (pill) pill.classList.remove('danger');
+      if (pill) pill.classList.remove('danger', 'rushing');
       const mult = this.comboMultiplier();
       this.ui.updateCombo(mult, this.comboTimer / this.comboWindow);
       this.refreshPowerups();
@@ -1434,6 +1435,8 @@ class Game {
       tierProgress: prog
     });
 
+    const timer = document.getElementById('timer');
+    if (timer) timer.classList.toggle('rushing', this.elapsed < this.hazardClockUntil && !this.powerups.frozen);
     const mult = this.comboMultiplier();
     this.ui.updateCombo(mult, this.comboTimer / this.comboWindow);
     this.refreshPowerups();

@@ -130,6 +130,15 @@ export class AudioEngine {
       this.tone({ freq: 1480, dur: .115, type: 'sine', gain: .23 });
       this.tone({ freq: 988, dur: .13, type: 'triangle', gain: .15, delay: .09 });
       this.tone({ freq: 494, to: 325, dur: .20, type: 'sine', gain: .16, delay: .18 });
+    } else if (id === 'clock') {
+      for (let i=0;i<5;i++) this.tone({freq:1060+i*95,to:700+i*90,dur:.055,type:'triangle',gain:.14,delay:[0,.12,.22,.30,.36][i]});
+    } else if (id === 'splitter') {
+      this.noise({dur:.105,freq:1800,to:400,gain:.18,type:'bandpass',q:1.15});
+      [240,320,186].forEach((f,i)=>this.tone({freq:f,to:f*.62,dur:.16,delay:i*.073,type:'triangle',gain:.19-i*.026}));
+    } else if (id === 'late') {
+      this.tone({freq:335,to:570,dur:.30,type:'sine',gain:.22});
+      this.tone({freq:680,to:310,dur:.26,type:'triangle',gain:.12,delay:.21});
+      this.noise({dur:.32,freq:1450,to:380,type:'bandpass',gain:.16,delay:.13});
     }
   }
 

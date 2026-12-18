@@ -86,12 +86,56 @@ function makeSkimmer(city,h,k) {
   h.halo=k.ring(h.group,2.95,.12,AMBER);
 }
 
+function makeClock(city,h,k) {
+  k.cyl(h.group,1.04,1.25,.24,8,STEEL,0,.25);
+  k.cyl(h.group,.38,.54,1.35,8,PLATE,0,.85);
+  h.face=new THREE.Group();h.face.position.set(0,1.94,0);h.face.rotation.x=-.63;h.group.add(h.face);
+  const dial=k.cyl(h.face,.86,.86,.29,10,AMBER,0,0,0,false);dial.rotation.x=Math.PI/2;
+  const center=k.cyl(h.face,.68,.68,.31,10,STEEL,0,0,0,false);center.rotation.x=Math.PI/2;
+  for(let i=0;i<8;i++){
+    const a=i*PI2/8;
+    const tick=k.box(h.face,.075,.135,.026,CREAM,Math.sin(a)*.55,Math.cos(a)*.55,.174,false);tick.rotation.z=-a;
+  }
+  h.hand=new THREE.Group();h.hand.position.z=.193;h.face.add(h.hand);
+  k.box(h.hand,.09,.56,.035,AMBER,0,.18,0,false);
+  k.box(h.hand,.34,.09,.035,RED,.13,0,0,false);
+  h.halo=k.ring(h.group,3.10,.123,AMBER,14);
+}
+function makeSplitter(city,h,k) {
+  h.fragments=[];
+  for(let i=0;i<3;i++){
+    const part=new THREE.Group();h.group.add(part);
+    k.cyl(part,.58,.76,.82,5,PLATE,0,.55,0);
+    k.cyl(part,.61,.61,.20,5,AMBER,0,.91,0,false);
+    k.cyl(part,.37,.49,.26,5,STEEL,0,1.13,0,false);
+    h.fragments.push({group:part,theta:(i+.12)*PI2/3,r:.39,state:'idle',hit:-100});
+  }
+  h.halo=k.ring(h.group,3.08,.115,AMBER,15);
+}
+function makeLate(city,h,k) {
+  h.body=new THREE.Group();h.group.add(h.body);
+  k.cyl(h.body,.96,1.32,.33,7,STEEL,0,.34);
+  k.cyl(h.body,.56,.79,.91,7,PLATE,0,.85);
+  h.fan=new THREE.Group();h.fan.position.y=1.41;h.body.add(h.fan);
+  for(let i=0;i<3;i++) {
+    const a=i*PI2/3;
+    const fin=k.box(h.fan,.28,.24,1.13,AMBER,Math.sin(a)*.68,0,Math.cos(a)*.68,false);fin.rotation.y=a+.35;
+  }
+  k.cyl(h.fan,.23,.32,.36,8,CREAM,0,.15,0,false);
+  h.halo=k.ring(h.group,2.0,.13,AMBER,14);
+  h.body.visible=false;h.halo.visible=false;
+}
+
 // Center of one road segment, away from the start and from vanilla barricade intersections.
 function chooseAnchor(city,kind) {
   const {roadX,roadZ,blockX,blockZ}=city.layout;
   const out=[];
   for(const x of roadX.slice(1,-1))for(const z of blockZ)out.push({x,z,yaw:0});
   for(const z of roadZ.slice(1,-1))for(const x of blockX)out.push({x,z,yaw:Math.PI/2});
+  if(kind==='late') {
+    const r=city.layout.B/2-2;
+    for(const x of blockX)for(const z of blockZ)for(const [dx,dz] of [[r,r],[-r,r],[r,-r],[-r,-r],[0,r],[0,-r]])out.push({x:x+dx,z:z+dz,yaw:0});
+  }
   let best;
   for(const p of out){
     const d=Math.hypot(p.x-city.startPoint.x,p.z-city.startPoint.z);
@@ -99,14 +143,15 @@ function chooseAnchor(city,kind) {
     if(city.rival&&Math.hypot(p.x-city.rival.x,p.z-city.rival.z)<18)continue;
     if(city.nearBuilding(p.x,p.z,3.7))continue;
     const congestion=city.objects.filter(o=>!o.driving&&Math.hypot(o.x-p.x,o.z-p.z)<3.8).length;
-    const rank=Math.abs(d-(kind==='gate'?21:28)) + congestion*4;
+    const waveFood=kind==='late'?city.objects.filter(o=>o.category==='prop'&&o.sizeClass<=2&&Math.hypot(o.x-p.x,o.z-p.z)<10.2).length:0;
+    const rank=Math.abs(d-(kind==='gate'?21:28)) + congestion*3.5 - 11*waveFood;
     if(!best||rank<best.rank)best={...p,rank};
   }
   return best;
 }
 
 export function buildStreetHazards(city, id) {
-  const make={gate:makeGate,sweeper:makeSweeper,skimmer:makeSkimmer}[id];
+  const make={gate:makeGate,sweeper:makeSweeper,skimmer:makeSkimmer,clock:makeClock,splitter:makeSplitter,late:makeLate}[id];
   if(!make)return [];
   const anchor=chooseAnchor(city,id);if(!anchor)return [];
   const group=new THREE.Group();group.name='Street hazard: '+id;city.group.add(group);
@@ -189,12 +234,86 @@ function animateSkimmer(game,h,dt) {
   if(at)game.ui.floatAt('\u2066−'+loss+'\u2069',at.x,at.y-22,'danger big');
   cue(game,h,'hazardSkimmerHit',loss);
 }
+function animateClock(game,h,dt) {
+  const player=game.hole;
+  const d=Math.hypot(player.x-h.x,player.z-h.z), now=game.elapsed;
+  if(d>3.5)h.inField=false;
+  h.hand.rotation.z-=dt*(now<game.hazardClockUntil?12:1.8);
+  h.halo.material.opacity=now-h.lastHit>5?.73:.25;
+  if(d>=3.0||h.inField||now-h.lastHit<=5)return;
+  h.inField=true;game.hazardClockUntil=now+2.6;cue(game,h,'hazardClockHit');
+}
+function animateSplitter(game,h,dt) {
+  const p=game.hole,now=game.elapsed;
+  const d=Math.hypot(p.x-h.x,p.z-h.z);
+  if(h.splitAt==null && d<3.45) {
+    h.splitAt=now;cue(game,h,'hazardSplitHit');
+  }
+  h.halo.material.opacity=h.splitAt==null?.67:.24;
+  const f=h.splitAt==null?0:ease(clamp((now-h.splitAt)/.68,0,1));
+  for(const part of h.fragments){
+    if(part.state==='gone')continue;
+    const rad=.41+f*2.40, x=Math.sin(part.theta)*rad, z=Math.cos(part.theta)*rad;
+    if(part.state==='collect'){
+      part.fade-=dt*3.7;part.group.scale.setScalar(Math.max(.02,part.fade));
+      if(part.fade<=0){part.group.visible=false;part.state='gone';}
+      continue;
+    }
+    part.group.position.set(x,Math.sin(f*Math.PI)*.32,z);
+    part.group.rotation.z=Math.sin(f*Math.PI)*(part.theta>2.2?.28:-.28);
+    const dx=p.x-h.x-x,dz=p.z-h.z-z,dist=Math.hypot(dx,dz);
+    if(f<.26||dist>.65+p.radius*.68)continue;
+    if(p.radius>=2.8){
+      part.state='collect';part.fade=1;
+      game.effects.burst(new THREE.Vector3(h.x+x,.7,h.z+z),AMBER,5,3,3,.30);
+    } else if(now-part.hit>.8){
+      part.hit=now;
+      p.clearTarget();p.vel.set(dx/(dist||1)*8,dz/(dist||1)*8);
+      game.rivalRecoil=Math.max(game.rivalRecoil,.18);
+      if(now-h.lastHit>1.05)tell(game,'hazardSplitBlock');
+    }
+  }
+}
+function animateLate(game,h,dt) {
+  // Nothing on the road before the final seconds. It rises, warns, then disperses props once.
+  const time=game.timeLeft, now=game.elapsed;
+  if(h.raisedAt==null && time<=16){h.raisedAt=now;h.body.visible=true;h.halo.visible=true;}
+  if(h.raisedAt==null)return;
+  const t=now-h.raisedAt;
+  h.body.position.y=-1.64*(1-ease(clamp(t/.60,0,1)));
+  h.fan.rotation.y+=dt*(t<1.05?4:12);
+  const p=game.hole, d=Math.hypot(p.x-h.x,p.z-h.z);
+  if(d<15&&!h.warned){h.warned=true;tell(game,'hazard_late');}
+  if(t>1.05&&!h.wave){
+    h.wave=game.city.objects.filter(o=>o.state==='idle'&&!o.isBuilding&&!o.isGoal&&o.category==='prop'&&o.sizeClass<=2&&Math.hypot(o.x-h.x,o.z-h.z)<10.2)
+      .map(o=>({o,angle:Math.atan2(o.x-h.x,o.z-h.z)}));
+    if(d<18)cue(game,h,'hazardLateHit');
+  }
+  const ringP=clamp((t-1.05)/.72,0,1);
+  h.halo.scale.x=h.halo.scale.z=1+ringP*3.5;
+  h.halo.material.opacity=t<1.05?.6+Math.sin(t*15)*.21:(1-ringP)*.75;
+  if(!h.wave||ringP>=1)return;
+  const bounds=game.city.bounds;
+  for(const v of h.wave){
+    const o=v.o;if(o.state!=='idle')continue;
+    const speed=(1-ringP)*10;
+    const x=clamp(o.x+Math.sin(v.angle)*dt*speed,bounds.minX+.55,bounds.maxX-.55);
+    const z=clamp(o.z+Math.cos(v.angle)*dt*speed,bounds.minZ+.55,bounds.maxZ-.55);
+    if(game.city.nearBuilding(x,z,o.radius*.45))continue;
+    o.x=x;o.z=z;o.group.position.x=x;o.group.position.z=z;
+    o.wobble=Math.max(o.wobble,.45);
+  }
+}
+
 export function updateStreetHazards(game, dt) {
   for(const h of game.city.streetHazards){
     const d=Math.hypot(game.hole.x-h.x,game.hole.z-h.z);
-    if(d<10 && !h.warned){h.warned=true;tell(game,'hazard_'+h.id);}
+    if(d<10 && !h.warned && h.id!=='late'){h.warned=true;tell(game,'hazard_'+h.id);}
     if(h.id==='gate')animateGate(game,h);
     else if(h.id==='sweeper')animateSweeper(game,h,dt);
-    else animateSkimmer(game,h,dt);
+    else if(h.id==='skimmer')animateSkimmer(game,h,dt);
+    else if(h.id==='clock')animateClock(game,h,dt);
+    else if(h.id==='splitter')animateSplitter(game,h,dt);
+    else animateLate(game,h,dt);
   }
 }

@@ -305,6 +305,7 @@
         "compass"
       ],
       "hazards": {
+        "street": "clock",
         "police": 3,
         "barricades": 15
       },
@@ -515,6 +516,7 @@
         "label": "Objects"
       },
       "hazards": {
+        "street": "splitter",
         "police": 3,
         "barricades": 12
       },
@@ -702,6 +704,7 @@
         "label": "Grow"
       },
       "hazards": {
+        "street": "late",
         "police": 4,
         "barricades": 14
       },

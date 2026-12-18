@@ -7,6 +7,10 @@ const TEXT = {
     tagline: 'Eat the city. Grow the hole.',
     play: 'PLAY', level: 'Level', map: 'Levels', skins: 'Skins', upgrades: 'Upgrades',
     daily: 'Daily', paused: 'Paused', resume: 'Resume', restart: 'Restart', home: 'Home',
+    hazard_clock: 'Rush clock: keep out of its ring', hazardClockHit: 'The clock is running twice as fast!',
+    hazard_splitter: 'Split pod: it breaks apart when you approach', hazardSplitHit: 'The pod split. Watch the pieces!',
+    hazardSplitBlock: 'Go around or grow to clear the pieces', hazard_late: 'Last call: the fan is about to scatter props',
+    hazardLateHit: 'The fan scattered the nearby props!',
     hazard_gate: 'Street shutter: wait for it to lift', hazardGateHit: 'Gate closed. Wait for green!',
     hazard_sweeper: 'Street sweeper: keep moving', hazardSweepCombo: 'The sweeper broke your combo!',
     hazardSweepSlow: 'The sweeper slowed you down!', hazard_skimmer: 'Point skimmer: stay outside the ring',
@@ -42,6 +46,10 @@ const TEXT = {
     tagline: 'كُل المدينة. كبّر الحفرة.',
     play: 'العب', level: 'المرحلة', map: 'المراحل', skins: 'الأشكال', upgrades: 'الترقيات',
     daily: 'اليومي', paused: 'إيقاف مؤقت', resume: 'متابعة', restart: 'إعادة', home: 'الرئيسية',
+    hazard_clock: 'ساعة مسرّعة: ابقَ خارج الحلقة', hazardClockHit: 'الساعة تعدّ بضعف السرعة!',
+    hazard_splitter: 'حاجز متشعّب: ينقسم إذا اقتربت', hazardSplitHit: 'انقسم الحاجز. انتبه للقطع!',
+    hazardSplitBlock: 'التفّ حول القطع أو كبّر الحفرة', hazard_late: 'مروحة النهاية على وشك بعثرة الأشياء',
+    hazardLateHit: 'المروحة بعثرت الأشياء القريبة!',
     hazard_gate: 'حاجز الشارع: انتظر حتى يرتفع', hazardGateHit: 'الحاجز مغلق. انتظر الضوء الأخضر!',
     hazard_sweeper: 'كنّاسة الشوارع: لا تتوقّف', hazardSweepCombo: 'الكنّاسة قطعت الكومبو!',
     hazardSweepSlow: 'الكنّاسة أبطأت حفرتك!', hazard_skimmer: 'سارق النقاط: ابقَ خارج الحلقة',
@@ -110,8 +118,8 @@ const AR_NAMES = {
   }
 };
 
-import { UPGRADES, SKINS, ACHIEVEMENTS } from './save.js?v=76';
-import { POWERUPS } from './powerups.js?v=76';
+import { UPGRADES, SKINS, ACHIEVEMENTS } from './save.js?v=77';
+import { POWERUPS } from './powerups.js?v=77';
 
 // Inline SVG icons: no emoji fonts, no image files, crisp at every size.
 const SVG = {
