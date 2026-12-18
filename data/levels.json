@@ -197,6 +197,7 @@
         "lightning"
       ],
       "hazards": {
+        "street": "gate",
         "police": 2,
         "barricades": 12
       },
@@ -370,6 +371,7 @@
         "label": "Objects"
       },
       "hazards": {
+        "street": "sweeper",
         "police": 2,
         "barricades": 10
       },
@@ -550,6 +552,7 @@
         "label": "Objects"
       },
       "hazards": {
+        "street": "skimmer",
         "police": 3,
         "barricades": 12
       },

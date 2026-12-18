@@ -116,6 +116,23 @@ export class AudioEngine {
     src.stop(t0 + dur + 0.02);
   }
 
+  // One-shot hazard cues routed through the same SFX bus and master limiter.
+  streetHazard(id) {
+    if (id === 'gate') {
+      this.tone({ freq: 168, to: 55, dur: .18, type: 'triangle', gain: .23 });
+      this.noise({ dur: .14, freq: 1600, to: 360, gain: .14 });
+      this.tone({ freq: 470, to: 115, dur: .09, type: 'square', gain: .042, delay: .104 });
+    } else if (id === 'sweeper') {
+      this.noise({ dur: .30, freq: 2600, to: 520, gain: .17, type: 'bandpass', q: 1.4 });
+      this.tone({ freq: 235, to: 610, dur: .13, type: 'sawtooth', gain: .076 });
+      this.tone({ freq: 430, to: 205, dur: .15, type: 'sawtooth', gain: .068, delay: .105 });
+    } else if (id === 'skimmer') {
+      this.tone({ freq: 1480, dur: .115, type: 'sine', gain: .23 });
+      this.tone({ freq: 988, dur: .13, type: 'triangle', gain: .15, delay: .09 });
+      this.tone({ freq: 494, to: 325, dur: .20, type: 'sine', gain: .16, delay: .18 });
+    }
+  }
+
   // --- game sounds --------------------------------------------------------
   gulp(combo = 1) {
     const pitch = Math.min(2.2, 1 + (combo - 1) * 0.09);

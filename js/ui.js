@@ -7,6 +7,10 @@ const TEXT = {
     tagline: 'Eat the city. Grow the hole.',
     play: 'PLAY', level: 'Level', map: 'Levels', skins: 'Skins', upgrades: 'Upgrades',
     daily: 'Daily', paused: 'Paused', resume: 'Resume', restart: 'Restart', home: 'Home',
+    hazard_gate: 'Street shutter: wait for it to lift', hazardGateHit: 'Gate closed. Wait for green!',
+    hazard_sweeper: 'Street sweeper: keep moving', hazardSweepCombo: 'The sweeper broke your combo!',
+    hazardSweepSlow: 'The sweeper slowed you down!', hazard_skimmer: 'Point skimmer: stay outside the ring',
+    hazardSkimmerWarn: 'This ring takes points', hazardSkimmerHit: 'The skimmer took {n} points!',
     rivalWarning: 'Rival vortex: grow before you touch it', rivalHit: 'The rival shrank your hole!',
     rivalRepel: 'The rival pushed you back!', rivalDefeated: 'Rival swallowed!',
     pause: 'Pause', gameView: 'Hole City game view', secondsShort: 's',
@@ -38,6 +42,10 @@ const TEXT = {
     tagline: 'كُل المدينة. كبّر الحفرة.',
     play: 'العب', level: 'المرحلة', map: 'المراحل', skins: 'الأشكال', upgrades: 'الترقيات',
     daily: 'اليومي', paused: 'إيقاف مؤقت', resume: 'متابعة', restart: 'إعادة', home: 'الرئيسية',
+    hazard_gate: 'حاجز الشارع: انتظر حتى يرتفع', hazardGateHit: 'الحاجز مغلق. انتظر الضوء الأخضر!',
+    hazard_sweeper: 'كنّاسة الشوارع: لا تتوقّف', hazardSweepCombo: 'الكنّاسة قطعت الكومبو!',
+    hazardSweepSlow: 'الكنّاسة أبطأت حفرتك!', hazard_skimmer: 'سارق النقاط: ابقَ خارج الحلقة',
+    hazardSkimmerWarn: 'هذه الحلقة تسحب النقاط', hazardSkimmerHit: 'سارق النقاط خصم {n} نقطة!',
     rivalWarning: 'دوّامة منافسة: كبّر حفرتك قبل لمسها', rivalHit: 'الدوّامة صغّرت حفرتك!',
     rivalRepel: 'الدوّامة دفعتك بعيداً!', rivalDefeated: 'ابتلعت الدوّامة!',
     pause: 'إيقاف مؤقت', gameView: 'مشهد لعبة هول سيتي', secondsShort: ' ث',
@@ -102,8 +110,8 @@ const AR_NAMES = {
   }
 };
 
-import { UPGRADES, SKINS, ACHIEVEMENTS } from './save.js?v=75';
-import { POWERUPS } from './powerups.js?v=75';
+import { UPGRADES, SKINS, ACHIEVEMENTS } from './save.js?v=76';
+import { POWERUPS } from './powerups.js?v=76';
 
 // Inline SVG icons: no emoji fonts, no image files, crisp at every size.
 const SVG = {

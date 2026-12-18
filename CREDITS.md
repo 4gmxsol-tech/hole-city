@@ -118,6 +118,8 @@ Pack: https://kenney.nl/assets/city-kit-suburban - licence: CC0 1.0 (see `Licens
 
 - The rival vortex is original geometry and motion defined in `js/rival.js`, adapted from the approved procedural concept. No model, texture or animation files are downloaded for it.
 
+- Street hazards are original procedural geometry in `js/street-hazards.js`. Their individual one-shot sounds are synthesized in `js/audio.js`, with no imported sound files.
+
 ## Code and libraries
 
 | Item | Version | Licence | Notes |

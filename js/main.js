@@ -4,15 +4,16 @@
    ========================================================================== */
 
 import * as THREE from 'three';
-import { Assets } from './assets.js?v=75';
-import { City, PALETTES } from './city.js?v=75';
-import { Hole } from './hole.js?v=75';
-import { createRival, updateRival, updateRivalStolen } from './rival.js?v=75';
-import { Levels, TIERS, tierFor, tierIndex } from './levels.js?v=75';
-import { UI } from './ui.js?v=75';
-import { AudioEngine, vibrate } from './audio.js?v=75';
-import { Save } from './save.js?v=75';
-import { PowerUps, POWERUPS } from './powerups.js?v=75';
+import { Assets } from './assets.js?v=76';
+import { City, PALETTES } from './city.js?v=76';
+import { Hole } from './hole.js?v=76';
+import { createRival, updateRival, updateRivalStolen } from './rival.js?v=76';
+import { buildStreetHazards, updateStreetHazards } from './street-hazards.js?v=76';
+import { Levels, TIERS, tierFor, tierIndex } from './levels.js?v=76';
+import { UI } from './ui.js?v=76';
+import { AudioEngine, vibrate } from './audio.js?v=76';
+import { Save } from './save.js?v=76';
+import { PowerUps, POWERUPS } from './powerups.js?v=76';
 
 const START_RADIUS = 0.65;
 const RECOIL_INPUT = { x: 0, y: 0 };
@@ -556,6 +557,8 @@ class Game {
     this.city = new City(this.scene, this.assets);
     this.city.build(this.level, mulberry(this.level.seed || n * 977), { low: this.quality === 'low' });
     this.city.rival = !this.isDaily && !this.isEndless && this.level.hazards?.rival ? createRival(this.city) : null;
+    this.city.streetHazards = !this.isDaily && !this.isEndless ? buildStreetHazards(this.city, this.level.hazards?.street) : [];
+    this.hazardSlowUntil = 0;
     this.rivalRecoil = 0;
     this.rivalNoticeUntil = 0;
 
@@ -743,7 +746,8 @@ class Game {
 
     // Move Speed is a paid upgrade, so it has to reach the movement code:
     // the power-up multiplier and the permanent one stack here.
-    const moveMul = this.powerups.speedMul * (1 + this.save.upgradeValue('speed'));
+    const slowed = this.elapsed < this.hazardSlowUntil;
+    const moveMul = this.powerups.speedMul * (1 + this.save.upgradeValue('speed')) * (slowed ? .54 : 1);
     hole.speedMul = moveMul;
     const recoiling = this.rivalRecoil > 0;
     if (recoiling) {
@@ -758,6 +762,7 @@ class Game {
     city.update(dt, hole);
     city.setHoleCarve(hole.x, hole.z, hole.radius * 0.995);
     city.blockHole(hole);
+    if (city.streetHazards.length) updateStreetHazards(this, dt);
     city.updateBarriers(dt);
     city.updateOcclusion(this.camera, hole);
     this.updateMarker(hole);
