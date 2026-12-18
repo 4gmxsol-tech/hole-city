@@ -688,3 +688,12 @@ body {
   from { transform: scale(1); box-shadow: 0 0 0 rgba(255, 213, 74, 0); }
   to { transform: scale(1.05); box-shadow: 0 0 18px rgba(255, 213, 74, 0.8); }
 }
+
+/* --------------------------- new power-up -------------------------------- */
+/* The first time a power-up appears, its button glows until it is used. */
+.pu.new { animation: puNew 1s ease-in-out infinite alternate; }
+
+@keyframes puNew {
+  from { box-shadow: 0 0 0 rgba(255, 213, 74, 0); }
+  to { box-shadow: 0 0 0 4px rgba(255, 213, 74, 0.55), 0 0 18px rgba(255, 213, 74, 0.8); }
+}

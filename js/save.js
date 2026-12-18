@@ -73,6 +73,7 @@ const DEFAULT_DATA = () => ({
   missions: { date: '', list: [] },
   seenTutorial: false,
   firstFinale: false,
+  seenPowerups: [],
   totalSwallows: 0,
   totalCoins: 0
 });

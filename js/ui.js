@@ -21,6 +21,7 @@ const TEXT = {
     missions: 'Missions', missionsDone: 'All missions done today', missionReward: 'Mission reward',
     msn_swallow: 'Eat {n} things', msn_cars: 'Eat {n} cars', msn_towers: 'Swallow {n} buildings',
     msn_combo: 'Chain a x{n} combo', msn_wins: 'Clear {n} levels', finalPush: 'FINAL PUSH',
+    newPowerup: 'NEW:',
     finale: 'The city is on the menu!', finaleGoal: 'Swallow a house'
   },
   ar: {
@@ -41,12 +42,13 @@ const TEXT = {
     missions: 'المهام', missionsDone: 'أنجزت كل مهام اليوم', missionReward: 'مكافأة المهمة',
     msn_swallow: 'ابلع {n} شيئاً', msn_cars: 'ابلع {n} سيارة', msn_towers: 'ابلع {n} مبنى',
     msn_combo: 'سلسلة كومبو ×{n}', msn_wins: 'أكمل {n} مراحل', finalPush: 'الدفعة الأخيرة',
+    newPowerup: 'جديد:',
     finale: 'المدينة صارت على القائمة!', finaleGoal: 'ابلع بيتاً'
   }
 };
 
-import { UPGRADES, SKINS } from './save.js?v=27';
-import { POWERUPS } from './powerups.js?v=27';
+import { UPGRADES, SKINS } from './save.js?v=28';
+import { POWERUPS } from './powerups.js?v=28';
 
 // Inline SVG icons: no emoji fonts, no image files, crisp at every size.
 const SVG = {
@@ -196,7 +198,7 @@ export class UI {
     }
   }
 
-  renderPowerups(list, counts, active, remaining) {
+  renderPowerups(list, counts, active, fresh) {
     const host = document.getElementById('powerups');
     if (!host) return;
     const sig = list.map((id) => `${id}:${counts[id] || 0}:${active[id] ? 1 : 0}`).join('|');
@@ -206,7 +208,8 @@ export class UI {
         const def = this._puDef(id);
         const n = counts[id] || 0;
         const on = active[id];
-        return `<button class="pu ${on ? 'active' : ''} ${n <= 0 && !on ? 'empty' : ''}" data-act="powerup" data-id="${id}" aria-label="${def.name}">
+        const isNew = !!(fresh && fresh.has && fresh.has(id));
+        return `<button class="pu ${on ? 'active' : ''} ${n <= 0 && !on ? 'empty' : ''} ${isNew ? 'new' : ''}" data-act="powerup" data-id="${id}" aria-label="${def.name}">
           <span class="ring"></span>${SVG[id] || ''}<span class="n">${n}</span></button>`;
       }).join('');
     }
@@ -218,6 +221,8 @@ export class UI {
       if (el) el.textContent = n;
       b.classList.toggle('empty', n <= 0 && !active[id]);
       b.classList.toggle('active', !!active[id]);
+      if (fresh && fresh.has && fresh.has(id)) b.classList.add('new');
+      else b.classList.remove('new');
     });
   }
 

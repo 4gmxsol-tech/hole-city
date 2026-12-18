@@ -4,14 +4,14 @@
    ========================================================================== */
 
 import * as THREE from 'three';
-import { Assets } from './assets.js?v=27';
-import { City, PALETTES } from './city.js?v=27';
-import { Hole } from './hole.js?v=27';
-import { Levels, TIERS, tierFor, tierIndex } from './levels.js?v=27';
-import { UI } from './ui.js?v=27';
-import { AudioEngine, vibrate } from './audio.js?v=27';
-import { Save } from './save.js?v=27';
-import { PowerUps, POWERUPS } from './powerups.js?v=27';
+import { Assets } from './assets.js?v=28';
+import { City, PALETTES } from './city.js?v=28';
+import { Hole } from './hole.js?v=28';
+import { Levels, TIERS, tierFor, tierIndex } from './levels.js?v=28';
+import { UI } from './ui.js?v=28';
+import { AudioEngine, vibrate } from './audio.js?v=28';
+import { Save } from './save.js?v=28';
+import { PowerUps, POWERUPS } from './powerups.js?v=28';
 
 const START_RADIUS = 0.65;
 const CAM_DIR = new THREE.Vector3(0.58, 1.02, 0.84).normalize();
@@ -598,6 +598,19 @@ class Game {
     this.comboWindow = 2.5 + this.save.upgradeValue('combo');
     this.hudTimer = 0;
     this.powerups.resetForLevel(this.level.powerups || []);
+    // a power-up the player has never had is worth one line of teaching
+    const seen = this.save.data.seenPowerups || (this.save.data.seenPowerups = []);
+    const fresh = (this.level.powerups || []).filter((id) => !seen.includes(id));
+    this.freshPowerups = new Set(fresh);
+    if (fresh.length) {
+      this.save.data.seenPowerups = [...seen, ...fresh];
+      this.save.save();
+      const first = fresh[0];
+      setTimeout(() => {
+        if (this.state !== 'playing') return;
+        this.ui.toast(this.ui.t('newPowerup') + ' ' + POWERUPS[first].name + ' - ' + POWERUPS[first].desc, 3400);
+      }, 1400);
+    }
     this.powerupActive = {};
     this.tutorialDone = this.save.data.seenTutorial || !this.level.tutorial;
     this.ui.tutorial(!this.tutorialDone && this.level.tutorial);
@@ -1231,7 +1244,7 @@ class Game {
     const list = (this.level && this.level.powerups) ? this.level.powerups : [];
     const active = {};
     for (const id of Object.keys(POWERUPS)) active[id] = this.powerups.isActive(id);
-    this.ui.renderPowerups(list, this.powerups.counts, active);
+    this.ui.renderPowerups(list, this.powerups.counts, active, this.freshPowerups);
   }
 
   project(v) {
@@ -1343,7 +1356,10 @@ class Game {
       }); break;
       case 'powerup': {
         const id = data.id;
-        if (this.powerups.activate(id, this)) this.refreshPowerups(true);
+        if (this.powerups.activate(id, this)) {
+          if (this.freshPowerups) this.freshPowerups.delete(id);
+          this.refreshPowerups(true);
+        }
         break;
       }
       case 'map':
