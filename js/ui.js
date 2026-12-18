@@ -21,7 +21,7 @@ const TEXT = {
     missions: 'Missions', missionsDone: 'All missions done today', missionReward: 'Mission reward',
     msn_swallow: 'Eat {n} things', msn_cars: 'Eat {n} cars', msn_towers: 'Swallow {n} buildings',
     msn_combo: 'Chain a x{n} combo', msn_wins: 'Clear {n} levels', finalPush: 'FINAL PUSH',
-    newPowerup: 'NEW:',
+    newPowerup: 'NEW:', achievement: 'ACHIEVEMENT', achievements: 'Trophies',
     finale: 'The city is on the menu!', finaleGoal: 'Swallow a house'
   },
   ar: {
@@ -42,13 +42,13 @@ const TEXT = {
     missions: 'المهام', missionsDone: 'أنجزت كل مهام اليوم', missionReward: 'مكافأة المهمة',
     msn_swallow: 'ابلع {n} شيئاً', msn_cars: 'ابلع {n} سيارة', msn_towers: 'ابلع {n} مبنى',
     msn_combo: 'سلسلة كومبو ×{n}', msn_wins: 'أكمل {n} مراحل', finalPush: 'الدفعة الأخيرة',
-    newPowerup: 'جديد:',
+    newPowerup: 'جديد:', achievement: 'إنجاز', achievements: 'الجوائز',
     finale: 'المدينة صارت على القائمة!', finaleGoal: 'ابلع بيتاً'
   }
 };
 
-import { UPGRADES, SKINS } from './save.js?v=28';
-import { POWERUPS } from './powerups.js?v=28';
+import { UPGRADES, SKINS, ACHIEVEMENTS } from './save.js?v=32';
+import { POWERUPS } from './powerups.js?v=32';
 
 // Inline SVG icons: no emoji fonts, no image files, crisp at every size.
 const SVG = {
@@ -123,6 +123,8 @@ export class UI {
     if (stars) stars.innerHTML = this.starsHTML(save.levelStars(save.data.level), 3);
     const msn = document.getElementById('home-missions');
     if (msn) msn.textContent = save.missionsDone() + '/' + save.missions.length;
+    const ach = document.getElementById('home-achievements');
+    if (ach) ach.textContent = save.achievedCount() + '/' + ACHIEVEMENTS.length;
     const streak = document.getElementById('home-streak');
     const sn = document.getElementById('home-streak-n');
     if (streak && sn) {
@@ -333,6 +335,25 @@ export class UI {
           <div class="msn-bar"><i style="width:${pct}%"></i></div>
         </div>
         <div class="rew">◉ ${m.reward}</div>
+      </div>`;
+    }).join('');
+  }
+
+  renderAchievements(save) {
+    const host = document.getElementById('achievement-list');
+    const count = document.getElementById('ach-count');
+    const list = save.achievementList();
+    if (count) count.textContent = save.achievedCount() + '/' + list.length;
+    if (!host) return;
+    host.innerHTML = list.map((a) => {
+      const pct = Math.round((a.value / Math.max(1, a.target)) * 100);
+      return `<div class="msn ${a.done ? 'done' : ''}">
+        <div class="uic">${a.done ? '✓' : '★'}</div>
+        <div class="info"><b>${a.name}</b>
+          <small>${a.desc} · ${a.value}/${a.target}</small>
+          <div class="msn-bar"><i style="width:${pct}%"></i></div>
+        </div>
+        <div class="rew">◉ ${a.reward}</div>
       </div>`;
     }).join('');
   }

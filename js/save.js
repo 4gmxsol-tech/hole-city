@@ -15,6 +15,17 @@ export const UPGRADES = [
   { id: 'reach', icon: '◉', name: 'Wide Jaw', desc: 'Swallow things a quarter bigger than you.', max: 1, base: 1100, growth: 1, step: 0.25 }
 ];
 
+/* Permanent goals. Unlike the daily missions these never reset, so a player who
+   comes back tomorrow still has something to work toward. */
+export const ACHIEVEMENTS = [
+  { id: 'firstwin', name: 'First Bite', desc: 'Clear your first level', metric: 'wins', target: 1, reward: 50 },
+  { id: 'houses5', name: 'House Hunter', desc: 'Swallow 5 buildings', metric: 'buildings', target: 5, reward: 120 },
+  { id: 'houses25', name: 'Tower Tycoon', desc: 'Swallow 25 buildings', metric: 'buildings', target: 25, reward: 300 },
+  { id: 'combo10', name: 'Combo King', desc: 'Chain 10 swallows without a break', metric: 'maxCombo', target: 10, reward: 150 },
+  { id: 'stars15', name: 'Star Collector', desc: 'Earn 15 stars', metric: 'stars', target: 15, reward: 200 },
+  { id: 'coins2000', name: 'Coin Pit', desc: 'Earn 2,000 coins in total', metric: 'totalCoins', target: 2000, reward: 250 }
+];
+
 export const SKINS = [
   { id: 'classic', name: 'Classic Purple', rim: '#a855f7', rim2: '#e9c8ff', core: '#07040f', glow: '#7c3aed', cost: 0, stars: 0 },
   { id: 'tornado', name: 'Tornado', rim: '#38bdf8', rim2: '#e0f2fe', core: '#04121f', glow: '#0284c7', cost: 600, stars: 0 },
@@ -74,6 +85,8 @@ const DEFAULT_DATA = () => ({
   seenTutorial: false,
   firstFinale: false,
   seenPowerups: [],
+  totals: { wins: 0, buildings: 0, maxCombo: 0 },
+  achieved: [],
   totalSwallows: 0,
   totalCoins: 0
 });
@@ -195,6 +208,50 @@ export class Save {
   }
 
   skin() { return SKINS.find((s) => s.id === this.data.skins.equipped) || SKINS[0]; }
+
+  // --- achievements --------------------------------------------------------
+  metricValue(metric) {
+    if (metric === 'stars') return this.totalStars();
+    if (metric === 'totalCoins') return this.data.totalCoins || 0;
+    return (this.data.totals && this.data.totals[metric]) || 0;
+  }
+
+  achieved(id) { return (this.data.achieved || []).includes(id); }
+
+  achievementList() {
+    return ACHIEVEMENTS.map((a) => ({
+      ...a,
+      value: Math.min(a.target, this.metricValue(a.metric)),
+      done: this.achieved(a.id)
+    }));
+  }
+
+  achievedCount() { return (this.data.achieved || []).length; }
+
+  /** Pays out every achievement whose target is now met. Returns the new ones. */
+  checkAchievements() {
+    const fresh = [];
+    if (!Array.isArray(this.data.achieved)) this.data.achieved = [];
+    if (!this.data.totals) this.data.totals = { wins: 0, buildings: 0, maxCombo: 0 };
+    for (const a of ACHIEVEMENTS) {
+      if (this.data.achieved.includes(a.id)) continue;
+      if (this.metricValue(a.metric) < a.target) continue;
+      this.data.achieved.push(a.id);
+      this.data.coins += a.reward;
+      this.data.totalCoins += a.reward;
+      fresh.push(a);
+    }
+    if (fresh.length) this.save();
+    return fresh;
+  }
+
+  /** Counters the achievements read. Called from the game loop, cheap. */
+  noteTotals({ buildings = 0, combo = 0, win = 0 } = {}) {
+    const t = this.data.totals || (this.data.totals = { wins: 0, buildings: 0, maxCombo: 0 });
+    t.buildings += buildings;
+    t.wins += win;
+    if (combo > (t.maxCombo || 0)) t.maxCombo = combo;
+  }
 
   // --- daily missions ------------------------------------------------------
   /** Three seeded missions for a date key. Same for everyone on that day. */

@@ -697,3 +697,8 @@ body {
   from { box-shadow: 0 0 0 rgba(255, 213, 74, 0); }
   to { box-shadow: 0 0 0 4px rgba(255, 213, 74, 0.55), 0 0 18px rgba(255, 213, 74, 0.8); }
 }
+
+/* ---------------------------- home strip --------------------------------- */
+/* missions and trophies share one row above PLAY */
+.home-strip { display: flex; gap: 8px; width: min(420px, 92vw); margin: 0 auto 9px; }
+.home-strip .mission-strip { flex: 1; width: auto; margin: 0; padding: 8px 8px; font-size: 12px; }

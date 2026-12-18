@@ -4,14 +4,14 @@
    ========================================================================== */
 
 import * as THREE from 'three';
-import { Assets } from './assets.js?v=28';
-import { City, PALETTES } from './city.js?v=28';
-import { Hole } from './hole.js?v=28';
-import { Levels, TIERS, tierFor, tierIndex } from './levels.js?v=28';
-import { UI } from './ui.js?v=28';
-import { AudioEngine, vibrate } from './audio.js?v=28';
-import { Save } from './save.js?v=28';
-import { PowerUps, POWERUPS } from './powerups.js?v=28';
+import { Assets } from './assets.js?v=32';
+import { City, PALETTES } from './city.js?v=32';
+import { Hole } from './hole.js?v=32';
+import { Levels, TIERS, tierFor, tierIndex } from './levels.js?v=32';
+import { UI } from './ui.js?v=32';
+import { AudioEngine, vibrate } from './audio.js?v=32';
+import { Save } from './save.js?v=32';
+import { PowerUps, POWERUPS } from './powerups.js?v=32';
 
 const START_RADIUS = 0.65;
 const CAM_DIR = new THREE.Vector3(0.58, 1.02, 0.84).normalize();
@@ -386,7 +386,7 @@ class Game {
       this.markerEl = el;
     }
     const el = this.markerEl;
-    if (!this.city || !this.hole || this.state === 'menu' || this.state === 'title') {
+    if (!this.city || !this.hole || this.state !== 'playing') {
       el.style.opacity = '0';
       return;
     }
@@ -942,6 +942,19 @@ class Game {
     if (done.length) this.onMissionsDone(done);
   }
 
+  /** Pays out anything newly earned, and says so without leaving the game. */
+  checkAchievements() {
+    const fresh = this.save.checkAchievements();
+    if (!fresh.length) return;
+    for (const a of fresh) {
+      this.ui.floatAt(this.ui.t('achievement') + ' ' + a.name, window.innerWidth / 2, window.innerHeight * 0.3, 'gold big');
+    }
+    this.audio.chime();
+    vibrate([20, 40, 20], this.save.settings.vibration);
+    this.ui.toast(this.ui.t('achievement') + ': ' + fresh[0].name + ' +' + fresh[0].reward, 2600);
+    this.ui.setHome(this.save);
+  }
+
   onMissionsDone(list) {
     for (const m of list) {
       this.ui.floatAt('◉ +' + m.reward, window.innerWidth / 2, window.innerHeight * 0.34, 'gold big');
@@ -983,6 +996,8 @@ class Game {
     if (o.category === 'car') this.carsSwallowed++;
     if (o.sizeClass === 5) this.buildingsSwallowed++;
     this.bumpMissions(o);
+    this.save.noteTotals({ buildings: o && o.sizeClass === 5 ? 1 : 0, combo: this.combo });
+    this.checkAchievements();
 
     this.hole.grow(o.weight);
 
@@ -1261,6 +1276,7 @@ class Game {
     this.input.y = 0;
     this.pointer.active = false;
     this.state = 'paused';
+    this.updateMarker(this.hole);
     this.ui.show('pause');
   }
 
@@ -1274,6 +1290,7 @@ class Game {
   win() {
     if (this.state !== 'playing') return;
     this.state = 'win';
+    this.updateMarker(this.hole);
     const frac = this.timeLeft / Math.max(1, this.levelTime);
     let stars = 1;
     if (frac >= 0.28) stars = 2;
@@ -1288,6 +1305,7 @@ class Game {
       this.save.completeDaily(this.score);
     }
     this.save.data.totalSwallows += this.swallowed;
+    this.save.noteTotals({ win: 1 });
     const won = this.save.bumpMission('wins', 1);
     this.save.save();
     this.audio.win();
@@ -1295,6 +1313,7 @@ class Game {
     this.trackEvent('level_win', { level: this.isDaily ? 'daily' : this.levelNumber, stars, score: this.score });
     this.ui.showWin({ stars, coins, score: this.score });
     if (won.length) this.onMissionsDone(won);
+    this.checkAchievements();
     this.finalStars = stars;
     this.finalCoins = coins;
   }
@@ -1302,6 +1321,7 @@ class Game {
   lose() {
     if (this.state !== 'playing') return;
     this.state = 'lose';
+    this.updateMarker(this.hole);
     this.save.save();
     this.audio.lose();
     this.trackEvent('level_lose', { level: this.isDaily ? 'daily' : this.levelNumber, score: this.score });
@@ -1325,6 +1345,7 @@ class Game {
 
   quitToHome() {
     this.state = 'home';
+    this.updateMarker(this.hole);
     this.save.save();
     if (this.city) this.city.dispose();
     this.city = null;
@@ -1373,6 +1394,10 @@ class Game {
       case 'missions':
         this.ui.renderMissions(this.save);
         this.ui.show('missions');
+        break;
+      case 'achievements':
+        this.ui.renderAchievements(this.save);
+        this.ui.show('achievements');
         break;
       case 'upgrades':
         this.ui.renderUpgrades(this.save);
