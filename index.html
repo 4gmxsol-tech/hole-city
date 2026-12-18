@@ -265,32 +265,35 @@
 
 <script>
 (function () {
-  var ok = false;
-  function ready() { ok = true; }
-  function fail(msg) {
-    if (ok) return;
+  var shown = false;
+  function gameUp() { return !!(window.__holeCity && window.__holeCity.ready); }
+  function show(msg) {
+    if (gameUp()) return;
     var el = document.getElementById('boot-fail');
-    if (!el) return;
+    if (!el || !el.hidden) return;
     el.hidden = false;
+    shown = true;
     var m = document.getElementById('boot-fail-msg');
     if (m && msg) m.textContent = msg;
   }
-  window.__hcBootOk = ready;
-  window.__hcBootFail = fail;
+  function hide() {
+    var el = document.getElementById('boot-fail');
+    if (el) el.hidden = true;
+    shown = false;
+  }
+  window.__hcBootFail = show;
   window.addEventListener('error', function (e) {
-    if (e && e.target && e.target.tagName === 'SCRIPT') fail('A game file did not load.');
+    if (e && e.target && e.target.tagName === 'SCRIPT') show('A game file did not load.');
   }, true);
-  setTimeout(function () {
-    if (window.__holeCity && window.__holeCity.ready) { ready(); return; }
-    fail('The city is taking too long to load.');
-  }, 14000);
+  setTimeout(function () { if (!gameUp()) show('The city is taking too long to load.'); }, 14000);
+  setInterval(function () { if (shown && gameUp()) hide(); }, 1000);
   document.addEventListener('DOMContentLoaded', function () {
     var b = document.getElementById('boot-reload');
     if (b) b.addEventListener('click', function () { location.reload(); });
   });
 })();
 </script>
-<script type="module" src="js/main.js?v=53"></script>
+<script type="module" src="js/main.js?v=54"></script>
 <noscript><p style="color:#fff;font:16px sans-serif;padding:24px">Hole City needs JavaScript and WebGL.</p></noscript>
 </body>
 </html>
