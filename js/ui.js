@@ -128,8 +128,8 @@ const AR_NAMES = {
   }
 };
 
-import { UPGRADES, SKINS, ACHIEVEMENTS } from './save.js?v=85';
-import { POWERUPS } from './powerups.js?v=85';
+import { UPGRADES, SKINS, ACHIEVEMENTS } from './save.js?v=86';
+import { POWERUPS } from './powerups.js?v=86';
 
 // Inline SVG icons: no emoji fonts, no image files, crisp at every size.
 const SVG = {
@@ -574,7 +574,13 @@ export class UI {
   renderMap(levels, save) {
     const host = document.getElementById('map-path');
     const stars = document.getElementById('map-stars');
-    if (stars) stars.textContent = save.totalStars();
+    if (stars) {
+      // "0" alone is a single dot in Arabic and reads as a stray mark, so the
+      // map's star pill counts against the campaign's total instead.
+      let earned = 0;
+      for (let i = 1; i <= levels.length; i++) earned += save.levelStars(i);
+      stars.textContent = this.count(earned, levels.length * 3);
+    }
     if (!host) return;
     // always show the whole authored campaign, plus a few generated ones ahead
     const total = Math.max(levels.length + 6, save.data.level + 6);
