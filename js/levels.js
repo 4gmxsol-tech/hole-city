@@ -3,7 +3,7 @@
    endless generator and the daily challenge.
    ========================================================================== */
 
-import { fetchJson } from './net.js?v=66';
+import { fetchJson } from './net.js?v=68';
 
 export function mulberry32(seed) {
   let a = seed >>> 0;
@@ -137,7 +137,7 @@ export class Levels {
     const mods = [
       { id: 'standard', name: 'Standard city', police: 0, time: 0 },
       { id: 'police', name: 'Double police', police: 2, time: 0 },
-      { id: 'clock', name: 'Short clock', police: 0, time: -18 },
+      { id: 'clock', name: 'Short clock', police: 0, time: -10 },
       { id: 'heavy', name: 'Heavy city', police: 1, time: 8 }
     ];
     return mods[seed % mods.length];
@@ -149,15 +149,14 @@ export class Levels {
     const rng = mulberry32(seed);
     const districts = this.gen.districts || ['suburb', 'downtown', 'park', 'sunset', 'night', 'harbor'];
     const district = districts[Math.floor(rng() * districts.length)];
-    const type = ['objects', 'cars', 'points', 'building'][Math.floor(rng() * 4)];
-    const n = 12 + (seed % 40);
+    // the daily is a proper challenge, not a cakewalk: a share of the city, the same rule
+    // the generated districts use. a fixed "swallow one tower" or a points total is over
+    // in seconds, which is a poor thing to hand a player who came back the next day.
+    const type = rng() < 0.5 ? 'objects' : 'cars';
+    const share = 0.52 + rng() * 0.08;
     const goal = type === 'cars'
-      ? { type: 'cars', count: 12 + Math.floor(rng() * 6), icon: 'car', label: 'Cars' }
-      : type === 'points'
-        ? { type: 'points', count: 900 + Math.floor(rng() * 700), icon: 'star', label: 'Points' }
-        : type === 'building'
-          ? { type: 'building', count: 1, icon: 'tower', label: 'Towers' }
-          : { type: 'objects', count: 40 + Math.floor(rng() * 25), icon: 'dot', label: 'Objects' };
+      ? { type: 'cars', share, count: Math.round(6.4 * 16 * share), icon: 'car', label: 'Cars' }
+      : { type: 'objects', share, count: Math.round(17 * 16 * share), icon: 'dot', label: 'Objects' };
     const mod = this.dailyModifier(dateKey);
     return {
       id: 'daily',
@@ -168,7 +167,7 @@ export class Levels {
       nameAr: 'مدينة اليوم',
       district,
       seed,
-      time: 90 + (mod.time || 0),
+      time: 78 + (mod.time || 0),
       city: {
         blocksX: 4, blocksZ: 4, block: 23, road: 9,
         buildings: mod.id === 'heavy' ? 0.92 : 0.75, props: 1.3, parked: 5, traffic: 4,
