@@ -19,11 +19,11 @@ export const UPGRADES = [
    comes back tomorrow still has something to work toward. */
 export const ACHIEVEMENTS = [
   { id: 'firstwin', name: 'First Bite', desc: 'Clear your first level', metric: 'wins', target: 1, reward: 50 },
-  { id: 'houses5', name: 'House Hunter', desc: 'Swallow 5 buildings', metric: 'buildings', target: 5, reward: 120 },
-  { id: 'houses25', name: 'Tower Tycoon', desc: 'Swallow 25 buildings', metric: 'buildings', target: 25, reward: 300 },
-  { id: 'combo10', name: 'Combo King', desc: 'Chain 10 swallows without a break', metric: 'maxCombo', target: 10, reward: 150 },
-  { id: 'stars15', name: 'Star Collector', desc: 'Earn 15 stars', metric: 'stars', target: 15, reward: 200 },
-  { id: 'coins2000', name: 'Coin Pit', desc: 'Earn 2,000 coins in total', metric: 'totalCoins', target: 2000, reward: 250 }
+  { id: 'houses5', name: 'House Hunter', desc: 'Swallow 25 buildings', metric: 'buildings', target: 25, reward: 200 },
+  { id: 'houses25', name: 'Tower Tycoon', desc: 'Swallow 150 buildings', metric: 'buildings', target: 150, reward: 500 },
+  { id: 'combo10', name: 'Combo King', desc: 'Chain 20 swallows without a break', metric: 'maxCombo', target: 20, reward: 200 },
+  { id: 'stars15', name: 'Star Collector', desc: 'Earn 60 stars', metric: 'stars', target: 60, reward: 400 },
+  { id: 'coins2000', name: 'Coin Pit', desc: 'Earn 25,000 coins in total', metric: 'totalCoins', target: 25000, reward: 600 }
 ];
 
 export const SKINS = [
