@@ -127,6 +127,7 @@
         "speed"
       ],
       "hazards": {
+        "rival": true,
         "police": 2,
         "barricades": 10
       },
@@ -266,6 +267,7 @@
         "lightning"
       ],
       "hazards": {
+        "rival": true,
         "police": 3,
         "barricades": 14
       },
@@ -436,6 +438,7 @@
         "label": "Swallow the towers"
       },
       "hazards": {
+        "rival": true,
         "police": 2,
         "barricades": 11
       },
@@ -621,6 +624,7 @@
         "label": "Swallow the towers"
       },
       "hazards": {
+        "rival": true,
         "police": 3,
         "barricades": 13
       },
@@ -806,6 +810,7 @@
         "label": "Swallow the towers"
       },
       "hazards": {
+        "rival": true,
         "police": 5,
         "barricades": 16
       },
@@ -991,6 +996,7 @@
         "label": "Swallow the towers"
       },
       "hazards": {
+        "rival": true,
         "police": 6,
         "barricades": 18
       },

@@ -116,6 +116,8 @@ Pack: https://kenney.nl/assets/city-kit-suburban - licence: CC0 1.0 (see `Licens
 - `assets/models/cars/Textures/colormap.png` - Kenney colour map shipped with its kit - CC0 1.0
 - `assets/models/props/Textures/colormap.png` - Kenney colour map shipped with its kit - CC0 1.0
 
+- The rival vortex is original geometry and motion defined in `js/rival.js`, adapted from the approved procedural concept. No model, texture or animation files are downloaded for it.
+
 ## Code and libraries
 
 | Item | Version | Licence | Notes |

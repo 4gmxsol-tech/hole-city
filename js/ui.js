@@ -7,6 +7,8 @@ const TEXT = {
     tagline: 'Eat the city. Grow the hole.',
     play: 'PLAY', level: 'Level', map: 'Levels', skins: 'Skins', upgrades: 'Upgrades',
     daily: 'Daily', paused: 'Paused', resume: 'Resume', restart: 'Restart', home: 'Home',
+    rivalWarning: 'Rival vortex: grow before you touch it', rivalHit: 'The rival shrank your hole!',
+    rivalRepel: 'The rival pushed you back!', rivalDefeated: 'Rival swallowed!',
     pause: 'Pause', gameView: 'Hole City game view', secondsShort: 's',
     police: 'POLICE', policeCar: 'POLICE CAR!', secondWind: 'SECOND WIND', building: 'BUILDING!', soon: 'Soon', combo: 'COMBO',
     levelClear: 'Level clear!', coins: 'coins', score: 'Score', next: 'Next level',
@@ -36,6 +38,8 @@ const TEXT = {
     tagline: 'كُل المدينة. كبّر الحفرة.',
     play: 'العب', level: 'المرحلة', map: 'المراحل', skins: 'الأشكال', upgrades: 'الترقيات',
     daily: 'اليومي', paused: 'إيقاف مؤقت', resume: 'متابعة', restart: 'إعادة', home: 'الرئيسية',
+    rivalWarning: 'دوّامة منافسة: كبّر حفرتك قبل لمسها', rivalHit: 'الدوّامة صغّرت حفرتك!',
+    rivalRepel: 'الدوّامة دفعتك بعيداً!', rivalDefeated: 'ابتلعت الدوّامة!',
     pause: 'إيقاف مؤقت', gameView: 'مشهد لعبة هول سيتي', secondsShort: ' ث',
     police: 'شرطة', policeCar: 'عربة شرطة!', secondWind: 'نفس ثانٍ', building: 'مبنى!', soon: 'قريباً', combo: 'كومبو',
     levelClear: 'أحسنت!', coins: 'عملة', score: 'النقاط', next: 'المرحلة التالية',
@@ -98,8 +102,8 @@ const AR_NAMES = {
   }
 };
 
-import { UPGRADES, SKINS, ACHIEVEMENTS } from './save.js?v=74';
-import { POWERUPS } from './powerups.js?v=74';
+import { UPGRADES, SKINS, ACHIEVEMENTS } from './save.js?v=75';
+import { POWERUPS } from './powerups.js?v=75';
 
 // Inline SVG icons: no emoji fonts, no image files, crisp at every size.
 const SVG = {

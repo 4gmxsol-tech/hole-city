@@ -4,16 +4,18 @@
    ========================================================================== */
 
 import * as THREE from 'three';
-import { Assets } from './assets.js?v=74';
-import { City, PALETTES } from './city.js?v=74';
-import { Hole } from './hole.js?v=74';
-import { Levels, TIERS, tierFor, tierIndex } from './levels.js?v=74';
-import { UI } from './ui.js?v=74';
-import { AudioEngine, vibrate } from './audio.js?v=74';
-import { Save } from './save.js?v=74';
-import { PowerUps, POWERUPS } from './powerups.js?v=74';
+import { Assets } from './assets.js?v=75';
+import { City, PALETTES } from './city.js?v=75';
+import { Hole } from './hole.js?v=75';
+import { createRival, updateRival, updateRivalStolen } from './rival.js?v=75';
+import { Levels, TIERS, tierFor, tierIndex } from './levels.js?v=75';
+import { UI } from './ui.js?v=75';
+import { AudioEngine, vibrate } from './audio.js?v=75';
+import { Save } from './save.js?v=75';
+import { PowerUps, POWERUPS } from './powerups.js?v=75';
 
 const START_RADIUS = 0.65;
+const RECOIL_INPUT = { x: 0, y: 0 };
 const CAM_DIR = new THREE.Vector3(0.58, 1.02, 0.84).normalize();
 
 /* -------------------------------------------------------------------------- */
@@ -553,6 +555,9 @@ class Game {
     this.effects.clear();
     this.city = new City(this.scene, this.assets);
     this.city.build(this.level, mulberry(this.level.seed || n * 977), { low: this.quality === 'low' });
+    this.city.rival = !this.isDaily && !this.isEndless && this.level.hazards?.rival ? createRival(this.city) : null;
+    this.rivalRecoil = 0;
+    this.rivalNoticeUntil = 0;
 
     this.applyPalette(this.city.palette);
     this.clampGoalToCity();
@@ -740,7 +745,12 @@ class Game {
     // the power-up multiplier and the permanent one stack here.
     const moveMul = this.powerups.speedMul * (1 + this.save.upgradeValue('speed'));
     hole.speedMul = moveMul;
-    hole.update(dt, this.input, city.bounds, {
+    const recoiling = this.rivalRecoil > 0;
+    if (recoiling) {
+      this.rivalRecoil = Math.max(0, this.rivalRecoil - dt);
+      hole.clearTarget();
+    }
+    hole.update(dt, recoiling ? RECOIL_INPUT : this.input, city.bounds, {
       speedMul: moveMul,
       energyBoost: this.combo > 2 ? 0.15 : 0
     });
@@ -771,7 +781,7 @@ class Game {
         const n = city.spawnPolice(want - alive, hole, speed);
         if (n && !this.policeSpawned) {
           this.policeSpawned = true;
-          this.ui.toast(this.ui.t('police'));
+          if (this.elapsed >= this.rivalNoticeUntil) this.ui.toast(this.ui.t('police'));
           this.audio.zap();
           vibrate(60, this.save.settings.vibration);
         }
@@ -818,12 +828,16 @@ class Game {
     }
 
     this.checkSwallows(dt);
+    if (city.rival) updateRival(this, city.rival, dt);
     this.updateSwallows(dt);
     this.updateCompass(dt);
 
     if (this.winTimer > 0) {
       this.winTimer -= dt;
-      if (this.winTimer <= 0) { this.winTimer = 0; this.win(); }
+      if (this.winTimer <= 0) {
+        this.winTimer = city.rival?.state === 'swallow' ? dt : 0;
+        if (!this.winTimer) this.win();
+      }
     }
     this.updateCamera(dt);
     this.effects.update(dt);
@@ -884,7 +898,7 @@ class Game {
     const hole = this.hole;
     const magnetR = hole.radius * (2.3 + this.save.upgradeValue('magnet')) * this.powerups.magnetMul;
     for (const o of this.city.objects) {
-      if (o.state !== 'idle') continue;
+      if (o.state !== 'idle' || o.category === 'rival') continue;
       const dx = o.x - hole.x;
       const dz = o.z - hole.z;
       const d = Math.hypot(dx, dz);
@@ -1039,15 +1053,29 @@ class Game {
     return 1;
   }
 
+  rivalImpact(o, lost) {
+    this.shake = Math.max(this.shake, .82);
+    const world = new THREE.Vector3(this.hole.x, 1.1, this.hole.z);
+    const at = this.project(world);
+    if (lost && at) this.ui.floatAt('\u2066−' + lost + '%\u2069', at.x, at.y - 22, 'danger big');
+    this.effects.burst(new THREE.Vector3(o.x, .73, o.z), '#f52d9f', 14, 6.6, 4.4, .48);
+    this.rivalNoticeUntil = this.elapsed + 1.6;
+    this.ui.toast(this.ui.t(lost ? 'rivalHit' : 'rivalRepel'), 1600);
+    this.audio.zap();
+    vibrate([45, 30, 55], this.save.settings.vibration);
+  }
+
   swallow(o, silent = false) {
-    if (o.state !== 'idle') return;
+    const rival = o.category === 'rival';
+    if (o.state !== 'idle' || (rival && this.hole.radius < o.req)) return;
     o.state = 'swallow';
     o.t = 0;
     o.startX = o.x;
     o.startZ = o.z;
     o.startY = o.group.position.y;
     o.swirl = Math.random() * Math.PI * 2;
-    o.dur = o.sizeClass >= 5 ? 1.5 : o.sizeClass >= 4 ? 0.75 : 0.45;
+    o.dur = rival ? 1.2 : o.sizeClass >= 5 ? 1.5 : o.sizeClass >= 4 ? 0.75 : 0.45;
+    if (rival) { o.warning.visible = false; o.shock.visible = false; }
     o.debrisDone = false;
 
     this.combo = this.comboTimer > 0 ? this.combo + 1 : 1;
@@ -1082,7 +1110,14 @@ class Game {
     this.effects.burst(wp, color, o.sizeClass >= 4 ? 34 : 16, o.sizeClass >= 4 ? 9 : 5.5, o.sizeClass >= 4 ? 9 : 5, 0.75);
     this.effects.burst(new THREE.Vector3(this.hole.x, 0.6, this.hole.z), '#c084fc', 10, 4, 6, 0.5);
 
-    if (o.sizeClass >= 5) {
+    if (rival) {
+      this.effects.burst(wp, '#ffce65', 28, 7.1, 7.2, .94);
+      this.shake = Math.max(this.shake, .42);
+      this.audio.gulp(4); this.audio.chime();
+      this.rivalNoticeUntil = this.elapsed + 1.9;
+      this.ui.toast(this.ui.t('rivalDefeated'), 1900);
+      vibrate([20, 30, 65], this.save.settings.vibration);
+    } else if (o.sizeClass >= 5) {
       this.audio.rumble();
       this.shake = Math.max(this.shake, 1);
       vibrate(60, this.save.settings.vibration);
@@ -1204,6 +1239,7 @@ class Game {
   updateSwallows(dt) {
     const hole = this.hole;
     for (const o of this.city.objects) {
+      if (o.state === 'rivalStolen') { updateRivalStolen(o, dt); continue; }
       if (o.state !== 'swallow') continue;
       o.t += dt;
       const p = Math.min(1, o.t / o.dur);
