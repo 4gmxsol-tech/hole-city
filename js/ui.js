@@ -26,7 +26,7 @@ const TEXT = {
     endless: 'ENDLESS', endlessTip: 'No clock. Eat until the city is gone.', best: 'best',
     noClock: 'no clock', wave: 'WAVE', runOver: 'RUN OVER', newBest: 'NEW BEST!', again: 'Again',
     finale: 'The city is on the menu!', finaleGoal: 'Swallow a house',
-    loading: 'Warming up the city...', dailySub: 'One seeded city per day. Same city for everyone.', dailyDone: 'Today is done. Come back tomorrow for a new city.', rewardedAd: 'Rewarded ad', autoQ: 'Auto'
+    loading: 'Warming up the city...', dailySub: 'One seeded city per day. Same city for everyone.', dailyDone: 'Today is done. Come back tomorrow for a new city.', rewardedAd: 'Rewarded ad', autoQ: 'Auto', qLow: 'Low', qHigh: 'High', lvlShort: 'Lv'
   },
   ar: {
     tagline: 'كُل المدينة. كبّر الحفرة.',
@@ -51,7 +51,7 @@ const TEXT = {
     endless: 'بلا نهاية', endlessTip: 'بلا وقت. كُل حتى تفرغ المدينة.', best: 'الأفضل',
     noClock: 'بلا وقت', wave: 'الموجة', runOver: 'انتهت المحاولة', newBest: 'أفضل نتيجة!', again: 'مرة أخرى',
     finale: 'المدينة صارت على القائمة!', finaleGoal: 'ابلع بيتاً',
-    loading: 'نجهّز المدينة...', dailySub: 'مدينة واحدة كل يوم، نفسها للجميع.', dailyDone: 'أنجزت مدينة اليوم. عُد غداً لمدينة جديدة.', rewardedAd: 'إعلان بمكافأة', autoQ: 'تلقائي'
+    loading: 'نجهّز المدينة...', dailySub: 'مدينة واحدة كل يوم، نفسها للجميع.', dailyDone: 'أنجزت مدينة اليوم. عُد غداً لمدينة جديدة.', rewardedAd: 'إعلان بمكافأة', autoQ: 'تلقائي', qLow: 'منخفض', qHigh: 'عالي', lvlShort: 'المستوى'
   }
 };
 
@@ -77,16 +77,16 @@ const AR_NAMES = {
   skin: { classic: 'البنفسجي الكلاسيكي', tornado: 'الإعصار', monster: 'فم الوحش', galaxy: 'المجرة', golden: 'الذهبي', rainbow: 'قوس قزح' },
   trophy: {
     firstwin: ['أول قضمة', 'أكمل أول مرحلة'],
-    houses5: ['صيّاد البيوت', 'ابلع ٢٥ مبنى'],
-    houses25: ['ملك الأبراج', 'ابلع ١٥٠ مبنى'],
-    combo10: ['ملك الكومبو', 'سلسلة ٢٠ بلعة متتالية'],
-    stars15: ['جامع النجوم', 'اجمع ٦٠ نجمة'],
-    coins2000: ['حفرة العملات', 'اجمع ٢٥٠٠٠ عملة']
+    houses5: ['صيّاد البيوت', 'ابلع 25 مبنى'],
+    houses25: ['ملك الأبراج', 'ابلع 150 مبنى'],
+    combo10: ['ملك الكومبو', 'سلسلة 20 بلعة متتالية'],
+    stars15: ['جامع النجوم', 'اجمع 60 نجمة'],
+    coins2000: ['حفرة العملات', 'اجمع 25000 عملة']
   }
 };
 
-import { UPGRADES, SKINS, ACHIEVEMENTS } from './save.js?v=64';
-import { POWERUPS } from './powerups.js?v=64';
+import { UPGRADES, SKINS, ACHIEVEMENTS } from './save.js?v=65';
+import { POWERUPS } from './powerups.js?v=65';
 
 // Inline SVG icons: no emoji fonts, no image files, crisp at every size.
 const SVG = {
@@ -383,7 +383,7 @@ export class UI {
       const [un, ud] = this.pair('upgrade', u.id, u.name, u.desc);
       return `<div class="upg">
         <div class="uic">${u.icon}</div>
-        <div class="info"><b>${un}</b><small>${ud}</small><span class="lvl">${this.t('level')} ${lvl}/${u.max}</span></div>
+        <div class="info"><b>${un}</b><small>${ud}</small><span class="lvl">${this.t('lvlShort')} ${lvl}/${u.max}</span></div>
         <button data-act="buyUpgrade" data-id="${u.id}" ${maxed || save.coins < c ? 'disabled' : ''}>${maxed ? this.t('maxed') : '◉ ' + c}</button>
       </div>`;
     }).join('');
@@ -484,7 +484,7 @@ export class UI {
     document.querySelectorAll('[data-toggle="music"]').forEach((b) => b.classList.toggle('on', !!settings.music));
     document.querySelectorAll('[data-toggle="vibration"]').forEach((b) => b.classList.toggle('on', !!settings.vibration));
     const q = document.querySelector('[data-toggle="quality"] b');
-    if (q) q.textContent = settings.quality === 'low' ? 'Low' : settings.quality === 'high' ? 'High' : 'Auto';
+    if (q) q.textContent = settings.quality === 'low' ? this.t('qLow') : settings.quality === 'high' ? this.t('qHigh') : this.t('autoQ');
     const l = document.querySelector('[data-toggle="lang"] b');
     if (l) l.textContent = settings.lang === 'ar' ? 'AR' : 'EN';
   }
