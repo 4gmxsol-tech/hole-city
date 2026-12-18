@@ -4,14 +4,14 @@
    ========================================================================== */
 
 import * as THREE from 'three';
-import { Assets } from './assets.js?v=20';
-import { City, PALETTES } from './city.js?v=20';
-import { Hole } from './hole.js?v=20';
-import { Levels, TIERS, tierFor, tierIndex } from './levels.js?v=20';
-import { UI } from './ui.js?v=20';
-import { AudioEngine, vibrate } from './audio.js?v=20';
-import { Save } from './save.js?v=20';
-import { PowerUps, POWERUPS } from './powerups.js?v=20';
+import { Assets } from './assets.js?v=24';
+import { City, PALETTES } from './city.js?v=24';
+import { Hole } from './hole.js?v=24';
+import { Levels, TIERS, tierFor, tierIndex } from './levels.js?v=24';
+import { UI } from './ui.js?v=24';
+import { AudioEngine, vibrate } from './audio.js?v=24';
+import { Save } from './save.js?v=24';
+import { PowerUps, POWERUPS } from './powerups.js?v=24';
 
 const START_RADIUS = 0.65;
 const CAM_DIR = new THREE.Vector3(0.58, 1.02, 0.84).normalize();
@@ -568,6 +568,8 @@ class Game {
     this.shieldUsed = false; // Second Wind is one free hit PER LEVEL
     this.policeSpawned = false;
     this.finalPushShown = false;
+    this.finale = null;
+    this.buildingBase = 0;
     this.ensureCompass(); // the last-15-seconds beacon reuses this mesh
     this.comboWindow = 2.5 + this.save.upgradeValue('combo');
     this.hudTimer = 0;
@@ -728,7 +730,7 @@ class Game {
 
     // Last 15 seconds and the goal is still short: say so once and keep a gold
     // beacon over the hole pointing at the nearest thing that closes the gap.
-    const finalPush = !this.goalMet && this.timeLeft <= 15;
+    const finalPush = !this.goalMet && (this.timeLeft <= 15 || !!this.finale);
     if (finalPush && !this.finalPushShown) {
       this.finalPushShown = true;
       this.ui.toast(this.ui.t('finalPush'));
@@ -994,8 +996,39 @@ class Game {
     }
 
     if (this.goalMet && !this.keepEating && this.state === 'playing' && this.winTimer <= 0) {
+      if (this.startFirstFinale()) return;
       this.winTimer = 0.9;
     }
+  }
+
+  /**
+   * The very first level, once. Meeting the goal does not end the run: the hole
+   * swells to house-eating size, the clock gets a fresh 20 seconds and the goal
+   * becomes the thing the game is actually about - swallowing a building. It is
+   * the one tutorial beat that teaches by doing, and it only ever happens once.
+   */
+  startFirstFinale() {
+    if (this.isDaily || this.levelNumber !== 1) return false;
+    if (this.finale || this.save.data.firstFinale) return false;
+    const house = this.city.nearest(this.hole.x, this.hole.z, (o) => o.sizeClass === 4 && o.state === 'idle');
+    if (!house) return false;
+    this.finale = { x: house.x, z: house.z };
+    this.save.data.firstFinale = true;
+    this.save.save();
+    this.buildingBase = this.buildingsSwallowed;
+    this.hole.setRadius(Math.max(this.hole.targetRadius, 3.2), true);
+    this.timeLeft = Math.max(this.timeLeft, 20);
+    this.goalMet = false;
+    this.winTimer = 0;
+    this.finalPushShown = true; // keep the finale line, not the generic one
+    this.level.goal = { type: 'building', count: 1, icon: 'tower', label: this.ui.t('finaleGoal') };
+    this.ui.toast(this.ui.t('finale'), 2200);
+    this.audio.powerup();
+    vibrate([30, 60, 30], this.save.settings.vibration);
+    this.shake = Math.max(this.shake, 0.9);
+    this.effects.burst(new THREE.Vector3(this.hole.x, 0.8, this.hole.z), '#ffd54a', 40, 9, 9, 0.9);
+    this.updateHUD(true);
+    return true;
   }
 
   updateSwallows(dt) {
@@ -1071,8 +1104,15 @@ class Game {
     if (!g || !this.city || !this.hole) return null;
     const h = this.hole;
     const eat = (o) => o.req <= h.radius;
+    // during the first-level finale the beacon must stay on the house, even while
+    // the hole is still swelling up to eating size
+    if (this.finale) {
+      return this.city.nearest(h.x, h.z, (o) => o.state === 'idle' && o.sizeClass === 4)
+        || this.city.nearest(h.x, h.z, (o) => o.state === 'idle' && o.sizeClass >= 5);
+    }
     const want = g.type === 'cars' ? (o) => o.category === 'car'
-      : g.type === 'building' ? (o) => o.sizeClass === 5
+      // the first-level finale counts houses; every other tower goal counts towers only
+      : g.type === 'building' ? (o) => o.sizeClass >= (this.finale ? 4 : 5)
         : g.type === 'points' ? (o) => o.points >= 25
           : null;
     if (want) {
@@ -1088,7 +1128,7 @@ class Game {
   updateCompass(dt) {
     if (!this.compassArrow) return;
     const on = this.powerups.compassOn;
-    const push = !on && this.state === 'playing' && !this.goalMet && this.timeLeft <= 15;
+    const push = !on && this.state === 'playing' && !this.goalMet && (this.timeLeft <= 15 || !!this.finale);
     this.compassArrow.visible = on || push;
     if (!this.compassArrow.visible) return;
     const target = on
@@ -1124,7 +1164,7 @@ class Game {
     const g = this.level.goal;
     if (g.type === 'objects') return this.swallowed;
     if (g.type === 'cars') return this.carsSwallowed;
-    if (g.type === 'building') return this.buildingsSwallowed;
+    if (g.type === 'building') return Math.max(0, this.buildingsSwallowed - (this.buildingBase || 0));
     if (g.type === 'points') return this.score;
     if (g.type === 'size') {
       const target = TIERS[g.tier]?.min ?? 3;

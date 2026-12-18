@@ -72,6 +72,7 @@ const DEFAULT_DATA = () => ({
   daily: { lastDate: '', streak: 0, best: 0 },
   missions: { date: '', list: [] },
   seenTutorial: false,
+  firstFinale: false,
   totalSwallows: 0,
   totalCoins: 0
 });

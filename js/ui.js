@@ -20,7 +20,8 @@ const TEXT = {
     buy: 'Buy', equip: 'Equip', equipped: 'Equipped', maxed: 'MAX', upgrade: 'Upgrade',
     missions: 'Missions', missionsDone: 'All missions done today', missionReward: 'Mission reward',
     msn_swallow: 'Eat {n} things', msn_cars: 'Eat {n} cars', msn_towers: 'Swallow {n} buildings',
-    msn_combo: 'Chain a x{n} combo', msn_wins: 'Clear {n} levels', finalPush: 'FINAL PUSH'
+    msn_combo: 'Chain a x{n} combo', msn_wins: 'Clear {n} levels', finalPush: 'FINAL PUSH',
+    finale: 'The city is on the menu!', finaleGoal: 'Swallow a house'
   },
   ar: {
     tagline: 'كُل المدينة. كبّر الحفرة.',
@@ -39,12 +40,13 @@ const TEXT = {
     buy: 'شراء', equip: 'استخدام', equipped: 'مُستخدم', maxed: 'الأقصى', upgrade: 'ترقية',
     missions: 'المهام', missionsDone: 'أنجزت كل مهام اليوم', missionReward: 'مكافأة المهمة',
     msn_swallow: 'ابلع {n} شيئاً', msn_cars: 'ابلع {n} سيارة', msn_towers: 'ابلع {n} مبنى',
-    msn_combo: 'سلسلة كومبو ×{n}', msn_wins: 'أكمل {n} مراحل', finalPush: 'الدفعة الأخيرة'
+    msn_combo: 'سلسلة كومبو ×{n}', msn_wins: 'أكمل {n} مراحل', finalPush: 'الدفعة الأخيرة',
+    finale: 'المدينة صارت على القائمة!', finaleGoal: 'ابلع بيتاً'
   }
 };
 
-import { UPGRADES, SKINS } from './save.js?v=20';
-import { POWERUPS } from './powerups.js?v=20';
+import { UPGRADES, SKINS } from './save.js?v=24';
+import { POWERUPS } from './powerups.js?v=24';
 
 // Inline SVG icons: no emoji fonts, no image files, crisp at every size.
 const SVG = {

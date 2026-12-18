@@ -74,6 +74,12 @@ One finger is enough. The game is portrait-first but plays in landscape and on d
   multiplies points and coins, with a draining combo meter.
 - Magnet: loose small objects near the rim get pulled in.
 
+### First run
+- The first level, once ever, does not end when its goal is met: the hole swells to
+  house-eating size, the clock gets a fresh 20 seconds and the goal becomes
+  "Swallow a house", with the gold beacon pointing at the nearest one. It is the one
+  teaching beat in the game and it happens by playing, not by reading.
+
 ### Levels and goals
 - 10 hand-tuned levels in `data/levels.json`, then an endless seeded generator
   (districts: suburb, downtown, park, sunset, night, harbor).
