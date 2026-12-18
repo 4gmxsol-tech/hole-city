@@ -4,16 +4,16 @@
    ========================================================================== */
 
 import * as THREE from 'three';
-import { Assets } from './assets.js?v=82';
-import { City, PALETTES } from './city.js?v=82';
-import { Hole } from './hole.js?v=82';
-import { createRival, updateRival, updateRivalStolen } from './rival.js?v=82';
-import { buildStreetHazards, updateStreetHazards } from './street-hazards.js?v=82';
-import { Levels, TIERS, tierFor, tierIndex } from './levels.js?v=82';
-import { UI } from './ui.js?v=82';
-import { AudioEngine, vibrate } from './audio.js?v=82';
-import { Save } from './save.js?v=82';
-import { PowerUps, POWERUPS } from './powerups.js?v=82';
+import { Assets } from './assets.js?v=83';
+import { City, PALETTES } from './city.js?v=83';
+import { Hole } from './hole.js?v=83';
+import { createRival, updateRival, updateRivalStolen } from './rival.js?v=83';
+import { buildStreetHazards, updateStreetHazards } from './street-hazards.js?v=83';
+import { Levels, TIERS, tierFor, tierIndex } from './levels.js?v=83';
+import { UI } from './ui.js?v=83';
+import { AudioEngine, vibrate } from './audio.js?v=83';
+import { Save } from './save.js?v=83';
+import { PowerUps, POWERUPS } from './powerups.js?v=83';
 
 const START_RADIUS = 0.65;
 const RECOIL_INPUT = { x: 0, y: 0 };
@@ -1262,7 +1262,7 @@ class Game {
       if (this.waveTimer <= 0) this.advanceWave();
       return;
     }
-    if (this.swallowed >= this.waveTotal * 0.65) this.waveTimer = 0.9;
+    if (this.swallowed >= this.waveTotal * 0.5) this.waveTimer = 0.9;
   }
 
   advanceWave() {
@@ -1289,7 +1289,11 @@ class Game {
     const best = (this.save.data.best.endless && this.save.data.best.endless.score) || 0;
     const isBest = this.score > best;
     if (isBest) this.save.data.best.endless = { score: this.score, wave: this.endlessWave };
-    if (this.coinsEarned > 0) this.save.addCoins(this.coinsEarned);
+    // Endless pays for the run, but not enough to buy out the whole upgrade
+    // shop in one go: a good run is worth a few levels, not fifty.
+    const payout = Math.min(this.coinsEarned, 200 + Math.max(0, this.endlessWave - 1) * 60);
+    this.endlessPayout = payout;
+    if (payout > 0) this.save.addCoins(payout);
     this.save.save();
     this.state = 'lose';
     this.updateMarker(this.hole);
@@ -1297,7 +1301,7 @@ class Game {
     this.ui.showEndlessRun({
       score: this.score,
       wave: this.endlessWave,
-      coins: this.coinsEarned,
+      coins: payout,
       best: Math.max(this.score, best),
       isBest
     });
@@ -1571,7 +1575,11 @@ class Game {
     if (frac >= 0.28) stars = 2;
     if (frac >= 0.48 && this.maxCombo >= 4) stars = 3;
     const bonus = 25 + stars * 15;
-    const coins = this.coinsEarned + bonus;
+    // The daily city is a whole city in one sitting, so its raw payout dwarfs a
+    // level's and would buy out the shop in a single morning. It is a bonus day,
+    // not a jackpot: cap it like an endless run.
+    const raw = this.coinsEarned + bonus;
+    const coins = this.isDaily ? Math.min(raw, 200) : raw;
     this.save.addCoins(coins);
     if (!this.isDaily) {
       this.save.setStars(this.levelNumber, stars);
