@@ -930,6 +930,7 @@
         "label": "Objects"
       },
       "hazards": {
+        "street": "drag",
         "police": 5,
         "barricades": 17
       },

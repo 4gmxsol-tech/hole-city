@@ -145,6 +145,19 @@ function makePress(city,h,k) {
   }
   h.halo=k.ring(h.group,3.55,.12,AMBER,14);
 }
+function makeDrag(city,h,k) {
+  k.cyl(h.group,1.02,1.22,.28,8,STEEL,0,.28);
+  k.cyl(h.group,.34,.44,1.15,8,PLATE,0,.82);
+  h.head=new THREE.Group();h.head.position.set(0,1.34,0);h.group.add(h.head);
+  for(const s of [-1,1]){
+    k.box(h.head,.30,1.12,.40,AMBER,0,.58,s*.46,false);
+    k.box(h.head,.34,.30,.34,RED,0,1.22,s*.46,false);
+  }
+  k.box(h.head,.30,.40,1.26,PLATE,0,1.18,0);
+  h.field=new THREE.Mesh(city.geo(new THREE.CircleGeometry(6.2,26)),city.mat(new THREE.MeshBasicMaterial({color:AMBER,transparent:true,opacity:.09,depthWrite:false})));
+  h.field.rotation.x=-Math.PI/2;h.field.position.y=.212;h.group.add(h.field);
+  h.halo=k.ring(h.group,3.9,.11,AMBER,16);
+}
 function makeSlick(city,h,k) {
   const patch=new THREE.Mesh(city.geo(new THREE.CircleGeometry(4.2,22)),city.mat(new THREE.MeshBasicMaterial({color:'#1d1a2c',transparent:true,opacity:.88,depthWrite:false})));
   patch.rotation.x=-Math.PI/2;patch.position.y=.205;patch.scale.set(1,.62,1);h.group.add(patch);
@@ -231,7 +244,7 @@ function chooseAnchor(city,kind) {
 }
 
 export function buildStreetHazards(city, id) {
-  const make={gate:makeGate,sweeper:makeSweeper,skimmer:makeSkimmer,clock:makeClock,splitter:makeSplitter,late:makeLate,press:makePress,slick:makeSlick,snatcher:makeSnatcher}[id];
+  const make={gate:makeGate,sweeper:makeSweeper,skimmer:makeSkimmer,clock:makeClock,splitter:makeSplitter,late:makeLate,press:makePress,slick:makeSlick,snatcher:makeSnatcher,drag:makeDrag}[id];
   if(!make)return [];
   const anchor=id==='snatcher'?chooseGrabAnchor(city):chooseAnchor(city,id);
   if(!anchor)return [];
@@ -410,6 +423,35 @@ function animatePress(game,h,dt) {
   cue(game,h,'hazardPressHit');
   game.ui.floatAt('−38%',window.innerWidth/2,window.innerHeight*.42,'danger big');
 }
+function animateDrag(game,h,dt) {
+  const p=game.hole,now=game.elapsed;
+  const dx=h.x-p.x,dz=h.z-p.z,d=Math.hypot(dx,dz);
+  const ready=now-h.lastHit>6.5;
+  h.halo.material.opacity=ready?.60:.20;
+  if(h.phase!=='charge'&&h.phase!=='pull'){
+    h.field.material.opacity=.06+.025*Math.sin(now*3);
+    h.head.rotation.y=0;
+    if(!ready||d>6.4)return;
+    h.phase='charge';h.stageAt=now;
+  }
+  if(h.phase==='charge'){
+    const t=clamp((now-h.stageAt)/.85,0,1);
+    h.field.material.opacity=.09+.34*t;
+    h.head.rotation.y=Math.sin(now*26)*.06;
+    if(t<1)return;
+    h.phase='pull';h.stageAt=now;
+    cue(game,h,'hazardDragPull');
+  }
+  if(h.phase==='pull'){
+    const t=clamp((now-h.stageAt)/1.55,0,1);
+    const pull=3.0*(1-t*.35);
+    if(d>.6){p.pos.x+=dx/d*pull*dt;p.pos.y+=dz/d*pull*dt;}
+    h.field.material.opacity=.40*(1-t);
+    h.head.rotation.y=Math.sin(now*18)*.03;
+    if(t<1)return;
+    h.phase='wait';h.lastHit=now;
+  }
+}
 function animateSlick(game,h,dt) {
   const p=game.hole,now=game.elapsed;
   const dx=p.x-h.x,dz=p.z-h.z;
@@ -504,6 +546,7 @@ export function updateStreetHazards(game, dt) {
     else if(h.id==='late')animateLate(game,h,dt);
     else if(h.id==='press')animatePress(game,h,dt);
     else if(h.id==='slick')animateSlick(game,h,dt);
-    else animateSnatcher(game,h,dt);
+    else if(h.id==='snatcher')animateSnatcher(game,h,dt);
+    else animateDrag(game,h,dt);
   }
 }

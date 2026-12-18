@@ -10,6 +10,7 @@ const TEXT = {
     hazard_press: 'Hydraulic press: it squeezes you smaller', hazardPressHit: 'The press squeezed you down!',
     hazard_slick: 'Oil slick: you slide here', hazard_snatcher: 'Grab crane: it hauls props away',
     hazardSnatcherHit: 'The crane lifted a prop away!',
+    hazard_drag: 'Tow magnet: it drags you off course', hazardDragPull: 'The magnet is pulling you!',
     hazard_clock: 'Rush clock: keep out of its ring', hazardClockHit: 'The clock is running twice as fast!',
     hazard_splitter: 'Split pod: it breaks apart when you approach', hazardSplitHit: 'The pod split. Watch the pieces!',
     hazardSplitBlock: 'Go around or grow to clear the pieces', hazard_late: 'Last call: the fan is about to scatter props',
@@ -52,6 +53,7 @@ const TEXT = {
     hazard_press: 'مكبس: يضغط حفرتك فتصغر', hazardPressHit: 'المكبس صغّر حفرتك!',
     hazard_slick: 'زيت على الطريق: تنزلق هنا', hazard_snatcher: 'رافعة: تسحب الأشياء بعيداً',
     hazardSnatcherHit: 'الرافعة رفعت جسماً بعيداً!',
+    hazard_drag: 'مغناطيس: يسحبك عن طريقك', hazardDragPull: 'المغناطيس يسحبك!',
     hazard_clock: 'ساعة مسرّعة: ابقَ خارج الحلقة', hazardClockHit: 'الساعة تعدّ بضعف السرعة!',
     hazard_splitter: 'حاجز متشعّب: ينقسم إذا اقتربت', hazardSplitHit: 'انقسم الحاجز. انتبه للقطع!',
     hazardSplitBlock: 'التفّ حول القطع أو كبّر الحفرة', hazard_late: 'مروحة النهاية على وشك بعثرة الأشياء',
@@ -124,8 +126,8 @@ const AR_NAMES = {
   }
 };
 
-import { UPGRADES, SKINS, ACHIEVEMENTS } from './save.js?v=78';
-import { POWERUPS } from './powerups.js?v=78';
+import { UPGRADES, SKINS, ACHIEVEMENTS } from './save.js?v=79';
+import { POWERUPS } from './powerups.js?v=79';
 
 // Inline SVG icons: no emoji fonts, no image files, crisp at every size.
 const SVG = {

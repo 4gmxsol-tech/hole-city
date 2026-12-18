@@ -146,6 +146,10 @@ export class AudioEngine {
     } else if (id === 'slick') {
       this.noise({dur:.34,freq:900,to:220,type:'bandpass',q:.7,gain:.13});
       this.tone({freq:190,to:96,dur:.30,type:'sine',gain:.10,delay:.03});
+    } else if (id === 'drag') {
+      this.tone({freq:110,to:520,dur:.44,type:'sawtooth',gain:.13});
+      this.tone({freq:230,to:1060,dur:.40,type:'sine',gain:.07,delay:.05});
+      this.noise({dur:.15,freq:900,to:300,type:'lowpass',gain:.14,delay:.42});
     } else if (id === 'snatcher') {
       this.tone({freq:820,to:410,dur:.07,type:'square',gain:.09});
       this.noise({dur:.16,freq:1500,to:600,type:'bandpass',gain:.15,delay:.05});
