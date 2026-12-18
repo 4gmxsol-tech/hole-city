@@ -26,6 +26,9 @@ const TEXT = {
     endless: 'ENDLESS', endlessTip: 'No clock. Eat until the city is gone.', best: 'best',
     noClock: 'no clock', wave: 'WAVE', runOver: 'RUN OVER', newBest: 'NEW BEST!', again: 'Again',
     finale: 'The city is on the menu!', finaleGoal: 'Swallow a house',
+    starNext: 'Next star: finish with more than {n}% of the clock left',
+    starNextCombo: 'Next star: 48% of the clock left and a x4 combo',
+    allStars: 'Three stars. Nothing left to prove here.',
     loading: 'Warming up the city...', dailySub: 'One seeded city per day. Same city for everyone.', dailyDone: 'Today is done. Come back tomorrow for a new city.', rewardedAd: 'Rewarded ad', autoQ: 'Auto', qLow: 'Low', qHigh: 'High', lvlShort: 'Lv'
   },
   ar: {
@@ -51,6 +54,9 @@ const TEXT = {
     endless: 'بلا نهاية', endlessTip: 'بلا وقت. كُل حتى تفرغ المدينة.', best: 'الأفضل',
     noClock: 'بلا وقت', wave: 'الموجة', runOver: 'انتهت المحاولة', newBest: 'أفضل نتيجة!', again: 'مرة أخرى',
     finale: 'المدينة صارت على القائمة!', finaleGoal: 'ابلع بيتاً',
+    starNext: 'النجمة التالية: أنهِ المرحلة وبقي أكثر من {n}% من الوقت',
+    starNextCombo: 'النجمة التالية: بقي 48% من الوقت مع كومبو ×4',
+    allStars: 'ثلاث نجوم. لا شيء آخر لتثبته هنا.',
     loading: 'نجهّز المدينة...', dailySub: 'مدينة واحدة كل يوم، نفسها للجميع.', dailyDone: 'أنجزت مدينة اليوم. عُد غداً لمدينة جديدة.', rewardedAd: 'إعلان بمكافأة', autoQ: 'تلقائي', qLow: 'منخفض', qHigh: 'عالي', lvlShort: 'المستوى'
   }
 };
@@ -85,8 +91,8 @@ const AR_NAMES = {
   }
 };
 
-import { UPGRADES, SKINS, ACHIEVEMENTS } from './save.js?v=71';
-import { POWERUPS } from './powerups.js?v=71';
+import { UPGRADES, SKINS, ACHIEVEMENTS } from './save.js?v=72';
+import { POWERUPS } from './powerups.js?v=72';
 
 // Inline SVG icons: no emoji fonts, no image files, crisp at every size.
 const SVG = {
@@ -317,9 +323,11 @@ export class UI {
   clearFx() { this.fx.innerHTML = ''; }
 
   // --- win / lose ---------------------------------------------------------
-  showWin({ stars, coins, score }) {
+  showWin({ stars, coins, score, next }) {
     const st = document.getElementById('win-stars');
     if (st) st.innerHTML = this.starsHTML(stars, 3);
+    const nx = document.getElementById('win-next');
+    if (nx) nx.textContent = next || '';
     const c = document.getElementById('win-coins');
     if (c) c.textContent = coins;
     const s = document.getElementById('win-score');

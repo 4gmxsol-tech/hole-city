@@ -4,14 +4,14 @@
    ========================================================================== */
 
 import * as THREE from 'three';
-import { Assets } from './assets.js?v=71';
-import { City, PALETTES } from './city.js?v=71';
-import { Hole } from './hole.js?v=71';
-import { Levels, TIERS, tierFor, tierIndex } from './levels.js?v=71';
-import { UI } from './ui.js?v=71';
-import { AudioEngine, vibrate } from './audio.js?v=71';
-import { Save } from './save.js?v=71';
-import { PowerUps, POWERUPS } from './powerups.js?v=71';
+import { Assets } from './assets.js?v=72';
+import { City, PALETTES } from './city.js?v=72';
+import { Hole } from './hole.js?v=72';
+import { Levels, TIERS, tierFor, tierIndex } from './levels.js?v=72';
+import { UI } from './ui.js?v=72';
+import { AudioEngine, vibrate } from './audio.js?v=72';
+import { Save } from './save.js?v=72';
+import { PowerUps, POWERUPS } from './powerups.js?v=72';
 
 const START_RADIUS = 0.65;
 const CAM_DIR = new THREE.Vector3(0.58, 1.02, 0.84).normalize();
@@ -1448,7 +1448,11 @@ class Game {
     this.audio.win();
     vibrate([20, 40, 30], this.save.settings.vibration);
     this.trackEvent('level_win', { level: this.isDaily ? 'daily' : this.levelNumber, stars, score: this.score });
-    this.ui.showWin({ stars, coins, score: this.score });
+    let next = '';
+    if (stars === 1) next = this.ui.t('starNext').replace('{n}', 28);
+    else if (stars === 2) next = this.ui.t('starNextCombo');
+    else next = this.ui.t('allStars');
+    this.ui.showWin({ stars, coins, score: this.score, next });
     if (won.length) this.onMissionsDone(won);
     this.checkAchievements();
     this.finalStars = stars;
