@@ -383,7 +383,8 @@ class Game {
   updateFrustum(span) {
     this.viewSpan = span;
     const aspect = window.innerWidth / Math.max(1, window.innerHeight);
-    const hw = span / 2;
+    // the span always covers the SHORTER screen axis, so landscape is not tighter than portrait
+    const hw = aspect >= 1 ? (span * aspect) / 2 : span / 2;
     const hh = hw / Math.max(0.2, aspect);
     this.camera.left = -hw;
     this.camera.right = hw;
