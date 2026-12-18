@@ -24,8 +24,8 @@ const TEXT = {
     pause: 'Pause', gameView: 'Hole City game view', secondsShort: 's',
     police: 'POLICE', policeCar: 'POLICE CAR!', secondWind: 'SECOND WIND', building: 'BUILDING!', soon: 'Soon', combo: 'COMBO',
     levelClear: 'Level clear!', coins: 'coins', score: 'Score', next: 'Next level',
-    keepEating: 'Keep eating (+15s)', doubleCoins: 'Double coins (ad)',
-    soClose: 'So close!', retry: 'Retry', extraTime: '+10 seconds (ad)',
+    keepEating: 'Keep eating (+15s)', doubleCoins: 'Double coins',
+    soClose: 'So close!', retry: 'Retry', needCoins: 'You need {n} coins for that', alreadyDoubled: 'Already doubled', extraTime: '+10 seconds · {n} coins',
     settings: 'Settings', sound: 'Sound', music: 'Music', vibration: 'Vibration',
     quality: 'Graphics', language: 'Language', reset: 'Reset progress', done: 'Done',
     dragToMove: 'Drag to move', introEat: 'Eat the cones', introCars: 'You grew: now eat a car', dayStreak: 'day streak', playDaily: "Play today's city",
@@ -67,8 +67,8 @@ const TEXT = {
     pause: 'إيقاف مؤقت', gameView: 'مشهد لعبة هول سيتي', secondsShort: ' ث',
     police: 'شرطة', policeCar: 'عربة شرطة!', secondWind: 'نفس ثانٍ', building: 'مبنى!', soon: 'قريباً', combo: 'كومبو',
     levelClear: 'أحسنت!', coins: 'عملة', score: 'النقاط', next: 'المرحلة التالية',
-    keepEating: 'واصل الأكل (+15 ثانية)', doubleCoins: 'ضاعف العملات (إعلان)',
-    soClose: 'قريب جداً!', retry: 'حاول مرة أخرى', extraTime: '+10 ثوانٍ (إعلان)',
+    keepEating: 'واصل الأكل (+15 ثانية)', doubleCoins: 'ضاعف العملات',
+    soClose: 'قريب جداً!', retry: 'حاول مرة أخرى', needCoins: 'تحتاج {n} عملة لذلك', alreadyDoubled: 'تمت المضاعفة', extraTime: '+10 ثوانٍ · {n} عملة',
     settings: 'الإعدادات', sound: 'الصوت', music: 'الموسيقى', vibration: 'الاهتزاز',
     quality: 'الرسومات', language: 'اللغة', reset: 'مسح التقدم', done: 'تم',
     dragToMove: 'اسحب للتحرك', introEat: 'كل الأقماع', introCars: 'كبرت: كل عربية الآن', dayStreak: 'يوم متتالي', playDaily: 'العب مدينة اليوم',
@@ -389,9 +389,17 @@ export class UI {
     this.show('endlessResult');
   }
 
-  showLose({ progress, total, title: customTitle }) {
+  showLose({ progress, total, title: customTitle, revive, coins = 0 }) {
     const p = document.getElementById('lose-progress');
     const f = document.getElementById('lose-fill');
+    const reviveBtn = document.querySelector('[data-act="extraTime"]');
+    if (reviveBtn && typeof revive === 'number') {
+      const can = coins >= revive;
+      reviveBtn.classList.toggle('disabled', !can);
+      reviveBtn.setAttribute('aria-disabled', can ? 'false' : 'true');
+      const label = reviveBtn.querySelector('span');
+      if (label) label.textContent = this.t('extraTime').replace('{n}', revive);
+    }
     const title = document.getElementById('lose-title');
     if (title) title.textContent = customTitle || this.t('timeUp');
     if (p) p.textContent = `${Math.min(progress, total)}/${total}`;

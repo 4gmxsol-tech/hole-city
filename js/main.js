@@ -699,6 +699,7 @@ class Game {
     }
     this.powerupActive = {};
     this.tutorialDone = this.save.data.seenTutorial || !this.level.tutorial;
+    this.rewardDoubled = false;
     this.intro = this.tutorialDone ? null : { step: 0, startSwallowed: 0, startX: this.hole.x, startZ: this.hole.z };
     this.ui.tutorial(!this.tutorialDone, 'dragToMove');
     if (this.intro) this.ensureIntroRing();
@@ -1079,7 +1080,7 @@ class Game {
     this.save.save();
     this.audio.lose();
     this.trackEvent('level_lose', { level: this.isDaily ? 'daily' : this.levelNumber, reason: 'busted' });
-    this.ui.showLose({ progress: this.goalValue(), total: this.goalTotal(), title: 'BUSTED' });
+    this.ui.showLose({ progress: this.goalValue(), total: this.goalTotal(), title: 'BUSTED', revive: REVIVE_COST, coins: this.save.data.coins });
   }
 
   /** Daily missions: one swallow feeds every mission it counts toward. */
@@ -1580,7 +1581,7 @@ class Game {
     this.save.save();
     this.audio.lose();
     this.trackEvent('level_lose', { level: this.isDaily ? 'daily' : this.levelNumber, score: this.score });
-    this.ui.showLose({ progress: this.goalValue(), total: this.goalTotal() });
+    this.ui.showLose({ progress: this.goalValue(), total: this.goalTotal(), revive: REVIVE_COST, coins: this.save.data.coins });
   }
 
   keepEatingNow() {
@@ -1631,10 +1632,24 @@ class Game {
         break;
       case 'next': this.nextLevel(); break;
       case 'keepEating': this.keepEatingNow(); break;
-      case 'doubleCoins': this.showRewardedAd('doubleCoins', () => { this.save.addCoins(this.finalCoins || 0); this.ui.toast('+' + (this.finalCoins || 0)); }); break;
-      case 'extraTime': this.showRewardedAd('extraTime', () => {
-        if (this.state === 'lose') { this.state = 'playing'; this.timeLeft = 10; this.ui.show('hud'); }
-      }); break;
+      case 'doubleCoins':
+        // No ads in this game: doubling is a free one-tap bonus, once per result.
+        if (this.rewardDoubled) { this.ui.toast(this.ui.t('alreadyDoubled')); break; }
+        this.rewardDoubled = true;
+        this.save.addCoins(this.finalCoins || 0);
+        this.ui.toast('+' + (this.finalCoins || 0));
+        break;
+      case 'extraTime': {
+        if (this.state !== 'lose') break;
+        if (this.save.data.coins < REVIVE_COST) { this.ui.toast(this.ui.t('needCoins').replace('{n}', REVIVE_COST)); break; }
+        this.save.data.coins -= REVIVE_COST;
+        this.save.save();
+        this.state = 'playing';
+        this.timeLeft = 10;
+        this.ui.show('hud');
+        this.updateHUD(true);
+        break;
+      }
       case 'powerup': {
         const id = data.id;
         if (this.powerups.activate(id, this)) {
@@ -1751,6 +1766,8 @@ function mulberry(seed) {
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
 }
+
+const REVIVE_COST = 40;
 
 const game = new Game();
 window.__holeCity = game;
