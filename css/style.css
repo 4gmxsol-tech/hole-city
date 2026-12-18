@@ -56,6 +56,8 @@ body {
   height: 100%;
   display: block;
   touch-action: none;
+  /* gentle colour grade: the CC0 kits are muted, the concept art is not */
+  filter: saturate(1.34) contrast(1.04);
 }
 
 #fx {

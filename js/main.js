@@ -14,7 +14,7 @@ import { Save } from './save.js';
 import { PowerUps, POWERUPS } from './powerups.js';
 
 const START_RADIUS = 0.65;
-const CAM_DIR = new THREE.Vector3(0.62, 1.0, 0.88).normalize();
+const CAM_DIR = new THREE.Vector3(0.58, 1.18, 0.84).normalize();
 
 /* -------------------------------------------------------------------------- */
 /*  Particles + debris                                                        */
@@ -525,7 +525,7 @@ class Game {
   }
 
   spanFor(r) {
-    return Math.min(96, 14 + r * 5.6);
+    return Math.min(104, 21 + r * 6.2);
   }
 
   // --- frame --------------------------------------------------------------
@@ -731,7 +731,8 @@ class Game {
     }
 
     const color = o.sizeClass >= 5 ? '#ffd54a' : o.sizeClass >= 3 ? '#c4b5fd' : '#e9c8ff';
-    this.effects.burst(wp, color, o.sizeClass >= 4 ? 26 : 12, o.sizeClass >= 4 ? 8 : 5, o.sizeClass >= 4 ? 7 : 4, 0.7);
+    this.effects.burst(wp, color, o.sizeClass >= 4 ? 34 : 16, o.sizeClass >= 4 ? 9 : 5.5, o.sizeClass >= 4 ? 9 : 5, 0.75);
+    this.effects.burst(new THREE.Vector3(this.hole.x, 0.6, this.hole.z), '#c084fc', 10, 4, 6, 0.5);
 
     if (o.sizeClass >= 5) {
       this.audio.rumble();

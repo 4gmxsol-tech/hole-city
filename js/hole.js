@@ -27,12 +27,17 @@ const DISC_FRAG = /* glsl */`
     float ang = atan(p.y, p.x);
     float swirl  = sin(ang * 3.0 + d * 9.0 - uTime * 2.4) * 0.5 + 0.5;
     float swirl2 = sin(ang * 7.0 - d * 15.0 + uTime * 1.7) * 0.5 + 0.5;
-    float rings  = smoothstep(0.55, 1.0, d);
+    float rings  = smoothstep(0.42, 1.0, d);
+    // spiral arms dragged around the centre
+    float arms = sin(ang * 2.0 - log(d + 0.08) * 7.0 + uTime * 2.6) * 0.5 + 0.5;
+    float arms2 = sin(ang * 3.0 - log(d + 0.08) * 11.0 + uTime * 1.7) * 0.5 + 0.5;
 
     vec3 col = uCore;
-    col += uRim  * rings * (0.14 + 0.40 * swirl) * (1.0 + uEnergy * 0.5);
-    col += uRim2 * smoothstep(0.90, 1.0, d) * (0.22 + 0.34 * swirl2);
-    col += uRim  * smoothstep(0.68, 0.98, d) * 0.10 * swirl2;
+    col += uRim  * rings * (0.30 + 0.45 * swirl) * (1.0 + uEnergy * 0.7);
+    col += uRim  * smoothstep(0.30, 0.95, d) * arms * 0.35;
+    col += uRim2 * smoothstep(0.88, 1.0, d) * (0.55 + 0.45 * swirl2);
+    col += uRim  * smoothstep(0.55, 0.98, d) * arms2 * 0.22;
+    col += uRim2 * smoothstep(0.97, 1.0, d) * 0.9;
 
     float alpha = smoothstep(1.0, 0.93, d);
     gl_FragColor = vec4(col, alpha);
@@ -47,9 +52,9 @@ const GLOW_FRAG = /* glsl */`
   void main() {
     vec2 p = vUv * 2.0 - 1.0;
     float d = length(p);
-    float a = smoothstep(1.0, 0.34, d) * smoothstep(0.30, 0.62, d);
+    float a = smoothstep(1.0, 0.30, d) * smoothstep(0.26, 0.60, d);
     float shimmer = 0.75 + 0.25 * sin(atan(p.y, p.x) * 6.0 + uTime * 3.0);
-    gl_FragColor = vec4(uRim * (0.85 + shimmer * 0.25), a * 0.3);
+    gl_FragColor = vec4(uRim * (1.05 + shimmer * 0.35), a * 0.42);
     #include <colorspace_fragment>
   }
 `;
@@ -117,7 +122,7 @@ export class Hole {
     this.disc.renderOrder = 2;
     this.group.add(this.disc);
 
-    const glowGeo = new THREE.RingGeometry(0.82, 1.85, 96);
+    const glowGeo = new THREE.RingGeometry(0.86, 2.25, 96);
     glowGeo.rotateX(-Math.PI / 2);
     this.glowMat = new THREE.ShaderMaterial({
       uniforms: { uTime: { value: 0 }, uRim: { value: new THREE.Color('#a855f7') } },
@@ -132,7 +137,7 @@ export class Hole {
     this.glow.renderOrder = 1;
     this.group.add(this.glow);
 
-    const rimGeo = new THREE.TorusGeometry(0.985, 0.035, 6, 96);
+    const rimGeo = new THREE.TorusGeometry(0.99, 0.045, 6, 96);
     rimGeo.rotateX(Math.PI / 2);
     this.rimMat = new THREE.MeshBasicMaterial({
       color: new THREE.Color('#c084fc'),
@@ -207,7 +212,7 @@ export class Hole {
     this.discMat.uniforms.uRim2.value.set(skin.rim2);
     this.discMat.uniforms.uCore.value.set(skin.core || '#07040f');
     this.glowMat.uniforms.uRim.value.set(skin.glow || skin.rim);
-    this.rimMat.color.set(skin.rim2);
+    this.rimMat.color.set(skin.rim);
     this.sparkMat.uniforms.uColor.value.set(skin.rim);
   }
 

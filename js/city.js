@@ -8,8 +8,8 @@ import * as THREE from 'three';
 
 export const PALETTES = {
   day: {
-    sky: '#8fd3ff', ground: '#7ec86a', grass: '#69bd58', sidewalk: '#d8dee4',
-    road: '#4a5162', line: '#f4ecd8', water: '#4fb3e8', fog: null,
+    sky: '#7cc9ff', ground: '#8ad46a', grass: '#76c455', sidewalk: '#e4e8ec',
+    road: '#565e70', line: '#fff6dd', water: '#48b4ea', fog: null,
     hemiSky: '#dff3ff', hemiGround: '#7c9c5a', hemi: 0.85, sun: 2.1, sunColor: '#fff3d6', ambient: 0.35
   },
   park: {
@@ -420,7 +420,7 @@ export class City {
     const baseY = opts.y !== undefined ? opts.y : 0.17;
     // a pastel tint per building keeps the city colourful like the concept art
     if ((entry.category === 'building' || entry.category === 'house') && !group.userData.fallback) {
-      const tint = new THREE.Color().setHSL(BUILDING_HUES[Math.floor(Math.random() * BUILDING_HUES.length)], 0.62, 0.74);
+      const tint = new THREE.Color().setHSL(BUILDING_HUES[Math.floor(Math.random() * BUILDING_HUES.length)], 0.72, 0.8);
       group.traverse((n) => {
         if (!n.isMesh) return;
         const mats = Array.isArray(n.material) ? n.material : [n.material];
