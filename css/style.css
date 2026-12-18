@@ -677,3 +677,14 @@ body {
 .msn .rew { font-size: 13px; font-weight: 900; color: #a86300; white-space: nowrap; }
 .msn-bar { height: 7px; border-radius: 99px; background: rgba(23, 34, 74, 0.16); overflow: hidden; margin-top: 6px; }
 .msn-bar i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, #34d399, #a7f3d0); transition: width 0.25s ease; }
+
+/* ---------------------------- final push --------------------------------- */
+/* Last 15 seconds of a level that is still short of its goal: the goal pill
+   pulses gold, and a gold beacon over the hole points at the nearest object
+   that closes the gap. */
+.goal-wrap.final .pill.goal { animation: finalPulse 0.62s infinite alternate; }
+
+@keyframes finalPulse {
+  from { transform: scale(1); box-shadow: 0 0 0 rgba(255, 213, 74, 0); }
+  to { transform: scale(1.05); box-shadow: 0 0 18px rgba(255, 213, 74, 0.8); }
+}

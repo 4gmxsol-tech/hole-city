@@ -20,7 +20,7 @@ const TEXT = {
     buy: 'Buy', equip: 'Equip', equipped: 'Equipped', maxed: 'MAX', upgrade: 'Upgrade',
     missions: 'Missions', missionsDone: 'All missions done today', missionReward: 'Mission reward',
     msn_swallow: 'Eat {n} things', msn_cars: 'Eat {n} cars', msn_towers: 'Swallow {n} buildings',
-    msn_combo: 'Chain a x{n} combo', msn_wins: 'Clear {n} levels'
+    msn_combo: 'Chain a x{n} combo', msn_wins: 'Clear {n} levels', finalPush: 'FINAL PUSH'
   },
   ar: {
     tagline: 'كُل المدينة. كبّر الحفرة.',
@@ -39,12 +39,12 @@ const TEXT = {
     buy: 'شراء', equip: 'استخدام', equipped: 'مُستخدم', maxed: 'الأقصى', upgrade: 'ترقية',
     missions: 'المهام', missionsDone: 'أنجزت كل مهام اليوم', missionReward: 'مكافأة المهمة',
     msn_swallow: 'ابلع {n} شيئاً', msn_cars: 'ابلع {n} سيارة', msn_towers: 'ابلع {n} مبنى',
-    msn_combo: 'سلسلة كومبو ×{n}', msn_wins: 'أكمل {n} مراحل'
+    msn_combo: 'سلسلة كومبو ×{n}', msn_wins: 'أكمل {n} مراحل', finalPush: 'الدفعة الأخيرة'
   }
 };
 
-import { UPGRADES, SKINS } from './save.js?v=13';
-import { POWERUPS } from './powerups.js?v=13';
+import { UPGRADES, SKINS } from './save.js?v=17';
+import { POWERUPS } from './powerups.js?v=17';
 
 // Inline SVG icons: no emoji fonts, no image files, crisp at every size.
 const SVG = {
@@ -172,6 +172,12 @@ export class UI {
     const fill = document.getElementById('size-fill');
     if (label) label.textContent = tierName;
     if (fill) fill.style.height = Math.round(6 + Math.min(1, Math.max(0, progress)) * 94) + '%';
+  }
+
+  /** The goal pill pulses gold in the last 15 seconds of a level. */
+  setFinalPush(on) {
+    const wrap = document.querySelector('.goal-wrap');
+    if (wrap) wrap.classList.toggle('final', !!on);
   }
 
   updateCombo(mult, pct) {

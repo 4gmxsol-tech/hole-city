@@ -4,14 +4,14 @@
    ========================================================================== */
 
 import * as THREE from 'three';
-import { Assets } from './assets.js?v=13';
-import { City, PALETTES } from './city.js?v=13';
-import { Hole } from './hole.js?v=13';
-import { Levels, TIERS, tierFor, tierIndex } from './levels.js?v=13';
-import { UI } from './ui.js?v=13';
-import { AudioEngine, vibrate } from './audio.js?v=13';
-import { Save } from './save.js?v=13';
-import { PowerUps, POWERUPS } from './powerups.js?v=13';
+import { Assets } from './assets.js?v=17';
+import { City, PALETTES } from './city.js?v=17';
+import { Hole } from './hole.js?v=17';
+import { Levels, TIERS, tierFor, tierIndex } from './levels.js?v=17';
+import { UI } from './ui.js?v=17';
+import { AudioEngine, vibrate } from './audio.js?v=17';
+import { Save } from './save.js?v=17';
+import { PowerUps, POWERUPS } from './powerups.js?v=17';
 
 const START_RADIUS = 0.65;
 const CAM_DIR = new THREE.Vector3(0.58, 1.02, 0.84).normalize();
@@ -563,6 +563,8 @@ class Game {
     this.hits = 0;
     this.shieldUsed = false; // Second Wind is one free hit PER LEVEL
     this.policeSpawned = false;
+    this.finalPushShown = false;
+    this.ensureCompass(); // the last-15-seconds beacon reuses this mesh
     this.comboWindow = 2.5 + this.save.upgradeValue('combo');
     this.hudTimer = 0;
     this.powerups.resetForLevel(this.level.powerups || []);
@@ -693,6 +695,20 @@ class Game {
       this.timeLeft = 0;
       this.win();
       return;
+    }
+
+    // Last 15 seconds and the goal is still short: say so once and keep a gold
+    // beacon over the hole pointing at the nearest thing that closes the gap.
+    const finalPush = !this.goalMet && this.timeLeft <= 15;
+    if (finalPush && !this.finalPushShown) {
+      this.finalPushShown = true;
+      this.ui.toast(this.ui.t('finalPush'));
+      this.audio.zap();
+      vibrate(40, this.save.settings.vibration);
+    }
+    if (finalPush !== this.finalPushOn) {
+      this.finalPushOn = finalPush;
+      this.ui.setFinalPush(finalPush);
     }
 
     // combo drain
@@ -1008,23 +1024,55 @@ class Game {
     if (this.compassArrow) return;
     const geo = new THREE.ConeGeometry(0.32, 1.1, 4);
     geo.rotateX(Math.PI / 2);
-    const mat = new THREE.MeshStandardMaterial({ color: '#ffd54a', emissive: '#a86300', emissiveIntensity: 0.6, roughness: 0.5 });
+    const mat = new THREE.MeshStandardMaterial({
+      color: '#ffd54a', emissive: '#a86300', emissiveIntensity: 0.6, roughness: 0.5,
+      depthTest: false, transparent: true, opacity: 0.95
+    });
     this.compassArrow = new THREE.Mesh(geo, mat);
     this.compassArrow.position.y = 2.4;
+    // a beacon has to read over buildings and over the vortex, so it draws last
+    this.compassArrow.renderOrder = 999;
+    this.compassArrow.visible = false;
     this.scene.add(this.compassArrow);
+  }
+
+  /** Last 15 seconds and the goal is short: the nearest thing that closes it. */
+  finalPushTarget() {
+    const g = this.level && this.level.goal;
+    if (!g || !this.city || !this.hole) return null;
+    const h = this.hole;
+    const eat = (o) => o.req <= h.radius;
+    const want = g.type === 'cars' ? (o) => o.category === 'car'
+      : g.type === 'building' ? (o) => o.sizeClass === 5
+        : g.type === 'points' ? (o) => o.points >= 25
+          : null;
+    if (want) {
+      // something that counts and fits; else anything edible (grow toward the
+      // goal); else the goal object itself, even if it is still too big
+      return this.city.nearest(h.x, h.z, (o) => eat(o) && want(o))
+        || this.city.nearest(h.x, h.z, eat)
+        || this.city.nearest(h.x, h.z, want);
+    }
+    return this.city.nearest(h.x, h.z, eat);
   }
 
   updateCompass(dt) {
     if (!this.compassArrow) return;
     const on = this.powerups.compassOn;
-    this.compassArrow.visible = on;
-    if (!on) return;
-    const target = this.city.nearest(this.hole.x, this.hole.z, (o) => o.req <= this.hole.radius * 1.6);
-    if (!target) return;
+    const push = !on && this.state === 'playing' && !this.goalMet && this.timeLeft <= 15;
+    this.compassArrow.visible = on || push;
+    if (!this.compassArrow.visible) return;
+    const target = on
+      ? this.city.nearest(this.hole.x, this.hole.z, (o) => o.req <= this.hole.radius * 1.6)
+      : this.finalPushTarget();
+    if (!target) { this.compassArrow.visible = false; return; }
+    this.compassArrow.material.emissiveIntensity = push ? 1.9 : 0.6;
     const ang = Math.atan2(target.z - this.hole.z, target.x - this.hole.x);
-    this.compassArrow.position.set(this.hole.x, 2.6 + this.hole.radius * 0.2, this.hole.z);
+    this.compassArrow.position.set(this.hole.x, 3.1 + this.hole.radius * 0.85, this.hole.z);
     this.compassArrow.rotation.y = -ang + Math.PI / 2;
     this.compassArrow.position.y += Math.sin(this.elapsed * 4) * 0.15;
+    // keep it the same size on screen as the camera pulls back
+    this.compassArrow.scale.setScalar(1.7 + this.hole.radius * 0.12);
   }
 
   lightningStrike() {
@@ -1401,6 +1449,15 @@ game.debug = {
     return !!o;
   },
   setCoins: (n) => { game.save.data.coins = n; game.save.save(); },
+  finalPush: () => {
+    const t = game.finalPushTarget ? game.finalPushTarget() : null;
+    return {
+      active: !!(game.state === 'playing' && !game.goalMet && game.timeLeft <= 15),
+      arrow: game.compassArrow ? game.compassArrow.visible : null,
+      target: t ? { x: +t.x.toFixed(1), z: +t.z.toFixed(1), category: t.category, sizeClass: t.sizeClass } : null,
+      hudFinal: !!document.querySelector('.goal-wrap.final')
+    };
+  },
   missions: () => game.save.missions.map((m) => ({ id: m.id, progress: m.progress, target: m.target, done: m.done, reward: m.reward })),
   bumpMission: (id, n) => game.save.bumpMission(id, n),
   missionsDone: () => game.save.missionsDone(),
