@@ -4,14 +4,14 @@
    ========================================================================== */
 
 import * as THREE from 'three';
-import { Assets } from './assets.js?v=24';
-import { City, PALETTES } from './city.js?v=24';
-import { Hole } from './hole.js?v=24';
-import { Levels, TIERS, tierFor, tierIndex } from './levels.js?v=24';
-import { UI } from './ui.js?v=24';
-import { AudioEngine, vibrate } from './audio.js?v=24';
-import { Save } from './save.js?v=24';
-import { PowerUps, POWERUPS } from './powerups.js?v=24';
+import { Assets } from './assets.js?v=26';
+import { City, PALETTES } from './city.js?v=26';
+import { Hole } from './hole.js?v=26';
+import { Levels, TIERS, tierFor, tierIndex } from './levels.js?v=26';
+import { UI } from './ui.js?v=26';
+import { AudioEngine, vibrate } from './audio.js?v=26';
+import { Save } from './save.js?v=26';
+import { PowerUps, POWERUPS } from './powerups.js?v=26';
 
 const START_RADIUS = 0.65;
 const CAM_DIR = new THREE.Vector3(0.58, 1.02, 0.84).normalize();
@@ -265,6 +265,9 @@ class Game {
   _setupUI() {
     this.ui.setLang(this.save.settings.lang || 'en');
     this.ui.setSettings(this.save.settings);
+    // the toggles are saved, so they have to be applied to the mixer at boot too
+    this.audio.setSound(this.save.settings.sound);
+    this.audio.setMusic(this.save.settings.music);
 
     document.getElementById('ui').addEventListener('click', (e) => {
       const btn = e.target.closest('[data-act]');

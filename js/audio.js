@@ -26,7 +26,18 @@ export class AudioEngine {
       this.ctx = new Ctx();
       this.master = this.ctx.createGain();
       this.master.gain.value = 0.9;
-      this.master.connect(this.ctx.destination);
+
+      // Six swallows can land in the same frame (a lightning strike eats up to 24
+      // objects), and the layers stack past full scale, which the browser clamps
+      // into a crackle. A limiter on the master keeps the peaks inside the rails.
+      this.limiter = this.ctx.createDynamicsCompressor();
+      this.limiter.threshold.value = -10;
+      this.limiter.knee.value = 4;
+      this.limiter.ratio.value = 16;
+      this.limiter.attack.value = 0.002;
+      this.limiter.release.value = 0.2;
+      this.master.connect(this.limiter);
+      this.limiter.connect(this.ctx.destination);
 
       this.sfxBus = this.ctx.createGain();
       this.sfxBus.gain.value = 0.85;
@@ -108,9 +119,17 @@ export class AudioEngine {
   // --- game sounds --------------------------------------------------------
   gulp(combo = 1) {
     const pitch = Math.min(2.2, 1 + (combo - 1) * 0.09);
-    this.tone({ freq: 260 * pitch, to: 70, dur: 0.26, type: 'sine', gain: 0.32 });
-    this.tone({ freq: 520 * pitch, to: 160, dur: 0.14, type: 'triangle', gain: 0.09, delay: 0.01 });
-    this.noise({ dur: 0.16, gain: 0.1, freq: 700, to: 220 });
+    // A lightning strike can swallow two dozen objects in a second. Eight full
+    // gulps at once add up to more than full scale, so voices that land on top of
+    // each other are ducked instead of stacking into a crackle.
+    const now = this.t;
+    if (!this._gulps) this._gulps = [];
+    this._gulps = this._gulps.filter((t) => now - t < 0.12);
+    this._gulps.push(now);
+    const duck = 1 / (1 + 0.55 * (this._gulps.length - 1));
+    this.tone({ freq: 260 * pitch, to: 70, dur: 0.26, type: 'sine', gain: 0.32 * duck });
+    if (duck > 0.45) this.tone({ freq: 520 * pitch, to: 160, dur: 0.14, type: 'triangle', gain: 0.09 * duck, delay: 0.01 });
+    this.noise({ dur: 0.16, gain: 0.1 * duck, freq: 700, to: 220 });
   }
 
   chime() {
