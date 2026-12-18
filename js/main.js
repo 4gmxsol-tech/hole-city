@@ -4,14 +4,14 @@
    ========================================================================== */
 
 import * as THREE from 'three';
-import { Assets } from './assets.js?v=17';
-import { City, PALETTES } from './city.js?v=17';
-import { Hole } from './hole.js?v=17';
-import { Levels, TIERS, tierFor, tierIndex } from './levels.js?v=17';
-import { UI } from './ui.js?v=17';
-import { AudioEngine, vibrate } from './audio.js?v=17';
-import { Save } from './save.js?v=17';
-import { PowerUps, POWERUPS } from './powerups.js?v=17';
+import { Assets } from './assets.js?v=18';
+import { City, PALETTES } from './city.js?v=18';
+import { Hole } from './hole.js?v=18';
+import { Levels, TIERS, tierFor, tierIndex } from './levels.js?v=18';
+import { UI } from './ui.js?v=18';
+import { AudioEngine, vibrate } from './audio.js?v=18';
+import { Save } from './save.js?v=18';
+import { PowerUps, POWERUPS } from './powerups.js?v=18';
 
 const START_RADIUS = 0.65;
 const CAM_DIR = new THREE.Vector3(0.58, 1.02, 0.84).normalize();
@@ -522,6 +522,7 @@ class Game {
     this.city.build(this.level, mulberry(this.level.seed || n * 977), { low: this.quality === 'low' });
 
     this.applyPalette(this.city.palette);
+    this.clampGoalToCity();
 
     if (!this.hole) this.hole = new Hole(this.scene, this.save.skin());
     this.hole.setSkin(this.save.skin());
@@ -581,6 +582,31 @@ class Game {
     if (this.isDaily && this.level.modifier) this.ui.toast('DAILY: ' + this.level.modifier.name.toUpperCase());
     this.camera.position.copy(this.cameraPositionFor(this.hole.x, this.hole.z, startR));
     this.lookTarget.set(this.hole.x, 0, this.hole.z);
+  }
+
+  /**
+   * No level may ask for more of a thing than the city actually holds. Levels 8
+   * and 20 used to ask for 14 of 15 and 34 of 41 towers, and generated object
+   * goals asked for 86-89% of every object in the map - walls, not difficulty.
+   * The cap is measured against the city that was just built, so hand-tuned and
+   * generated levels are treated the same way.
+   */
+  clampGoalToCity() {
+    const g = this.level && this.level.goal;
+    if (!g || !this.city) return;
+    const objs = this.city.objects;
+    if (g.type === 'cars') {
+      const have = objs.filter((o) => o.category === 'car').length;
+      g.count = Math.max(1, Math.min(g.count, Math.floor(have * 0.6)));
+    } else if (g.type === 'building') {
+      const have = objs.filter((o) => o.sizeClass === 5).length;
+      g.count = Math.max(1, Math.min(g.count, Math.floor(have * 0.5)));
+    } else if (g.type === 'objects') {
+      g.count = Math.max(1, Math.min(g.count, Math.floor(objs.length * 0.55)));
+    } else if (g.type === 'points') {
+      const raw = objs.reduce((a, o) => a + (o.points || 0), 0);
+      g.count = Math.max(100, Math.min(g.count, Math.round((raw * 0.45) / 50) * 50));
+    }
   }
 
   applyPalette(p) {

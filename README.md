@@ -150,6 +150,10 @@ more fun and the game lighter to load.
   first swallow happens within a couple of seconds without reading anything.
 - **Level 1 goal is 10 objects** with no power-ups, so the first level teaches drag and
   swallow and can be won in about 15 seconds.
+- **Goals are capped by the city:** before a level starts, each counted goal is
+  clamped to what the map actually holds (60% of the cars, 50% of the towers, 55% of
+  all objects, 45% of the raw points available). Levels 8 and 20 had been asking for
+  14 of 15 and 34 of 41 towers, and generated object goals for up to 89% of the map.
 - **Growth constant k = 0.26** with class weights 1 / 3 / 8 / 22 / 70: about 3 tiny
   objects to reach Small, ~4 more for Medium, ~4 cars for Large and ~3 trucks for Huge.
   Buildings are reachable inside a 90 s level without perfect play.
