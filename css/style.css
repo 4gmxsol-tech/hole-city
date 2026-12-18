@@ -403,9 +403,13 @@ body {
 
 .toast {
   position: absolute;
-  left: 50%;
+  /* centre with auto margins rather than a 50% offset: the offset drifted once
+     the banner became as wide as the screen */
+  left: 0;
+  right: 0;
+  margin-inline: auto;
+  width: fit-content;
   top: 22%;
-  transform: translateX(-50%);
   background: rgba(14, 20, 48, 0.9);
   border: 2px solid rgba(255, 255, 255, 0.2);
   color: #fff;
@@ -418,10 +422,9 @@ body {
   white-space: normal;
   text-align: center;
   line-height: 1.35;
-  width: max-content;
   max-width: min(92vw, 420px);
 }
-@keyframes toastIn { from { opacity: 0; transform: translate(-50%, 8px); } to { opacity: 1; transform: translate(-50%, 0); } }
+@keyframes toastIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
 
 /* ------------------------------ cards ----------------------------------- */
 
