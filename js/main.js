@@ -4,14 +4,14 @@
    ========================================================================== */
 
 import * as THREE from 'three';
-import { Assets } from './assets.js';
-import { City, PALETTES } from './city.js';
-import { Hole } from './hole.js';
-import { Levels, TIERS, tierFor, tierIndex } from './levels.js';
-import { UI } from './ui.js';
-import { AudioEngine, vibrate } from './audio.js';
-import { Save } from './save.js';
-import { PowerUps, POWERUPS } from './powerups.js';
+import { Assets } from './assets.js?v=12';
+import { City, PALETTES } from './city.js?v=12';
+import { Hole } from './hole.js?v=12';
+import { Levels, TIERS, tierFor, tierIndex } from './levels.js?v=12';
+import { UI } from './ui.js?v=12';
+import { AudioEngine, vibrate } from './audio.js?v=12';
+import { Save } from './save.js?v=12';
+import { PowerUps, POWERUPS } from './powerups.js?v=12';
 
 const START_RADIUS = 0.65;
 const CAM_DIR = new THREE.Vector3(0.58, 1.02, 0.84).normalize();
@@ -717,6 +717,14 @@ class Game {
 
     this.hudTimer = (this.hudTimer || 0) + dt;
     if (this.hudTimer >= 0.1) { this.hudTimer = 0; this.updateHUD(); }
+
+    // mission progress is throttled to storage: at most one write every 2 s
+    if (this.save.dirty) {
+      this.missionSaveTimer = (this.missionSaveTimer || 0) + dt;
+      if (this.missionSaveTimer >= 2) { this.missionSaveTimer = 0; this.save.save(); }
+    } else {
+      this.missionSaveTimer = 0;
+    }
     this.updateSun();
 
     if (this.shake > 0) this.shake = Math.max(0, this.shake - dt * 2.6);
@@ -830,9 +838,30 @@ class Game {
   busted() {
     if (this.state !== 'playing') return;
     this.state = 'lose';
+    this.save.save();
     this.audio.lose();
     this.trackEvent('level_lose', { level: this.isDaily ? 'daily' : this.levelNumber, reason: 'busted' });
     this.ui.showLose({ progress: this.goalValue(), total: this.goalTotal(), title: 'BUSTED' });
+  }
+
+  /** Daily missions: one swallow feeds every mission it counts toward. */
+  bumpMissions(o) {
+    const done = [];
+    done.push(...this.save.bumpMission('swallow', 1));
+    if (o && o.category === 'car') done.push(...this.save.bumpMission('cars', 1));
+    if (o && o.sizeClass === 5) done.push(...this.save.bumpMission('towers', 1));
+    if (this.combo > 1) done.push(...this.save.bumpMission('combo', this.combo));
+    if (done.length) this.onMissionsDone(done);
+  }
+
+  onMissionsDone(list) {
+    for (const m of list) {
+      this.ui.floatAt('◉ +' + m.reward, window.innerWidth / 2, window.innerHeight * 0.34, 'gold big');
+    }
+    this.audio.chime();
+    vibrate(30, this.save.settings.vibration);
+    this.ui.toast(this.ui.t('missions') + ' ' + this.save.missionsDone() + '/' + this.save.missions.length);
+    this.ui.setHome(this.save);
   }
 
   comboMultiplier() {
@@ -865,6 +894,7 @@ class Game {
     this.swallowed++;
     if (o.category === 'car') this.carsSwallowed++;
     if (o.sizeClass === 5) this.buildingsSwallowed++;
+    this.bumpMissions(o);
 
     this.hole.grow(o.weight);
 
@@ -1068,6 +1098,7 @@ class Game {
   // --- state changes ------------------------------------------------------
   pause() {
     if (this.state !== 'playing') return;
+    this.save.save();
     this.input.x = 0;
     this.input.y = 0;
     this.pointer.active = false;
@@ -1099,11 +1130,13 @@ class Game {
       this.save.completeDaily(this.score);
     }
     this.save.data.totalSwallows += this.swallowed;
+    const won = this.save.bumpMission('wins', 1);
     this.save.save();
     this.audio.win();
     vibrate([20, 40, 30], this.save.settings.vibration);
     this.trackEvent('level_win', { level: this.isDaily ? 'daily' : this.levelNumber, stars, score: this.score });
     this.ui.showWin({ stars, coins, score: this.score });
+    if (won.length) this.onMissionsDone(won);
     this.finalStars = stars;
     this.finalCoins = coins;
   }
@@ -1111,6 +1144,7 @@ class Game {
   lose() {
     if (this.state !== 'playing') return;
     this.state = 'lose';
+    this.save.save();
     this.audio.lose();
     this.trackEvent('level_lose', { level: this.isDaily ? 'daily' : this.levelNumber, score: this.score });
     this.ui.showLose({ progress: this.goalValue(), total: this.goalTotal() });
@@ -1174,6 +1208,10 @@ class Game {
       case 'skins':
         this.ui.renderSkins(this.save);
         this.ui.show('skins');
+        break;
+      case 'missions':
+        this.ui.renderMissions(this.save);
+        this.ui.show('missions');
         break;
       case 'upgrades':
         this.ui.renderUpgrades(this.save);
@@ -1359,6 +1397,9 @@ game.debug = {
     return !!o;
   },
   setCoins: (n) => { game.save.data.coins = n; game.save.save(); },
+  missions: () => game.save.missions.map((m) => ({ id: m.id, progress: m.progress, target: m.target, done: m.done, reward: m.reward })),
+  bumpMission: (id, n) => game.save.bumpMission(id, n),
+  missionsDone: () => game.save.missionsDone(),
   setTime: (t) => { game.timeLeft = t; },
   pos: () => ({ x: +game.hole.x.toFixed(2), z: +game.hole.z.toFixed(2) }),
   clearSave: () => { game.save.reset(); }

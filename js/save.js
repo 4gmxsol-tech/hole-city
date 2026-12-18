@@ -24,6 +24,38 @@ export const SKINS = [
   { id: 'rainbow', name: 'Rainbow', rim: '#ec4899', rim2: '#a7f3d0', core: '#0b0410', glow: '#8b5cf6', cost: 2400, stars: 18 }
 ];
 
+/* --------------------------------------------------------------------------
+   Daily missions: three small goals that reset at local midnight and pay coins
+   the moment they complete. They are seeded from the date, so every player on
+   the same day gets the same three, and they are the reason to come back after
+   the daily city is done.
+   -------------------------------------------------------------------------- */
+
+export const MISSION_POOL = [
+  { id: 'swallow', targets: [60, 90, 120], reward: 70 },
+  { id: 'cars', targets: [8, 12, 16], reward: 80 },
+  { id: 'towers', targets: [2, 3, 4], reward: 100 },
+  { id: 'combo', targets: [5, 8, 10], reward: 90 },
+  { id: 'wins', targets: [2, 3, 4], reward: 90 }
+];
+
+function hashKey(s) {
+  let h = 2166136261 >>> 0;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return h >>> 0;
+}
+
+function mulberry(seed) {
+  let a = seed >>> 0;
+  return function () {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), 1 | t);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
 export function upgradeCost(def, level) {
   return Math.round(def.base * Math.pow(def.growth, level) / 10) * 10;
 }
@@ -38,6 +70,7 @@ const DEFAULT_DATA = () => ({
   skins: { owned: ['classic'], equipped: 'classic' },
   settings: { sound: true, music: true, vibration: true, lang: 'en', quality: 'auto' },
   daily: { lastDate: '', streak: 0, best: 0 },
+  missions: { date: '', list: [] },
   seenTutorial: false,
   totalSwallows: 0,
   totalCoins: 0
@@ -71,10 +104,12 @@ export class Save {
       console.warn('[save] could not read save, starting fresh', err);
       this.data = DEFAULT_DATA();
     }
+    this.ensureMissions();
     return this.data;
   }
 
   save() {
+    this.dirty = false;
     try {
       localStorage.setItem(KEY, JSON.stringify(this.data));
     } catch (err) {
@@ -84,6 +119,7 @@ export class Save {
 
   reset() {
     this.data = DEFAULT_DATA();
+    this.ensureMissions();
     this.save();
   }
 
@@ -157,6 +193,60 @@ export class Save {
   }
 
   skin() { return SKINS.find((s) => s.id === this.data.skins.equipped) || SKINS[0]; }
+
+  // --- daily missions ------------------------------------------------------
+  /** Three seeded missions for a date key. Same for everyone on that day. */
+  rollMissions(dateKey) {
+    const rnd = mulberry(hashKey('msn-' + dateKey));
+    const pool = MISSION_POOL.slice();
+    const list = [];
+    for (let i = 0; i < 3 && pool.length; i++) {
+      const def = pool.splice(Math.floor(rnd() * pool.length), 1)[0];
+      const target = def.targets[Math.floor(rnd() * def.targets.length)];
+      list.push({ id: def.id, target, reward: def.reward, progress: 0, done: false });
+    }
+    return list;
+  }
+
+  /** Rolls today's missions if the stored ones are from an earlier day. */
+  ensureMissions() {
+    const key = this.todayKey();
+    const m = this.data.missions;
+    if (!m || m.date !== key || !Array.isArray(m.list) || m.list.length !== 3) {
+      this.data.missions = { date: key, list: this.rollMissions(key) };
+      this.save();
+    }
+    return this.data.missions;
+  }
+
+  get missions() { return this.ensureMissions().list; }
+
+  missionsDone() { return this.missions.filter((m) => m.done).length; }
+
+  /**
+   * Adds progress to every mission of this kind. 'combo' is a high-water mark
+   * (the best chain in a run), everything else is cumulative across levels.
+   * Returns the missions that completed on this call, already paid.
+   */
+  bumpMission(id, amount = 1) {
+    const finished = [];
+    for (const m of this.missions) {
+      if (m.id !== id || m.done) continue;
+      m.progress = id === 'combo' ? Math.max(m.progress, amount) : m.progress + amount;
+      if (m.progress >= m.target) {
+        m.progress = m.target;
+        m.done = true;
+        this.data.coins += m.reward;
+        this.data.totalCoins += m.reward;
+        finished.push(m);
+      }
+    }
+    // A swallow happens many times a second, so progress is written to storage
+    // at most every couple of seconds (see Game.update) unless a mission paid out.
+    if (finished.length) this.save();
+    else this.dirty = true;
+    return finished;
+  }
 
   // --- daily challenge -----------------------------------------------------
   todayKey(d = new Date()) {

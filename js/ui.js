@@ -17,7 +17,10 @@ const TEXT = {
     nice: 'Nice', tip1: 'Swallow everything smaller than you.', tip2: 'Chain swallows for combo points.',
     tip3: 'Grow big enough and the buildings are on the menu.', timeUp: "Time's up!",
     growFirst: 'Grow bigger first!', notEnough: 'Not enough coins', locked: 'Locked',
-    buy: 'Buy', equip: 'Equip', equipped: 'Equipped', maxed: 'MAX', upgrade: 'Upgrade'
+    buy: 'Buy', equip: 'Equip', equipped: 'Equipped', maxed: 'MAX', upgrade: 'Upgrade',
+    missions: 'Missions', missionsDone: 'All missions done today', missionReward: 'Mission reward',
+    msn_swallow: 'Eat {n} things', msn_cars: 'Eat {n} cars', msn_towers: 'Swallow {n} buildings',
+    msn_combo: 'Chain a x{n} combo', msn_wins: 'Clear {n} levels'
   },
   ar: {
     tagline: 'كُل المدينة. كبّر الحفرة.',
@@ -33,12 +36,15 @@ const TEXT = {
     nice: 'تمام', tip1: 'ابلع كل شيء أصغر منك.', tip2: 'سلسل البلع لتحصل على كومبو.',
     tip3: 'كبّر الحفرة لتبلع المباني.', timeUp: 'انتهى الوقت!',
     growFirst: 'كبّر الحفرة أولاً!', notEnough: 'لا توجد عملات كافية', locked: 'مقفل',
-    buy: 'شراء', equip: 'استخدام', equipped: 'مُستخدم', maxed: 'الأقصى', upgrade: 'ترقية'
+    buy: 'شراء', equip: 'استخدام', equipped: 'مُستخدم', maxed: 'الأقصى', upgrade: 'ترقية',
+    missions: 'المهام', missionsDone: 'أنجزت كل مهام اليوم', missionReward: 'مكافأة المهمة',
+    msn_swallow: 'ابلع {n} شيئاً', msn_cars: 'ابلع {n} سيارة', msn_towers: 'ابلع {n} مبنى',
+    msn_combo: 'سلسلة كومبو ×{n}', msn_wins: 'أكمل {n} مراحل'
   }
 };
 
-import { UPGRADES, SKINS } from './save.js';
-import { POWERUPS } from './powerups.js';
+import { UPGRADES, SKINS } from './save.js?v=12';
+import { POWERUPS } from './powerups.js?v=12';
 
 // Inline SVG icons: no emoji fonts, no image files, crisp at every size.
 const SVG = {
@@ -111,6 +117,8 @@ export class UI {
     if (lvl) lvl.textContent = save.data.level;
     const stars = document.getElementById('home-stars');
     if (stars) stars.innerHTML = this.starsHTML(save.levelStars(save.data.level), 3);
+    const msn = document.getElementById('home-missions');
+    if (msn) msn.textContent = save.missionsDone() + '/' + save.missions.length;
     const streak = document.getElementById('home-streak');
     const sn = document.getElementById('home-streak-n');
     if (streak && sn) {
@@ -292,6 +300,26 @@ export class UI {
         <div class="swatch" style="background: radial-gradient(circle at 50% 50%, ${s.core} 0 45%, ${s.glow} 62%, ${s.rim} 78%, ${s.rim2} 86%, transparent 90%)"></div>
         <b>${s.name}</b>
         <small>${equipped ? this.t('equipped') : owned ? this.t('equip') : (s.stars > stars ? `★ ${s.stars}` : `◉ ${s.cost}`)}</small>
+      </div>`;
+    }).join('');
+  }
+
+  renderMissions(save) {
+    const host = document.getElementById('mission-list');
+    const count = document.getElementById('msn-count');
+    const list = save.missions;
+    if (count) count.textContent = save.missionsDone() + '/' + list.length;
+    if (!host) return;
+    host.innerHTML = list.map((m) => {
+      const pct = Math.round((m.progress / Math.max(1, m.target)) * 100);
+      const label = (this.t('msn_' + m.id) || m.id).replace('{n}', m.target);
+      return `<div class="msn ${m.done ? 'done' : ''}">
+        <div class="uic">${m.done ? '✓' : '★'}</div>
+        <div class="info"><b>${label}</b>
+          <small>${Math.min(m.progress, m.target)}/${m.target}</small>
+          <div class="msn-bar"><i style="width:${pct}%"></i></div>
+        </div>
+        <div class="rew">◉ ${m.reward}</div>
       </div>`;
     }).join('');
   }

@@ -88,6 +88,11 @@ One finger is enough. The game is portrait-first but plays in landscape and on d
 - 6 hole skins: Classic Purple, Tornado, Monster Mouth, Galaxy, Golden, Rainbow.
 - Daily challenge: one seeded city per calendar day, same for everyone, plus a
   day streak counter.
+- Daily missions: three seeded goals per day (eat N things, eat N cars, swallow
+  N buildings, chain a combo, clear N levels). They pay coins the moment they
+  complete, reset at local midnight, and are the same three for everyone on a
+  given day. Progress carries across levels; storage writes are throttled so a
+  fast combo does not hammer localStorage.
 - Level map with stars per level.
 - Settings: sound, music, vibration, graphics quality (auto/high/low), language
   English / Arabic with full RTL layout, reset progress.
@@ -157,6 +162,11 @@ more fun and the game lighter to load.
   module from the CDN. Ground textures are 160 px canvases (96 px on the low preset) and
   awnings are skipped at low, so the visual pass adds no per-pixel cost beyond the hole
   shader.
+- **Cache safety:** GitHub Pages serves assets with a ten-minute HTTP cache, so every
+  local module is imported with the same `?v=` query as `index.html`'s entry script.
+  Bumping that one number gives the browser a whole new module graph, and a stale
+  cached module can never meet a newer one. A network-first service worker
+  (`sw.js`, no-store for same-origin) keeps the deployed bundle current after that.
 - **One quality switch** (auto/high/low) instead of a graphics menu: low drops shadows
   and caps the pixel ratio, which is the difference that matters on a mid-range phone.
 

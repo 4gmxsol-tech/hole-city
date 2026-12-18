@@ -60,6 +60,7 @@
           <span data-i18n="level">Level</span> <b id="home-level">1</b>
           <span class="stars" id="home-stars"></span>
         </div>
+        <button class="mission-strip" data-act="missions"><span class="ic">★</span><b id="home-missions">0/3</b><span data-i18n="missions">Missions</span></button>
         <button class="big-btn play" data-act="play"><span data-i18n="play">PLAY</span></button>
         <div class="home-row">
           <button class="tile" data-act="map"><span class="ic">▤</span><span data-i18n="map">Levels</span></button>
@@ -171,6 +172,16 @@
       <div class="skin-grid" id="skin-grid"></div>
     </section>
 
+    <!-- ============ MISSIONS ============ -->
+    <section class="screen panel hidden" data-screen="missions">
+      <div class="panel-head">
+        <button class="icon-btn" data-act="back" aria-label="Back">‹</button>
+        <h2 data-i18n="missions">Missions</h2>
+        <div class="pill coin"><span class="ic">★</span><b id="msn-count">0/3</b></div>
+      </div>
+      <div class="list" id="mission-list"></div>
+    </section>
+
     <!-- ============ LEVEL MAP ============ -->
     <section class="screen panel hidden" data-screen="map">
       <div class="panel-head">
@@ -217,7 +228,7 @@
 
   </div>
 </div>
-<script type="module" src="js/main.js?v=10"></script>
+<script type="module" src="js/main.js?v=12"></script>
 <noscript><p style="color:#fff;font:16px sans-serif;padding:24px">Hole City needs JavaScript and WebGL.</p></noscript>
 </body>
 </html>
