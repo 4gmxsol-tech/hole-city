@@ -81,7 +81,8 @@ One finger is enough. The game is portrait-first but plays in landscape and on d
   teaching beat in the game and it happens by playing, not by reading.
 
 ### Levels and goals
-- 10 hand-tuned levels in `data/levels.json`, then an endless seeded generator
+- 30 hand-tuned levels in `data/levels.json` (each one shortens the clock, adds a
+  cruiser or a barricade, or grows the map), then an endless seeded generator
   (districts: suburb, downtown, park, sunset, night, harbor).
 - Goal types: objects, cars, reach a size tier, points, swallow N towers.
 - Timer 60-95 s, red and pulsing under 10 s. Win screen with 1-3 stars, coin reward,

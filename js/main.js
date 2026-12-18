@@ -4,14 +4,14 @@
    ========================================================================== */
 
 import * as THREE from 'three';
-import { Assets } from './assets.js?v=45';
-import { City, PALETTES } from './city.js?v=45';
-import { Hole } from './hole.js?v=45';
-import { Levels, TIERS, tierFor, tierIndex } from './levels.js?v=45';
-import { UI } from './ui.js?v=45';
-import { AudioEngine, vibrate } from './audio.js?v=45';
-import { Save } from './save.js?v=45';
-import { PowerUps, POWERUPS } from './powerups.js?v=45';
+import { Assets } from './assets.js?v=49';
+import { City, PALETTES } from './city.js?v=49';
+import { Hole } from './hole.js?v=49';
+import { Levels, TIERS, tierFor, tierIndex } from './levels.js?v=49';
+import { UI } from './ui.js?v=49';
+import { AudioEngine, vibrate } from './audio.js?v=49';
+import { Save } from './save.js?v=49';
+import { PowerUps, POWERUPS } from './powerups.js?v=49';
 
 const START_RADIUS = 0.65;
 const CAM_DIR = new THREE.Vector3(0.58, 1.02, 0.84).normalize();
@@ -650,15 +650,15 @@ class Game {
     const objs = this.city.objects;
     if (g.type === 'cars') {
       const have = objs.filter((o) => o.category === 'car').length;
-      g.count = Math.max(1, Math.min(g.count, Math.floor(have * 0.45)));
+      g.count = Math.max(1, Math.min(g.count, Math.floor(have * 0.7)));
     } else if (g.type === 'building') {
       const have = objs.filter((o) => o.sizeClass === 5).length;
-      g.count = Math.max(1, Math.min(g.count, Math.floor(have * 0.5)));
+      g.count = Math.max(1, Math.min(g.count, Math.floor(have * 0.65)));
     } else if (g.type === 'objects') {
-      g.count = Math.max(1, Math.min(g.count, Math.floor(objs.length * 0.55)));
+      g.count = Math.max(1, Math.min(g.count, Math.floor(objs.length * 0.7)));
     } else if (g.type === 'points') {
       const raw = objs.reduce((a, o) => a + (o.points || 0), 0);
-      g.count = Math.max(100, Math.min(g.count, Math.round((raw * 0.45) / 50) * 50));
+      g.count = Math.max(100, Math.min(g.count, Math.round((raw * 0.55) / 50) * 50));
     }
   }
 
@@ -741,7 +741,7 @@ class Game {
     this.updateMarker(hole);
 
     // police arrive once the hole is worth chasing, and you can eat them later
-    if (this.levelNumber >= 3 || this.isDaily || this.isEndless) {
+    if (this.levelNumber >= 2 || this.isDaily || this.isEndless) {
       // police arrive one at a time as the hole grows, never a swarm at small size
       const maxP = this.isEndless
         ? Math.min(4, 1 + Math.floor(this.endlessWave / 3))

@@ -1,329 +1,1083 @@
 {
-  "version": 1,
-  "handTunedCount": 10,
-  "levels": [
-    {
-      "id": 1,
-      "name": "First Bite",
-      "district": "suburb",
-      "seed": 1011,
-      "time": 52,
-      "tutorial": true,
-      "city": {
-        "blocksX": 3,
-        "blocksZ": 3,
-        "block": 22,
-        "road": 8,
-        "buildings": 0.45,
-        "props": 1.35,
-        "parked": 2,
-        "traffic": 2,
-        "palette": "day"
-      },
-      "goal": {
-        "type": "objects",
-        "count": 12,
-        "icon": "dot",
-        "label": "Objects"
-      },
-      "powerups": []
-    },
-    {
-      "id": 2,
-      "name": "Cone Chaos",
-      "district": "suburb",
-      "seed": 2022,
-      "time": 52,
-      "city": {
-        "blocksX": 3,
-        "blocksZ": 3,
-        "block": 22,
-        "road": 8,
-        "buildings": 0.55,
-        "props": 1.5,
-        "parked": 3,
-        "traffic": 2,
-        "palette": "day"
-      },
-      "goal": {
-        "type": "objects",
-        "count": 24,
-        "icon": "dot",
-        "label": "Objects"
-      },
-      "powerups": [
-        "magnet"
-      ]
-    },
-    {
-      "id": 3,
-      "name": "Car Snack",
-      "district": "suburb",
-      "seed": 3033,
-      "time": 60,
-      "city": {
-        "blocksX": 3,
-        "blocksZ": 3,
-        "block": 22,
-        "road": 8,
-        "buildings": 0.6,
-        "props": 1.3,
-        "parked": 4,
-        "traffic": 3,
-        "palette": "day"
-      },
-      "goal": {
-        "type": "cars",
-        "count": 26,
-        "icon": "car",
-        "label": "Cars"
-      },
-      "powerups": [
-        "magnet",
-        "speed"
-      ]
-    },
-    {
-      "id": 4,
-      "name": "Park Picnic",
-      "district": "park",
-      "seed": 4044,
-      "time": 60,
-      "city": {
-        "blocksX": 4,
-        "blocksZ": 4,
-        "block": 22,
-        "road": 8,
-        "buildings": 0.4,
-        "props": 1.7,
-        "parked": 2,
-        "traffic": 2,
-        "palette": "park",
-        "parkBlocks": 0.5
-      },
-      "goal": {
-        "type": "objects",
-        "count": 125,
-        "icon": "dot",
-        "label": "Objects"
-      },
-      "powerups": [
-        "magnet",
-        "speed"
-      ]
-    },
-    {
-      "id": 5,
-      "name": "Growing Up",
-      "district": "downtown",
-      "seed": 5055,
-      "time": 42,
-      "city": {
-        "blocksX": 3,
-        "blocksZ": 3,
-        "block": 24,
-        "road": 9,
-        "buildings": 0.75,
-        "props": 1.1,
-        "parked": 4,
-        "traffic": 3,
-        "palette": "day"
-      },
-      "goal": {
-        "type": "size",
-        "tier": 5,
-        "icon": "size",
-        "label": "Reach Medium"
-      },
-      "powerups": [
-        "magnet",
-        "speed",
-        "freeze"
-      ]
-    },
-    {
-      "id": 6,
-      "name": "Rush Hour",
-      "district": "downtown",
-      "seed": 6066,
-      "time": 68,
-      "city": {
-        "blocksX": 4,
-        "blocksZ": 4,
-        "block": 24,
-        "road": 9,
-        "buildings": 0.7,
-        "props": 1.0,
-        "parked": 5,
-        "traffic": 5,
-        "palette": "day"
-      },
-      "goal": {
-        "type": "cars",
-        "count": 50,
-        "icon": "car",
-        "label": "Cars"
-      },
-      "powerups": [
-        "magnet",
-        "speed",
-        "freeze",
-        "lightning"
-      ]
-    },
-    {
-      "id": 7,
-      "name": "Big Appetite",
-      "district": "downtown",
-      "seed": 7077,
-      "time": 72,
-      "city": {
-        "blocksX": 4,
-        "blocksZ": 4,
-        "block": 24,
-        "road": 9,
-        "buildings": 0.8,
-        "props": 1.2,
-        "parked": 6,
-        "traffic": 5,
-        "palette": "day"
-      },
-      "goal": {
-        "type": "objects",
-        "count": 150,
-        "icon": "dot",
-        "label": "Objects"
-      },
-      "powerups": [
-        "magnet",
-        "speed",
-        "freeze",
-        "lightning"
-      ]
-    },
-    {
-      "id": 8,
-      "name": "Tower Time",
-      "district": "downtown",
-      "seed": 8088,
-      "time": 76,
-      "city": {
-        "blocksX": 3,
-        "blocksZ": 3,
-        "block": 24,
-        "road": 9,
-        "buildings": 0.85,
-        "props": 1.4,
-        "parked": 6,
-        "traffic": 4,
-        "palette": "day"
-      },
-      "goal": {
-        "type": "building",
-        "count": 14,
-        "icon": "tower",
-        "label": "Swallow the tower"
-      },
-      "powerups": [
-        "magnet",
-        "speed",
-        "freeze",
-        "lightning"
-      ]
-    },
-    {
-      "id": 9,
-      "name": "Point Machine",
-      "district": "sunset",
-      "seed": 9099,
-      "time": 66,
-      "city": {
-        "blocksX": 4,
-        "blocksZ": 4,
-        "block": 22,
-        "road": 8,
-        "buildings": 0.7,
-        "props": 1.3,
-        "parked": 5,
-        "traffic": 4,
-        "palette": "sunset"
-      },
-      "goal": {
-        "type": "points",
-        "count": 1100,
-        "icon": "star",
-        "label": "Points"
-      },
-      "powerups": [
-        "magnet",
-        "speed",
-        "freeze",
-        "lightning",
-        "compass"
-      ]
-    },
-    {
-      "id": 10,
-      "name": "City Eater",
-      "district": "night",
-      "seed": 1010,
-      "time": 78,
-      "city": {
-        "blocksX": 4,
-        "blocksZ": 4,
-        "block": 24,
-        "road": 9,
-        "buildings": 0.9,
-        "props": 1.3,
-        "parked": 6,
-        "traffic": 5,
-        "palette": "night"
-      },
-      "goal": {
-        "type": "building",
-        "count": 2,
-        "icon": "tower",
-        "label": "Swallow 2 towers"
-      },
-      "powerups": [
-        "magnet",
-        "speed",
-        "freeze",
-        "lightning",
-        "compass"
-      ]
-    }
-  ],
-  "generator": {
-    "districts": [
-      "suburb",
-      "downtown",
-      "park",
-      "sunset",
-      "night",
-      "harbor"
-    ],
-    "time": [
-      70,
-      95
-    ],
-    "goalCycle": [
-      "objects",
-      "cars",
-      "size",
-      "points",
-      "building"
-    ],
-    "baseCounts": {
-      "objects": 40,
-      "cars": 12,
-      "points": 900
-    },
-    "countStep": {
-      "objects": 6,
-      "cars": 2,
-      "points": 120
-    },
-    "maxBuildings": 0.95
+ "version": 1,
+ "handTunedCount": 10,
+ "levels": [
+  {
+   "id": 1,
+   "name": "First Bite",
+   "district": "suburb",
+   "seed": 1011,
+   "time": 44,
+   "tutorial": true,
+   "city": {
+    "blocksX": 3,
+    "blocksZ": 3,
+    "block": 22,
+    "road": 8,
+    "buildings": 0.45,
+    "props": 1.35,
+    "parked": 2,
+    "traffic": 2,
+    "palette": "day"
+   },
+   "goal": {
+    "type": "objects",
+    "count": 12,
+    "icon": "dot",
+    "label": "Objects"
+   },
+   "powerups": [],
+   "hazards": {
+    "police": 0,
+    "barricades": 7
+   }
+  },
+  {
+   "id": 2,
+   "name": "Cone Chaos",
+   "district": "suburb",
+   "seed": 2022,
+   "time": 42,
+   "city": {
+    "blocksX": 3,
+    "blocksZ": 3,
+    "block": 22,
+    "road": 8,
+    "buildings": 0.55,
+    "props": 1.5,
+    "parked": 3,
+    "traffic": 2,
+    "palette": "day"
+   },
+   "goal": {
+    "type": "objects",
+    "count": 24,
+    "icon": "dot",
+    "label": "Objects"
+   },
+   "powerups": [
+    "magnet"
+   ],
+   "hazards": {
+    "police": 1,
+    "barricades": 8
+   }
+  },
+  {
+   "id": 3,
+   "name": "Car Snack",
+   "district": "suburb",
+   "seed": 3033,
+   "time": 48,
+   "city": {
+    "blocksX": 3,
+    "blocksZ": 3,
+    "block": 22,
+    "road": 8,
+    "buildings": 0.6,
+    "props": 1.3,
+    "parked": 4,
+    "traffic": 3,
+    "palette": "day"
+   },
+   "goal": {
+    "type": "cars",
+    "count": 26,
+    "icon": "car",
+    "label": "Cars"
+   },
+   "powerups": [
+    "magnet",
+    "speed"
+   ],
+   "hazards": {
+    "police": 1,
+    "barricades": 9
+   }
+  },
+  {
+   "id": 4,
+   "name": "Park Picnic",
+   "district": "park",
+   "seed": 4044,
+   "time": 48,
+   "city": {
+    "blocksX": 4,
+    "blocksZ": 4,
+    "block": 22,
+    "road": 8,
+    "buildings": 0.4,
+    "props": 1.7,
+    "parked": 2,
+    "traffic": 2,
+    "palette": "park",
+    "parkBlocks": 0.5
+   },
+   "goal": {
+    "type": "objects",
+    "count": 125,
+    "icon": "dot",
+    "label": "Objects"
+   },
+   "powerups": [
+    "magnet",
+    "speed"
+   ],
+   "hazards": {
+    "police": 2,
+    "barricades": 10
+   }
+  },
+  {
+   "id": 5,
+   "name": "Growing Up",
+   "district": "downtown",
+   "seed": 5055,
+   "time": 34,
+   "city": {
+    "blocksX": 3,
+    "blocksZ": 3,
+    "block": 24,
+    "road": 9,
+    "buildings": 0.75,
+    "props": 1.1,
+    "parked": 4,
+    "traffic": 3,
+    "palette": "day"
+   },
+   "goal": {
+    "type": "size",
+    "tier": 5,
+    "icon": "size",
+    "label": "Reach Medium"
+   },
+   "powerups": [
+    "magnet",
+    "speed",
+    "freeze"
+   ],
+   "hazards": {
+    "police": 2,
+    "barricades": 11
+   }
+  },
+  {
+   "id": 6,
+   "name": "Rush Hour",
+   "district": "downtown",
+   "seed": 6066,
+   "time": 54,
+   "city": {
+    "blocksX": 4,
+    "blocksZ": 4,
+    "block": 24,
+    "road": 9,
+    "buildings": 0.7,
+    "props": 1.0,
+    "parked": 5,
+    "traffic": 5,
+    "palette": "day"
+   },
+   "goal": {
+    "type": "cars",
+    "count": 50,
+    "icon": "car",
+    "label": "Cars"
+   },
+   "powerups": [
+    "magnet",
+    "speed",
+    "freeze",
+    "lightning"
+   ],
+   "hazards": {
+    "police": 2,
+    "barricades": 12
+   }
+  },
+  {
+   "id": 7,
+   "name": "Big Appetite",
+   "district": "downtown",
+   "seed": 7077,
+   "time": 58,
+   "city": {
+    "blocksX": 4,
+    "blocksZ": 4,
+    "block": 24,
+    "road": 9,
+    "buildings": 0.8,
+    "props": 1.2,
+    "parked": 6,
+    "traffic": 5,
+    "palette": "day"
+   },
+   "goal": {
+    "type": "objects",
+    "count": 150,
+    "icon": "dot",
+    "label": "Objects"
+   },
+   "powerups": [
+    "magnet",
+    "speed",
+    "freeze",
+    "lightning"
+   ],
+   "hazards": {
+    "police": 3,
+    "barricades": 13
+   }
+  },
+  {
+   "id": 8,
+   "name": "Tower Time",
+   "district": "downtown",
+   "seed": 8088,
+   "time": 61,
+   "city": {
+    "blocksX": 3,
+    "blocksZ": 3,
+    "block": 24,
+    "road": 9,
+    "buildings": 0.85,
+    "props": 1.4,
+    "parked": 6,
+    "traffic": 4,
+    "palette": "day"
+   },
+   "goal": {
+    "type": "building",
+    "count": 14,
+    "icon": "tower",
+    "label": "Swallow the tower"
+   },
+   "powerups": [
+    "magnet",
+    "speed",
+    "freeze",
+    "lightning"
+   ],
+   "hazards": {
+    "police": 3,
+    "barricades": 14
+   }
+  },
+  {
+   "id": 9,
+   "name": "Point Machine",
+   "district": "sunset",
+   "seed": 9099,
+   "time": 53,
+   "city": {
+    "blocksX": 4,
+    "blocksZ": 4,
+    "block": 22,
+    "road": 8,
+    "buildings": 0.7,
+    "props": 1.3,
+    "parked": 5,
+    "traffic": 4,
+    "palette": "sunset"
+   },
+   "goal": {
+    "type": "points",
+    "count": 1100,
+    "icon": "star",
+    "label": "Points"
+   },
+   "powerups": [
+    "magnet",
+    "speed",
+    "freeze",
+    "lightning",
+    "compass"
+   ],
+   "hazards": {
+    "police": 3,
+    "barricades": 15
+   }
+  },
+  {
+   "id": 10,
+   "name": "City Eater",
+   "district": "night",
+   "seed": 1010,
+   "time": 62,
+   "city": {
+    "blocksX": 4,
+    "blocksZ": 4,
+    "block": 24,
+    "road": 9,
+    "buildings": 0.9,
+    "props": 1.3,
+    "parked": 6,
+    "traffic": 5,
+    "palette": "night"
+   },
+   "goal": {
+    "type": "building",
+    "count": 2,
+    "icon": "tower",
+    "label": "Swallow 2 towers"
+   },
+   "powerups": [
+    "magnet",
+    "speed",
+    "freeze",
+    "lightning",
+    "compass"
+   ],
+   "hazards": {
+    "police": 3,
+    "barricades": 16
+   }
+  },
+  {
+   "id": 11,
+   "name": "Street Sweep",
+   "district": "downtown",
+   "seed": 13747,
+   "time": 64,
+   "city": {
+    "blocksX": 4,
+    "blocksZ": 4,
+    "block": 24,
+    "road": 10,
+    "buildings": 0.6,
+    "props": 1.3,
+    "parked": 4,
+    "traffic": 3,
+    "palette": "downtown",
+    "parkBlocks": 0.1
+   },
+   "goal": {
+    "type": "objects",
+    "count": 130,
+    "icon": "dot",
+    "label": "Objects"
+   },
+   "hazards": {
+    "police": 2,
+    "barricades": 10
+   },
+   "powerups": [
+    "magnet",
+    "speed"
+   ]
+  },
+  {
+   "id": 12,
+   "name": "Night Market",
+   "district": "sunset",
+   "seed": 14724,
+   "time": 63,
+   "city": {
+    "blocksX": 4,
+    "blocksZ": 4,
+    "block": 22,
+    "road": 8,
+    "buildings": 0.615,
+    "props": 1.1,
+    "parked": 4,
+    "traffic": 3,
+    "palette": "sunset",
+    "parkBlocks": 0.1
+   },
+   "goal": {
+    "type": "cars",
+    "count": 32,
+    "icon": "car",
+    "label": "Cars"
+   },
+   "hazards": {
+    "police": 2,
+    "barricades": 10
+   },
+   "powerups": [
+    "magnet",
+    "speed"
+   ]
+  },
+  {
+   "id": 13,
+   "name": "Rush Hour II",
+   "district": "night",
+   "seed": 15701,
+   "time": 62,
+   "city": {
+    "blocksX": 4,
+    "blocksZ": 4,
+    "block": 23,
+    "road": 9,
+    "buildings": 0.63,
+    "props": 1.2000000000000002,
+    "parked": 4,
+    "traffic": 3,
+    "palette": "night",
+    "parkBlocks": 0.1
+   },
+   "goal": {
+    "type": "building",
+    "count": 4,
+    "icon": "tower",
+    "label": "Swallow the towers"
+   },
+   "hazards": {
+    "police": 2,
+    "barricades": 11
+   },
+   "powerups": [
+    "magnet",
+    "speed",
+    "freeze",
+    "lightning",
+    "compass"
+   ]
+  },
+  {
+   "id": 14,
+   "name": "Parking Lot",
+   "district": "harbor",
+   "seed": 16678,
+   "time": 61,
+   "city": {
+    "blocksX": 4,
+    "blocksZ": 4,
+    "block": 24,
+    "road": 10,
+    "buildings": 0.645,
+    "props": 1.3,
+    "parked": 4,
+    "traffic": 3,
+    "palette": "harbor",
+    "parkBlocks": 0.1
+   },
+   "goal": {
+    "type": "points",
+    "count": 2740,
+    "icon": "star",
+    "label": "Points"
+   },
+   "hazards": {
+    "police": 2,
+    "barricades": 11
+   },
+   "powerups": [
+    "magnet",
+    "speed",
+    "freeze",
+    "lightning",
+    "compass"
+   ]
+  },
+  {
+   "id": 15,
+   "name": "Concrete Jungle",
+   "district": "park",
+   "seed": 17655,
+   "time": 60,
+   "city": {
+    "blocksX": 4,
+    "blocksZ": 4,
+    "block": 22,
+    "road": 8,
+    "buildings": 0.6599999999999999,
+    "props": 1.1,
+    "parked": 5,
+    "traffic": 3,
+    "palette": "park",
+    "parkBlocks": 0.45
+   },
+   "goal": {
+    "type": "size",
+    "tier": 3,
+    "icon": "size",
+    "label": "Grow"
+   },
+   "hazards": {
+    "police": 3,
+    "barricades": 12
+   },
+   "powerups": [
+    "magnet",
+    "speed",
+    "freeze",
+    "lightning",
+    "compass"
+   ]
+  },
+  {
+   "id": 16,
+   "name": "Harbour Wall",
+   "district": "downtown",
+   "seed": 18632,
+   "time": 60,
+   "city": {
+    "blocksX": 4,
+    "blocksZ": 4,
+    "block": 23,
+    "road": 9,
+    "buildings": 0.6749999999999999,
+    "props": 1.2000000000000002,
+    "parked": 5,
+    "traffic": 4,
+    "palette": "downtown",
+    "parkBlocks": 0.1
+   },
+   "goal": {
+    "type": "objects",
+    "count": 175,
+    "icon": "dot",
+    "label": "Objects"
+   },
+   "hazards": {
+    "police": 3,
+    "barricades": 12
+   },
+   "powerups": [
+    "magnet",
+    "speed",
+    "freeze",
+    "lightning",
+    "compass"
+   ]
+  },
+  {
+   "id": 17,
+   "name": "Neon Grid",
+   "district": "sunset",
+   "seed": 19609,
+   "time": 59,
+   "city": {
+    "blocksX": 4,
+    "blocksZ": 4,
+    "block": 24,
+    "road": 10,
+    "buildings": 0.69,
+    "props": 1.3,
+    "parked": 5,
+    "traffic": 4,
+    "palette": "sunset",
+    "parkBlocks": 0.1
+   },
+   "goal": {
+    "type": "cars",
+    "count": 40,
+    "icon": "car",
+    "label": "Cars"
+   },
+   "hazards": {
+    "police": 3,
+    "barricades": 13
+   },
+   "powerups": [
+    "magnet",
+    "speed",
+    "freeze",
+    "lightning",
+    "compass"
+   ]
+  },
+  {
+   "id": 18,
+   "name": "Traffic Jam",
+   "district": "night",
+   "seed": 20586,
+   "time": 58,
+   "city": {
+    "blocksX": 5,
+    "blocksZ": 5,
+    "block": 22,
+    "road": 8,
+    "buildings": 0.705,
+    "props": 1.1,
+    "parked": 5,
+    "traffic": 4,
+    "palette": "night",
+    "parkBlocks": 0.1
+   },
+   "goal": {
+    "type": "building",
+    "count": 6,
+    "icon": "tower",
+    "label": "Swallow the towers"
+   },
+   "hazards": {
+    "police": 3,
+    "barricades": 13
+   },
+   "powerups": [
+    "magnet",
+    "speed",
+    "freeze",
+    "lightning",
+    "compass"
+   ]
+  },
+  {
+   "id": 19,
+   "name": "Skyline Row",
+   "district": "harbor",
+   "seed": 21563,
+   "time": 57,
+   "city": {
+    "blocksX": 5,
+    "blocksZ": 5,
+    "block": 23,
+    "road": 9,
+    "buildings": 0.72,
+    "props": 1.2000000000000002,
+    "parked": 6,
+    "traffic": 4,
+    "palette": "harbor",
+    "parkBlocks": 0.1
+   },
+   "goal": {
+    "type": "points",
+    "count": 3640,
+    "icon": "star",
+    "label": "Points"
+   },
+   "hazards": {
+    "police": 4,
+    "barricades": 14
+   },
+   "powerups": [
+    "magnet",
+    "speed",
+    "freeze",
+    "lightning",
+    "compass"
+   ]
+  },
+  {
+   "id": 20,
+   "name": "District Boss",
+   "district": "park",
+   "seed": 22540,
+   "time": 56,
+   "city": {
+    "blocksX": 5,
+    "blocksZ": 5,
+    "block": 24,
+    "road": 10,
+    "buildings": 0.735,
+    "props": 1.3,
+    "parked": 6,
+    "traffic": 4,
+    "palette": "park",
+    "parkBlocks": 0.45
+   },
+   "goal": {
+    "type": "size",
+    "tier": 4,
+    "icon": "size",
+    "label": "Grow"
+   },
+   "hazards": {
+    "police": 4,
+    "barricades": 14
+   },
+   "powerups": [
+    "magnet",
+    "speed",
+    "freeze",
+    "lightning",
+    "compass"
+   ]
+  },
+  {
+   "id": 21,
+   "name": "Old Quarter",
+   "district": "downtown",
+   "seed": 23517,
+   "time": 55,
+   "city": {
+    "blocksX": 5,
+    "blocksZ": 5,
+    "block": 22,
+    "road": 8,
+    "buildings": 0.75,
+    "props": 1.1,
+    "parked": 6,
+    "traffic": 5,
+    "palette": "downtown",
+    "parkBlocks": 0.1
+   },
+   "goal": {
+    "type": "objects",
+    "count": 220,
+    "icon": "dot",
+    "label": "Objects"
+   },
+   "hazards": {
+    "police": 4,
+    "barricades": 15
+   },
+   "powerups": [
+    "magnet",
+    "speed",
+    "freeze",
+    "lightning",
+    "compass"
+   ]
+  },
+  {
+   "id": 22,
+   "name": "Sunset Strip",
+   "district": "sunset",
+   "seed": 24494,
+   "time": 54,
+   "city": {
+    "blocksX": 5,
+    "blocksZ": 5,
+    "block": 23,
+    "road": 9,
+    "buildings": 0.7649999999999999,
+    "props": 1.2000000000000002,
+    "parked": 6,
+    "traffic": 5,
+    "palette": "sunset",
+    "parkBlocks": 0.1
+   },
+   "goal": {
+    "type": "cars",
+    "count": 48,
+    "icon": "car",
+    "label": "Cars"
+   },
+   "hazards": {
+    "police": 4,
+    "barricades": 15
+   },
+   "powerups": [
+    "magnet",
+    "speed",
+    "freeze",
+    "lightning",
+    "compass"
+   ]
+  },
+  {
+   "id": 23,
+   "name": "Docklands",
+   "district": "night",
+   "seed": 25471,
+   "time": 53,
+   "city": {
+    "blocksX": 5,
+    "blocksZ": 5,
+    "block": 24,
+    "road": 10,
+    "buildings": 0.78,
+    "props": 1.3,
+    "parked": 7,
+    "traffic": 5,
+    "palette": "night",
+    "parkBlocks": 0.1
+   },
+   "goal": {
+    "type": "building",
+    "count": 8,
+    "icon": "tower",
+    "label": "Swallow the towers"
+   },
+   "hazards": {
+    "police": 5,
+    "barricades": 16
+   },
+   "powerups": [
+    "magnet",
+    "speed",
+    "freeze",
+    "lightning",
+    "compass"
+   ]
+  },
+  {
+   "id": 24,
+   "name": "Inner City",
+   "district": "harbor",
+   "seed": 26448,
+   "time": 52,
+   "city": {
+    "blocksX": 5,
+    "blocksZ": 5,
+    "block": 22,
+    "road": 8,
+    "buildings": 0.7949999999999999,
+    "props": 1.1,
+    "parked": 7,
+    "traffic": 5,
+    "palette": "harbor",
+    "parkBlocks": 0.1
+   },
+   "goal": {
+    "type": "points",
+    "count": 4540,
+    "icon": "star",
+    "label": "Points"
+   },
+   "hazards": {
+    "police": 5,
+    "barricades": 16
+   },
+   "powerups": [
+    "magnet",
+    "speed",
+    "freeze",
+    "lightning",
+    "compass"
+   ]
+  },
+  {
+   "id": 25,
+   "name": "Steel Canyon",
+   "district": "park",
+   "seed": 27425,
+   "time": 51,
+   "city": {
+    "blocksX": 6,
+    "blocksZ": 6,
+    "block": 23,
+    "road": 9,
+    "buildings": 0.8099999999999999,
+    "props": 1.2000000000000002,
+    "parked": 7,
+    "traffic": 5,
+    "palette": "park",
+    "parkBlocks": 0.45
+   },
+   "goal": {
+    "type": "size",
+    "tier": 5,
+    "icon": "size",
+    "label": "Grow"
+   },
+   "hazards": {
+    "police": 5,
+    "barricades": 17
+   },
+   "powerups": [
+    "magnet",
+    "speed",
+    "freeze",
+    "lightning",
+    "compass"
+   ]
+  },
+  {
+   "id": 26,
+   "name": "Midnight Run",
+   "district": "downtown",
+   "seed": 28402,
+   "time": 50,
+   "city": {
+    "blocksX": 6,
+    "blocksZ": 6,
+    "block": 24,
+    "road": 10,
+    "buildings": 0.825,
+    "props": 1.3,
+    "parked": 7,
+    "traffic": 6,
+    "palette": "downtown",
+    "parkBlocks": 0.1
+   },
+   "goal": {
+    "type": "objects",
+    "count": 265,
+    "icon": "dot",
+    "label": "Objects"
+   },
+   "hazards": {
+    "police": 5,
+    "barricades": 17
+   },
+   "powerups": [
+    "magnet",
+    "speed",
+    "freeze",
+    "lightning",
+    "compass"
+   ]
+  },
+  {
+   "id": 27,
+   "name": "Waterfront",
+   "district": "sunset",
+   "seed": 29379,
+   "time": 50,
+   "city": {
+    "blocksX": 6,
+    "blocksZ": 6,
+    "block": 22,
+    "road": 8,
+    "buildings": 0.84,
+    "props": 1.1,
+    "parked": 8,
+    "traffic": 6,
+    "palette": "sunset",
+    "parkBlocks": 0.1
+   },
+   "goal": {
+    "type": "cars",
+    "count": 56,
+    "icon": "car",
+    "label": "Cars"
+   },
+   "hazards": {
+    "police": 6,
+    "barricades": 18
+   },
+   "powerups": [
+    "magnet",
+    "speed",
+    "freeze",
+    "lightning",
+    "compass"
+   ]
+  },
+  {
+   "id": 28,
+   "name": "Tower Block",
+   "district": "night",
+   "seed": 30356,
+   "time": 49,
+   "city": {
+    "blocksX": 6,
+    "blocksZ": 6,
+    "block": 23,
+    "road": 9,
+    "buildings": 0.85,
+    "props": 1.2000000000000002,
+    "parked": 8,
+    "traffic": 6,
+    "palette": "night",
+    "parkBlocks": 0.1
+   },
+   "goal": {
+    "type": "building",
+    "count": 9,
+    "icon": "tower",
+    "label": "Swallow the towers"
+   },
+   "hazards": {
+    "police": 6,
+    "barricades": 18
+   },
+   "powerups": [
+    "magnet",
+    "speed",
+    "freeze",
+    "lightning",
+    "compass"
+   ]
+  },
+  {
+   "id": 29,
+   "name": "Final Grid",
+   "district": "harbor",
+   "seed": 31333,
+   "time": 48,
+   "city": {
+    "blocksX": 6,
+    "blocksZ": 6,
+    "block": 24,
+    "road": 10,
+    "buildings": 0.85,
+    "props": 1.3,
+    "parked": 8,
+    "traffic": 6,
+    "palette": "harbor",
+    "parkBlocks": 0.1
+   },
+   "goal": {
+    "type": "points",
+    "count": 5440,
+    "icon": "star",
+    "label": "Points"
+   },
+   "hazards": {
+    "police": 6,
+    "barricades": 19
+   },
+   "powerups": [
+    "magnet",
+    "speed",
+    "freeze",
+    "lightning",
+    "compass"
+   ]
+  },
+  {
+   "id": 30,
+   "name": "City Eater II",
+   "district": "park",
+   "seed": 32310,
+   "time": 47,
+   "city": {
+    "blocksX": 6,
+    "blocksZ": 6,
+    "block": 22,
+    "road": 8,
+    "buildings": 0.85,
+    "props": 1.1,
+    "parked": 8,
+    "traffic": 6,
+    "palette": "park",
+    "parkBlocks": 0.45
+   },
+   "goal": {
+    "type": "size",
+    "tier": 5,
+    "icon": "size",
+    "label": "Grow"
+   },
+   "hazards": {
+    "police": 6,
+    "barricades": 19
+   },
+   "powerups": [
+    "magnet",
+    "speed",
+    "freeze",
+    "lightning",
+    "compass"
+   ]
   }
+ ],
+ "generator": {
+  "districts": [
+   "suburb",
+   "downtown",
+   "park",
+   "sunset",
+   "night",
+   "harbor"
+  ],
+  "time": [
+   70,
+   95
+  ],
+  "goalCycle": [
+   "objects",
+   "cars",
+   "size",
+   "points",
+   "building"
+  ],
+  "baseCounts": {
+   "objects": 40,
+   "cars": 12,
+   "points": 900
+  },
+  "countStep": {
+   "objects": 6,
+   "cars": 2,
+   "points": 120
+  },
+  "maxBuildings": 0.95
+ }
 }

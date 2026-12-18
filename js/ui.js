@@ -51,8 +51,8 @@ const TEXT = {
   }
 };
 
-import { UPGRADES, SKINS, ACHIEVEMENTS } from './save.js?v=45';
-import { POWERUPS } from './powerups.js?v=45';
+import { UPGRADES, SKINS, ACHIEVEMENTS } from './save.js?v=49';
+import { POWERUPS } from './powerups.js?v=49';
 
 // Inline SVG icons: no emoji fonts, no image files, crisp at every size.
 const SVG = {
@@ -382,12 +382,13 @@ export class UI {
     const stars = document.getElementById('map-stars');
     if (stars) stars.textContent = save.totalStars();
     if (!host) return;
-    const total = Math.max(24, save.data.level + 6);
+    // always show the whole authored campaign, plus a few generated ones ahead
+    const total = Math.max(levels.length + 6, save.data.level + 6);
     const items = [];
     for (let i = 1; i <= total; i++) {
       const unlocked = i <= save.data.level;
       const st = save.levelStars(i);
-      const name = i <= 10 ? levels[i - 1].name : `District ${i}`;
+      const name = i <= levels.length ? levels[i - 1].name : `District ${i}`;
       items.push(`<div class="map-node ${unlocked ? '' : 'locked'} ${i === save.data.level ? 'current' : ''}" data-act="playLevel" data-id="${i}">
         <span class="num">${i}</span><span class="nm">${name}</span><span class="st">${'★'.repeat(st)}${'☆'.repeat(3 - st)}</span>
       </div>`);
