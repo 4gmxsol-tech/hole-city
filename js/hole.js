@@ -351,7 +351,8 @@ export class Hole {
       desiredX = input.x * maxSpeed;
       desiredZ = input.y * maxSpeed;
     }
-    const k = Math.min(1, dt * 9);
+    // A slick patch drops the grip, so the hole slides on instead of turning.
+    const k = Math.min(1, dt * 9 * (opts.grip ?? 1));
     this.vel.x += (desiredX - this.vel.x) * k;
     this.vel.y += (desiredZ - this.vel.y) * k;
     if (Math.abs(this.vel.x) < 0.001) this.vel.x = 0;

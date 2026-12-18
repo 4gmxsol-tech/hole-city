@@ -139,6 +139,17 @@ export class AudioEngine {
       this.tone({freq:335,to:570,dur:.30,type:'sine',gain:.22});
       this.tone({freq:680,to:310,dur:.26,type:'triangle',gain:.12,delay:.21});
       this.noise({dur:.32,freq:1450,to:380,type:'bandpass',gain:.16,delay:.13});
+    } else if (id === 'press') {
+      this.tone({freq:126,to:44,dur:.26,type:'sawtooth',gain:.22});
+      this.noise({dur:.20,freq:760,to:180,type:'lowpass',gain:.19,delay:.02});
+      this.tone({freq:58,to:38,dur:.16,type:'sine',gain:.19,delay:.19});
+    } else if (id === 'slick') {
+      this.noise({dur:.34,freq:900,to:220,type:'bandpass',q:.7,gain:.13});
+      this.tone({freq:190,to:96,dur:.30,type:'sine',gain:.10,delay:.03});
+    } else if (id === 'snatcher') {
+      this.tone({freq:820,to:410,dur:.07,type:'square',gain:.09});
+      this.noise({dur:.16,freq:1500,to:600,type:'bandpass',gain:.15,delay:.05});
+      this.tone({freq:330,to:660,dur:.34,type:'triangle',gain:.11,delay:.12});
     }
   }
 

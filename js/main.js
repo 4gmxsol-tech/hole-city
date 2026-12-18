@@ -4,16 +4,16 @@
    ========================================================================== */
 
 import * as THREE from 'three';
-import { Assets } from './assets.js?v=77';
-import { City, PALETTES } from './city.js?v=77';
-import { Hole } from './hole.js?v=77';
-import { createRival, updateRival, updateRivalStolen } from './rival.js?v=77';
-import { buildStreetHazards, updateStreetHazards } from './street-hazards.js?v=77';
-import { Levels, TIERS, tierFor, tierIndex } from './levels.js?v=77';
-import { UI } from './ui.js?v=77';
-import { AudioEngine, vibrate } from './audio.js?v=77';
-import { Save } from './save.js?v=77';
-import { PowerUps, POWERUPS } from './powerups.js?v=77';
+import { Assets } from './assets.js?v=78';
+import { City, PALETTES } from './city.js?v=78';
+import { Hole } from './hole.js?v=78';
+import { createRival, updateRival, updateRivalStolen } from './rival.js?v=78';
+import { buildStreetHazards, updateStreetHazards } from './street-hazards.js?v=78';
+import { Levels, TIERS, tierFor, tierIndex } from './levels.js?v=78';
+import { UI } from './ui.js?v=78';
+import { AudioEngine, vibrate } from './audio.js?v=78';
+import { Save } from './save.js?v=78';
+import { PowerUps, POWERUPS } from './powerups.js?v=78';
 
 const START_RADIUS = 0.65;
 const RECOIL_INPUT = { x: 0, y: 0 };
@@ -560,6 +560,7 @@ class Game {
     this.city.streetHazards = !this.isDaily && !this.isEndless ? buildStreetHazards(this.city, this.level.hazards?.street) : [];
     this.hazardSlowUntil = 0;
     this.hazardClockUntil = 0;
+    this.hazardSlick = false;
     this.rivalRecoil = 0;
     this.rivalNoticeUntil = 0;
 
@@ -755,15 +756,17 @@ class Game {
       this.rivalRecoil = Math.max(0, this.rivalRecoil - dt);
       hole.clearTarget();
     }
+    this.hazardSlick = false;
+    if (city.streetHazards.length) updateStreetHazards(this, dt);
     hole.update(dt, recoiling ? RECOIL_INPUT : this.input, city.bounds, {
       speedMul: moveMul,
+      grip: this.hazardSlick ? 0.24 : 1,
       energyBoost: this.combo > 2 ? 0.15 : 0
     });
 
     city.update(dt, hole);
     city.setHoleCarve(hole.x, hole.z, hole.radius * 0.995);
     city.blockHole(hole);
-    if (city.streetHazards.length) updateStreetHazards(this, dt);
     city.updateBarriers(dt);
     city.updateOcclusion(this.camera, hole);
     this.updateMarker(hole);

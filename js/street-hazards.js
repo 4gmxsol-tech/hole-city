@@ -126,6 +126,85 @@ function makeLate(city,h,k) {
   h.body.visible=false;h.halo.visible=false;
 }
 
+function makePress(city,h,k) {
+  // Two hydraulic jaws slide in from the kerbs; no overhead beam, so the squeeze
+  // stays readable from the top-down phone camera.
+  h.jaws=[];
+  for(const side of [-1,1]){
+    const jaw=new THREE.Group();jaw.position.set(side*2.95,0,0);h.group.add(jaw);
+    k.box(jaw,1.50,.95,1.45,PLATE,0,.92);
+    k.box(jaw,1.50,.22,.44,AMBER,0,1.45,.55,false);
+    k.box(jaw,1.50,.22,.44,AMBER,0,1.45,-.55,false);
+    for(let j=-1;j<=1;j++)k.box(jaw,.40,.52,.30,AMBER,j*.46,.74,.80,false);
+    const ram=k.cyl(jaw,.30,.30,1.40,8,STEEL,0,1.00,0);ram.rotation.z=Math.PI/2;ram.position.x=side*1.05;
+    h.jaws.push({group:jaw,side});
+  }
+  for(const side of [-1,1]){
+    k.box(h.group,.52,.34,3.05,STEEL,side*3.35,.17);
+    k.box(h.group,.66,.22,.70,AMBER,side*3.35,.44,0,false);
+  }
+  h.halo=k.ring(h.group,3.55,.12,AMBER,14);
+}
+function makeSlick(city,h,k) {
+  const patch=new THREE.Mesh(city.geo(new THREE.CircleGeometry(4.2,22)),city.mat(new THREE.MeshBasicMaterial({color:'#1d1a2c',transparent:true,opacity:.88,depthWrite:false})));
+  patch.rotation.x=-Math.PI/2;patch.position.y=.205;patch.scale.set(1,.62,1);h.group.add(patch);
+  h.sheen=[];
+  for(let i=0;i<5;i++){
+    const band=new THREE.Mesh(city.geo(new THREE.PlaneGeometry(3.0-i*.3,.22)),city.mat(new THREE.MeshBasicMaterial({color:AMBER,transparent:true,opacity:.55,depthWrite:false})));
+    band.rotation.x=-Math.PI/2;band.position.set((i-2)*.45,.215,(i%2?.62:-.52));band.scale.x=1+Math.sin(i)*.3;
+    h.group.add(band);h.sheen.push(band);
+  }
+  h.patch=patch;
+  h.halo=k.ring(h.group,4.55,.10,AMBER,18);
+}
+function makeSnatcher(city,h,k) {
+  k.box(h.group,2.85,.66,3.05,STEEL,0,.40);
+  k.box(h.group,2.50,.86,1.55,PLATE,0,1.12,-.52);
+  k.box(h.group,2.50,.16,.30,AMBER,0,1.60,.30,false);
+  for(const x of [-1.28,1.28])for(const z of [-1.02,1.02]){
+    const wheel=k.cyl(h.group,.42,.42,.34,8,STEEL,x,.34,z);wheel.rotation.z=Math.PI/2;
+  }
+  k.box(h.group,1.44,.22,.42,AMBER,0,1.44,-.42,false);
+  h.mast=k.cyl(h.group,.34,.44,1.25,8,PLATE,0,1.62);
+  k.cyl(h.group,.47,.47,.20,8,AMBER,0,2.26,0,false);
+  h.boom=new THREE.Group();h.boom.position.y=2.34;h.group.add(h.boom);
+  k.box(h.boom,4.9,.34,.40,PLATE,2.2,0,0);
+  k.box(h.boom,4.9,.12,.42,AMBER,2.2,.21,0,false);
+  k.box(h.boom,.9,.9,.9,AMBER,.9,.1,0,false);
+  k.box(h.boom,1.05,.95,.86,STEEL,.30,.10,0);
+  h.cable=k.box(h.boom,.09,2.6,.09,CREAM,4.3,-1.3,0,false);
+  h.claw=new THREE.Group();h.claw.position.set(4.3,-2.6,0);h.boom.add(h.claw);
+  h.fingers=[];
+  for(const side of [-1,1]){
+    const f=new THREE.Group();f.position.set(side*.26,0,0);h.claw.add(f);
+    k.box(f,.15,.52,.30,AMBER,0,-.24,0,false);
+    h.fingers.push({group:f,side});
+  }
+  h.halo=k.ring(h.group,2.55,.10,AMBER,12);
+}
+// The crane needs something to grab: park it beside real street furniture.
+function chooseGrabAnchor(city) {
+  const b=city.bounds;
+  const near=(x,z)=>x<b.minX+2||x>b.maxX-2||z<b.minZ+2||z>b.maxZ-2||city.nearBuilding(x,z,2.7);
+  const d0=(p)=>Math.hypot(p.x-city.startPoint.x,p.z-city.startPoint.z);
+  let best;
+  for(const o of city.objects){
+    if(o.state!=='idle'||o.driving||o.category==='rival'||o.sizeClass>3)continue;
+    for(const [dx,dz] of [[3.9,0],[-3.9,0],[0,3.9],[0,-3.9],[2.8,2.8],[-2.8,2.8],[2.8,-2.8],[-2.8,-2.8]]){
+      const x=o.x+dx,z=o.z+dz;
+      if(near(x,z))continue;
+      const roadGap=Math.min(...city.layout.roadX.map((rx)=>Math.abs(x-rx)),...city.layout.roadZ.map((rz)=>Math.abs(z-rz)));
+      if(roadGap>3.6)continue;
+      const d=Math.hypot(x-city.startPoint.x,z-city.startPoint.z);
+      if(d<14||d>46)continue;
+      if(city.rival&&Math.hypot(x-city.rival.x,z-city.rival.z)<16)continue;
+      const rank=Math.abs(d-26);
+      if(!best||rank<best.rank)best={x,z,yaw:Math.atan2(o.x-x,o.z-z),rank};
+    }
+  }
+  return best;
+}
+
 // Center of one road segment, away from the start and from vanilla barricade intersections.
 function chooseAnchor(city,kind) {
   const {roadX,roadZ,blockX,blockZ}=city.layout;
@@ -143,27 +222,29 @@ function chooseAnchor(city,kind) {
     if(city.rival&&Math.hypot(p.x-city.rival.x,p.z-city.rival.z)<18)continue;
     if(city.nearBuilding(p.x,p.z,3.7))continue;
     const congestion=city.objects.filter(o=>!o.driving&&Math.hypot(o.x-p.x,o.z-p.z)<3.8).length;
+    const grabFood=kind==='snatcher'?city.objects.filter(o=>o.state==='idle'&&!o.driving&&o.category!=='rival'&&o.sizeClass<=3&&Math.hypot(o.x-p.x,o.z-p.z)<4.45).length:0;
     const waveFood=kind==='late'?city.objects.filter(o=>o.category==='prop'&&o.sizeClass<=2&&Math.hypot(o.x-p.x,o.z-p.z)<10.2).length:0;
-    const rank=Math.abs(d-(kind==='gate'?21:28)) + congestion*3.5 - 11*waveFood;
+    const rank=Math.abs(d-(kind==='gate'?21:28)) + congestion*3.5 - 11*waveFood - 9*grabFood;
     if(!best||rank<best.rank)best={...p,rank};
   }
   return best;
 }
 
 export function buildStreetHazards(city, id) {
-  const make={gate:makeGate,sweeper:makeSweeper,skimmer:makeSkimmer,clock:makeClock,splitter:makeSplitter,late:makeLate}[id];
+  const make={gate:makeGate,sweeper:makeSweeper,skimmer:makeSkimmer,clock:makeClock,splitter:makeSplitter,late:makeLate,press:makePress,slick:makeSlick,snatcher:makeSnatcher}[id];
   if(!make)return [];
-  const anchor=chooseAnchor(city,id);if(!anchor)return [];
+  const anchor=id==='snatcher'?chooseGrabAnchor(city):chooseAnchor(city,id);
+  if(!anchor)return [];
   const group=new THREE.Group();group.name='Street hazard: '+id;city.group.add(group);
-  const h={...anchor,id,group,homeX:anchor.x,homeZ:anchor.z,lastHit:-100,warned:false,hits:0,lastLoss:0};
+  const h={...anchor,id,group,homeX:anchor.x,homeZ:anchor.z,lastHit:-100,warned:false,hits:0,lastLoss:0,phase:'wait'};
   h.group.position.set(h.x,0,h.z);h.group.rotation.y=h.yaw;
   make(city,h,kit(city));
   return [h];
 }
 
-function tell(game, key, amount) {
-  game.rivalNoticeUntil=game.elapsed+1.35;
-  game.ui.toast(game.ui.t(key).replace('{n}', amount ?? ''),1350);
+function tell(game, key, amount, seconds = 1.35) {
+  game.rivalNoticeUntil=game.elapsed+seconds;
+  game.ui.toast(game.ui.t(key).replace('{n}', amount ?? ''),Math.round(seconds*1000));
 }
 function cue(game,h,key,amount) {
   h.lastHit=game.elapsed;h.hits++;
@@ -305,6 +386,112 @@ function animateLate(game,h,dt) {
   }
 }
 
+function animatePress(game,h,dt) {
+  const p=game.hole, now=game.elapsed;
+  if(h.restoreAt&&now>=h.restoreAt){
+    p.radius/=h.keep;p.targetRadius/=h.keep;p.group.scale.setScalar(p.radius);
+    h.restoreAt=0;
+  }
+  const cycle=(now+1.6)%4.6;
+  // open, closing (telegraphed), clamped, opening
+  const close=cycle<2.1?0:cycle<2.8?ease((cycle-2.1)/.7):cycle<3.3?1:1-ease((cycle-3.3)/1.3);
+  for(const jaw of h.jaws)jaw.group.position.x=jaw.side*(2.95-close*1.30);
+  const cos=Math.cos(h.yaw),sin=Math.sin(h.yaw);
+  const along=(p.x-h.x)*sin+(p.z-h.z)*cos;
+  const across=(p.x-h.x)*cos-(p.z-h.z)*sin;
+  const inside=Math.abs(across)<2.35+Math.min(p.radius,.9)&&Math.abs(along)<1.05+p.radius*.7;
+  h.halo.material.opacity=close>.35?.62:.22;
+  if(!inside)h.squeezeDone=false;
+  if(close<.55||!inside||h.squeezeDone||now-h.lastHit<4.2)return;
+  h.squeezeDone=true;
+  const keep=.62;
+  p.radius*=keep;p.targetRadius*=keep;p.group.scale.setScalar(p.radius);
+  h.restoreAt=now+2.4;h.keep=keep;
+  cue(game,h,'hazardPressHit');
+  game.ui.floatAt('−38%',window.innerWidth/2,window.innerHeight*.42,'danger big');
+}
+function animateSlick(game,h,dt) {
+  const p=game.hole,now=game.elapsed;
+  const dx=p.x-h.x,dz=p.z-h.z;
+  const along=dx*Math.sin(h.yaw)+dz*Math.cos(h.yaw);
+  const across=dx*Math.cos(h.yaw)-dz*Math.sin(h.yaw);
+  const inside=(along*along)/(4.2*4.2)+(across*across)/(2.6*2.6)<1;
+  game.hazardSlick=inside;
+  h.sheen.forEach((b,i)=>{b.material.opacity=.34+.30*Math.abs(Math.sin(now*1.7+i));});
+  h.halo.material.opacity=inside?.30:.52;
+  if(inside&&now-h.lastHit>4.5){h.lastHit=now;h.hits++;tell(game,'hazard_slick',undefined,2.4);game.audio.streetHazard('slick');}
+}
+function animateSnatcher(game,h,dt) {
+  const p=game.hole,now=game.elapsed;
+  if(h.phase==='wait'){
+    h.boom.rotation.y+=dt*.25;
+    for(const f of h.fingers)f.group.rotation.z=f.side*-.5;
+    h.claw.position.y=-2.6;h.cable.scale.y=1;h.cable.position.y=-1.3;
+    if(now-h.lastHit<11||Math.hypot(p.x-h.x,p.z-h.z)>12)return;
+    const toHole={x:p.x-h.x,z:p.z-h.z};
+    const sameSide=(o)=>((o.x-h.x)*toHole.x+(o.z-h.z)*toHole.z)>0.2;
+    const near=game.city.objects.filter(o=>o.state==='idle'&&!o.driving&&o.category!=='rival'&&o.sizeClass<=3
+      &&Math.hypot(o.x-h.x,o.z-h.z)<4.35&&Math.hypot(o.x-p.x,o.z-p.z)>1.6);
+    const onHoleSide=near.filter(sameSide);
+    const target=(onHoleSide.length?onHoleSide:near)
+      .sort((a,b)=>Math.hypot(a.x-p.x,a.z-p.z)-Math.hypot(b.x-p.x,b.z-p.z))[0];
+    if(!target)return;
+    h.target=target;h.phase='swing';h.stageAt=now;
+    h.fromAngle=h.boom.rotation.y;
+    h.toAngle=Math.atan2(target.x-h.x,target.z-h.z)-Math.PI/2;
+  }
+  if(h.phase==='swing'){
+    const t=clamp((now-h.stageAt)/.55,0,1);
+    h.boom.rotation.y=h.fromAngle+(h.toAngle-h.fromAngle)*ease(t);
+    h.cable.scale.y=1+t*.9;h.cable.position.y=-1.3-t*1.15;
+    h.claw.position.y=-2.6-t*2.3;
+    if(t>=1){h.phase='grab';h.stageAt=now;h.target.state='carried';h.origin={x:h.target.x,z:h.target.z};}
+  }
+  if(h.phase==='grab'){
+    const t=clamp((now-h.stageAt)/.35,0,1);
+    for(const f of h.fingers)f.group.rotation.z=f.side*(.55-t*1.05);
+    if(t>=1){h.phase='lift';h.stageAt=now;cue(game,h,'hazardSnatcherHit');}
+  }
+  if(h.phase==='lift'||h.phase==='swingOut'||h.phase==='drop'){
+    const lift=h.phase==='lift'?clamp((now-h.stageAt)/.45,0,1):1;
+    h.claw.position.y=-4.9+lift*3.9;
+    h.cable.scale.y=1.9-lift*1.6;h.cable.position.y=-2.45+lift*1.55;
+    if(h.target){
+      h.target.x=h.x+Math.sin(h.boom.rotation.y+Math.PI/2)*4.3;
+      h.target.z=h.z+Math.cos(h.boom.rotation.y+Math.PI/2)*4.3;
+      h.target.group.position.set(h.target.x,1.9+lift*2.0,h.target.z);
+    }
+    if(h.phase==='lift'&&lift>=1){h.phase='swingOut';h.stageAt=now;h.fromAngle=h.boom.rotation.y;h.toAngle=h.fromAngle+Math.PI;}
+    if(h.phase==='swingOut'){
+      const t=clamp((now-h.stageAt)/.72,0,1);
+      h.boom.rotation.y=h.fromAngle+(h.toAngle-h.fromAngle)*ease(t);
+      if(h.target){
+        h.target.x=h.x+Math.sin(h.boom.rotation.y+Math.PI/2)*6.05;
+        h.target.z=h.z+Math.cos(h.boom.rotation.y+Math.PI/2)*6.05;
+        h.target.group.position.set(h.target.x,3.15,h.target.z);
+      }
+      if(t>=1){h.phase='drop';h.stageAt=now;}
+    }
+    if(h.phase==='drop'){
+      const t=clamp((now-h.stageAt)/.6,0,1);
+      h.claw.position.y=-1.0-t*.9;
+      if(h.target){
+        h.target.group.position.set(h.target.x,1.9+2.0*(1-t),h.target.z);
+        if(t>=.7){
+          const b=game.city.bounds;
+          const fx=clamp(h.target.x,b.minX+1,b.maxX-1),fz=clamp(h.target.z,b.minZ+1,b.maxZ-1);
+          if(game.city.nearBuilding(fx,fz,.7)&&h.origin){h.target.x=h.origin.x;h.target.z=h.origin.z;}
+          else {h.target.x=fx;h.target.z=fz;}
+          h.target.group.position.set(h.target.x,h.target.baseY??0,h.target.z);
+          h.target.state='idle';h.target.wobble=1;h.target=null;
+        }
+      }
+      if(t>=1){h.phase='wait';h.stageAt=now;h.lastHit=now;}
+    }
+  }
+  h.halo.material.opacity=h.phase==='wait'?.26:.64;
+}
+
 export function updateStreetHazards(game, dt) {
   for(const h of game.city.streetHazards){
     const d=Math.hypot(game.hole.x-h.x,game.hole.z-h.z);
@@ -314,6 +501,9 @@ export function updateStreetHazards(game, dt) {
     else if(h.id==='skimmer')animateSkimmer(game,h,dt);
     else if(h.id==='clock')animateClock(game,h,dt);
     else if(h.id==='splitter')animateSplitter(game,h,dt);
-    else animateLate(game,h,dt);
+    else if(h.id==='late')animateLate(game,h,dt);
+    else if(h.id==='press')animatePress(game,h,dt);
+    else if(h.id==='slick')animateSlick(game,h,dt);
+    else animateSnatcher(game,h,dt);
   }
 }

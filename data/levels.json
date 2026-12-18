@@ -742,6 +742,7 @@
         "label": "Objects"
       },
       "hazards": {
+        "street": "press",
         "police": 4,
         "barricades": 15
       },
@@ -854,6 +855,7 @@
         "label": "Objects"
       },
       "hazards": {
+        "street": "slick",
         "police": 5,
         "barricades": 16
       },
@@ -965,6 +967,7 @@
         "label": "Cars"
       },
       "hazards": {
+        "street": "snatcher",
         "police": 6,
         "barricades": 18
       },
