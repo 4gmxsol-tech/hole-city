@@ -7,6 +7,7 @@
 
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { fetchJson } from './net.js?v=27';
 
 const FALLBACK_COLORS = ['#e2725f', '#5f86d9', '#63bf8a', '#d9a95f', '#a97fd9', '#5fb8c8'];
 
@@ -21,9 +22,7 @@ export class Assets {
   }
 
   async load(onProgress) {
-    const res = await fetch('data/assets.json', { cache: 'no-cache' });
-    if (!res.ok) throw new Error('assets.json ' + res.status);
-    const data = await res.json();
+    const data = await fetchJson('data/assets.json', { cache: 'no-cache' });
     this.sizeClasses = data.sizeClasses || [];
     this.entries = data.assets || [];
     this.entries.forEach((e) => this.byId.set(e.id, e));
@@ -31,6 +30,8 @@ export class Assets {
     let done = 0;
     const total = this.entries.length;
     await Promise.all(this.entries.map(async (entry) => {
+      // a retry after a failed boot only fetches what is still missing
+      if (this.templates.has(entry.id)) { done++; if (onProgress) onProgress(done / total); return; }
       try {
         const gltf = await this.loader.loadAsync(entry.file);
         this.templates.set(entry.id, this.prepare(gltf.scene, entry));

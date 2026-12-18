@@ -3,6 +3,8 @@
    endless generator and the daily challenge.
    ========================================================================== */
 
+import { fetchJson } from './net.js?v=27';
+
 export function mulberry32(seed) {
   let a = seed >>> 0;
   return function () {
@@ -60,9 +62,8 @@ export class Levels {
   }
 
   async load() {
-    const res = await fetch('data/levels.json', { cache: 'no-cache' });
-    if (!res.ok) throw new Error('levels.json ' + res.status);
-    this.data = await res.json();
+    if (this.data) return;
+    this.data = await fetchJson('data/levels.json', { cache: 'no-cache' });
     this.hand = this.data.levels || [];
     this.gen = this.data.generator || {};
   }

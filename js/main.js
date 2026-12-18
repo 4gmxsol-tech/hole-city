@@ -4,14 +4,14 @@
    ========================================================================== */
 
 import * as THREE from 'three';
-import { Assets } from './assets.js?v=26';
-import { City, PALETTES } from './city.js?v=26';
-import { Hole } from './hole.js?v=26';
-import { Levels, TIERS, tierFor, tierIndex } from './levels.js?v=26';
-import { UI } from './ui.js?v=26';
-import { AudioEngine, vibrate } from './audio.js?v=26';
-import { Save } from './save.js?v=26';
-import { PowerUps, POWERUPS } from './powerups.js?v=26';
+import { Assets } from './assets.js?v=27';
+import { City, PALETTES } from './city.js?v=27';
+import { Hole } from './hole.js?v=27';
+import { Levels, TIERS, tierFor, tierIndex } from './levels.js?v=27';
+import { UI } from './ui.js?v=27';
+import { AudioEngine, vibrate } from './audio.js?v=27';
+import { Save } from './save.js?v=27';
+import { PowerUps, POWERUPS } from './powerups.js?v=27';
 
 const START_RADIUS = 0.65;
 const CAM_DIR = new THREE.Vector3(0.58, 1.02, 0.84).normalize();
@@ -453,18 +453,39 @@ class Game {
 
   // --- boot ---------------------------------------------------------------
   async boot() {
+    if (this.booting) return;
+    this.booting = true;
+    this.bootFailed = false;
     this.ui.setLoading(0.02);
     this.ui.setLoadTip('Warming up the city...');
-    try {
-      await Promise.all([
-        this.assets.load((p) => this.ui.setLoading(p * 0.85)),
-        this.levels.load()
-      ]);
-    } catch (err) {
-      console.error('[boot] failed to load data', err);
-      this.ui.setLoadTip('Could not load game data. Check the console.');
+    let bootErr = null;
+    for (let attempt = 1; attempt <= 3; attempt++) {
+      try {
+        await Promise.all([
+          this.assets.load((p) => this.ui.setLoading(p * 0.85)),
+          this.levels.load()
+        ]);
+        bootErr = null;
+        break;
+      } catch (err) {
+        bootErr = err;
+        this.ui.setLoadTip(attempt < 3 ? 'Reconnecting...' : 'No connection. Tap to try again.');
+        await new Promise((r) => setTimeout(r, 600 * attempt));
+      }
+    }
+    if (bootErr) {
+      // a dropped request must never leave a dead loading screen
+      console.error('[boot] failed to load data', bootErr);
+      this.bootFailed = true;
+      this.booting = false;
+      const screen = document.querySelector('[data-screen="loading"]');
+      if (screen && !this.retryBound) {
+        this.retryBound = true;
+        screen.addEventListener('click', () => { if (this.bootFailed) this.boot(); });
+      }
       return;
     }
+    this.booting = false;
     this.ui.setLoading(0.95);
     if (this.assets.failedIds.length) {
       console.warn('[boot] models that fell back to primitives:', this.assets.failedIds.join(', '));
