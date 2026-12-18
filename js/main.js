@@ -4,14 +4,14 @@
    ========================================================================== */
 
 import * as THREE from 'three';
-import { Assets } from './assets.js?v=68';
-import { City, PALETTES } from './city.js?v=68';
-import { Hole } from './hole.js?v=68';
-import { Levels, TIERS, tierFor, tierIndex } from './levels.js?v=68';
-import { UI } from './ui.js?v=68';
-import { AudioEngine, vibrate } from './audio.js?v=68';
-import { Save } from './save.js?v=68';
-import { PowerUps, POWERUPS } from './powerups.js?v=68';
+import { Assets } from './assets.js?v=70';
+import { City, PALETTES } from './city.js?v=70';
+import { Hole } from './hole.js?v=70';
+import { Levels, TIERS, tierFor, tierIndex } from './levels.js?v=70';
+import { UI } from './ui.js?v=70';
+import { AudioEngine, vibrate } from './audio.js?v=70';
+import { Save } from './save.js?v=70';
+import { PowerUps, POWERUPS } from './powerups.js?v=70';
 
 const START_RADIUS = 0.65;
 const CAM_DIR = new THREE.Vector3(0.58, 1.02, 0.84).normalize();
@@ -1376,7 +1376,8 @@ class Game {
     const prog = next.min > tier.min ? (this.hole.radius - tier.min) / (next.min - tier.min) : 1;
 
     this.ui.setHUD({
-      level: this.isDaily ? '★' : this.levelNumber,
+      level: this.isDaily ? this.ui.t('daily') : this.levelNumber,
+      mode: this.isDaily,
       stars: this.isDaily ? 0 : this.save.levelStars(this.levelNumber),
       time: this.timeLeft,
       goal: { ...g, label: g.type === 'size' ? (this.ui.lang === 'ar' ? 'كبّر الحفرة' : `Reach ${TIERS[g.tier]?.name || 'Large'}`) : this.ui.goalLabel(g) },

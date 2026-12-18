@@ -85,8 +85,8 @@ const AR_NAMES = {
   }
 };
 
-import { UPGRADES, SKINS, ACHIEVEMENTS } from './save.js?v=68';
-import { POWERUPS } from './powerups.js?v=68';
+import { UPGRADES, SKINS, ACHIEVEMENTS } from './save.js?v=70';
+import { POWERUPS } from './powerups.js?v=70';
 
 // Inline SVG icons: no emoji fonts, no image files, crisp at every size.
 const SVG = {
@@ -183,11 +183,23 @@ export class UI {
   }
 
   // --- HUD ----------------------------------------------------------------
-  setHUD({ level, stars, time, goal, goalValue, goalTotal, tier, tierProgress }) {
+  setHUD({ level, stars, time, goal, goalValue, goalTotal, tier, tierProgress, mode }) {
     const lv = document.getElementById('hud-level');
     if (lv) lv.textContent = level;
+    // a word where the number normally sits: the daily is a mode, not a level, so it
+    // says "Daily" and drops the "Level" label rather than showing a star in its place
+    const badge = lv && lv.closest('.lvl');
+    if (badge) {
+      badge.classList.toggle('mode', !!mode);
+      const small = badge.querySelector('small');
+      if (small) small.textContent = mode ? '' : this.t('level');
+    }
     const st = document.getElementById('hud-stars');
-    if (st) st.innerHTML = this.starsHTML(stars || 0, 3);
+    if (st) {
+      // a daily pays no stars, so empty star slots next to the word read as missing progress
+      st.style.display = mode ? 'none' : '';
+      st.innerHTML = this.starsHTML(stars || 0, 3);
+    }
     this.updateTimer(time);
     if (goal) this.updateGoal(goal, goalValue, goalTotal);
     if (tier) this.updateSize(tier, tierProgress);

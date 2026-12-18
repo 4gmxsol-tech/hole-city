@@ -754,3 +754,7 @@ body {
   box-shadow: 0 6px 0 #7c4fd4;
 }
 #boot-reload:active { transform: translateY(2px); box-shadow: 0 4px 0 #7c4fd4; }
+
+/* daily mode: the level badge carries a word instead of a number */
+#hud .lvl.mode { direction: rtl; }
+#hud .lvl.mode b { font-size: 12px; letter-spacing: 0.4px; }
