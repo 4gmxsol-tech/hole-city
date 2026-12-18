@@ -130,7 +130,13 @@ Pack: https://kenney.nl/assets/city-kit-suburban - licence: CC0 1.0 (see `Licens
 
 ## Fonts, icons, audio
 
-- No font files are shipped. The UI uses the system UI font stack.
+- One font file is shipped, subset and inlined into the CSS as a data URI: **Noto Sans
+  Arabic** (Regular and Bold), Arabic and Arabic-Indic digits only, about 60 KB each
+  before base64. Copyright Google, licensed under the SIL Open Font License 1.1, which
+  allows embedding and redistribution inside an application. Subset built with
+  fonttools (pyftsubset) by `tools/embed-font.py`; the full font is at
+  https://fonts.google.com/noto/specimen/Noto+Sans+Arabic. The Latin UI still uses the
+  system UI font stack.
 - All icons are inline SVG drawn for this project.
 - All sound and music are generated at runtime with the WebAudio API. No audio files.
 
