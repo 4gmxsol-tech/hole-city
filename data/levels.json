@@ -51,7 +51,7 @@
    },
    "goal": {
     "type": "objects",
-    "count": 24,
+    "count": 65,
     "icon": "dot",
     "label": "Objects"
    },
@@ -248,7 +248,7 @@
    },
    "goal": {
     "type": "building",
-    "count": 14,
+    "count": 25,
     "icon": "tower",
     "label": "Swallow the tower"
    },
@@ -281,10 +281,10 @@
     "palette": "sunset"
    },
    "goal": {
-    "type": "points",
-    "count": 1100,
-    "icon": "star",
-    "label": "Points"
+    "type": "objects",
+    "count": 120,
+    "icon": "dot",
+    "label": "Objects"
    },
    "powerups": [
     "magnet",
@@ -317,7 +317,7 @@
    },
    "goal": {
     "type": "building",
-    "count": 2,
+    "count": 5,
     "icon": "tower",
     "label": "Swallow 2 towers"
    },
@@ -419,7 +419,7 @@
    },
    "goal": {
     "type": "building",
-    "count": 4,
+    "count": 5,
     "icon": "tower",
     "label": "Swallow the towers"
    },
@@ -454,10 +454,10 @@
     "parkBlocks": 0.1
    },
    "goal": {
-    "type": "points",
-    "count": 2740,
-    "icon": "star",
-    "label": "Points"
+    "type": "objects",
+    "count": 120,
+    "icon": "dot",
+    "label": "Objects"
    },
    "hazards": {
     "police": 2,
@@ -491,7 +491,7 @@
    },
    "goal": {
     "type": "size",
-    "tier": 3,
+    "tier": 4,
     "icon": "size",
     "label": "Grow"
    },
@@ -634,10 +634,10 @@
     "parkBlocks": 0.1
    },
    "goal": {
-    "type": "points",
-    "count": 3640,
-    "icon": "star",
-    "label": "Points"
+    "type": "objects",
+    "count": 120,
+    "icon": "dot",
+    "label": "Objects"
    },
    "hazards": {
     "police": 4,
@@ -671,7 +671,7 @@
    },
    "goal": {
     "type": "size",
-    "tier": 4,
+    "tier": 5,
     "icon": "size",
     "label": "Grow"
    },
@@ -814,10 +814,10 @@
     "parkBlocks": 0.1
    },
    "goal": {
-    "type": "points",
-    "count": 4540,
-    "icon": "star",
-    "label": "Points"
+    "type": "objects",
+    "count": 120,
+    "icon": "dot",
+    "label": "Objects"
    },
    "hazards": {
     "police": 5,
@@ -959,7 +959,7 @@
    },
    "goal": {
     "type": "building",
-    "count": 9,
+    "count": 15,
     "icon": "tower",
     "label": "Swallow the towers"
    },
@@ -994,10 +994,10 @@
     "parkBlocks": 0.1
    },
    "goal": {
-    "type": "points",
-    "count": 5440,
-    "icon": "star",
-    "label": "Points"
+    "type": "objects",
+    "count": 120,
+    "icon": "dot",
+    "label": "Objects"
    },
    "hazards": {
     "police": 6,
