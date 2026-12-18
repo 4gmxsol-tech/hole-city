@@ -1,36 +1,48 @@
 /* ==========================================================================
    city.js - seeded procedural city: road grid, blocks, buildings, props,
-   parked and driving cars, parks, water border. Everything swallowable is
-   data-driven from data/assets.json.
+   parked and driving cars, parks, water border and a distant skyline.
+   Everything swallowable is data-driven from data/assets.json.
+   Colours are per-district; surfaces use small tiling canvas textures so the
+   ground reads as painted paving rather than flat grey.
    ========================================================================== */
 
 import * as THREE from 'three';
 
 export const PALETTES = {
   day: {
-    sky: '#7cc9ff', ground: '#8ad46a', grass: '#76c455', sidewalk: '#e4e8ec',
-    road: '#565e70', line: '#fff6dd', water: '#48b4ea', fog: null,
-    hemiSky: '#dff3ff', hemiGround: '#7c9c5a', hemi: 0.85, sun: 2.1, sunColor: '#fff3d6', ambient: 0.35
+    sky: '#6cc4ff', skyTop: '#3aa7f0', ground: '#8ad46a', grass: '#79c857',
+    paving: '#f2e6cf', pavingAlt: '#e7d7bb', road: '#5b6478', line: '#fff6dd',
+    water: '#3fb0e8', curb: '#d8cbb4',
+    hemiSky: '#e8f6ff', hemiGround: '#8aa86a', hemi: 1.05, sun: 1.45, sunColor: '#fff3d6', ambient: 0.35,
+    silhouettes: ['#a9c4e0', '#bcd4ea', '#9bb8d6']
   },
   park: {
-    sky: '#9adcff', ground: '#6fc45f', grass: '#5fb84f', sidewalk: '#d3dccb',
-    road: '#41474f', line: '#f4ecd8', water: '#4fb3e8',
-    hemiSky: '#e6fff0', hemiGround: '#5d8a45', hemi: 0.95, sun: 2.2, sunColor: '#fff6dd', ambient: 0.4
+    sky: '#74ccff', skyTop: '#45b0f2', ground: '#7fd05f', grass: '#6cc24e',
+    paving: '#efe7cf', pavingAlt: '#dfe0bd', road: '#5d6577', line: '#fff8e2',
+    water: '#45b6e8', curb: '#d3cfb2',
+    hemiSky: '#ecfff4', hemiGround: '#6f9a4e', hemi: 1.1, sun: 1.4, sunColor: '#fff6dd', ambient: 0.4,
+    silhouettes: ['#9fc0d6', '#b4d2e2', '#8fb0c8']
   },
   sunset: {
-    sky: '#ffb37a', ground: '#b6c06a', grass: '#a8b45c', sidewalk: '#e2cfbb',
-    road: '#4a3f45', line: '#ffe8c4', water: '#6a8fd0',
-    hemiSky: '#ffd9b0', hemiGround: '#7a5a3a', hemi: 0.9, sun: 2.3, sunColor: '#ffb066', ambient: 0.45
+    sky: '#ffb37a', skyTop: '#ff8f6b', ground: '#c2c46a', grass: '#b3b85c',
+    paving: '#f3d9bf', pavingAlt: '#e6c3a2', road: '#5a4a50', line: '#ffe8c4',
+    water: '#5f8fd0', curb: '#e0bfa0',
+    hemiSky: '#ffd9b0', hemiGround: '#8a6a45', hemi: 1.0, sun: 1.6, sunColor: '#ffb066', ambient: 0.45,
+    silhouettes: ['#c98f8a', '#d9a89b', '#b47f84']
   },
   night: {
-    sky: '#232a5c', ground: '#4c6b52', grass: '#42603f', sidewalk: '#8e93ad',
-    road: '#2a2d3a', line: '#9fb4e0', water: '#2f4f8f',
-    hemiSky: '#6b7bd6', hemiGround: '#1b2238', hemi: 0.7, sun: 1.1, sunColor: '#b9c6ff', ambient: 0.4
+    sky: '#2b3370', skyTop: '#1a2050', ground: '#4f7156', grass: '#456845',
+    paving: '#8f95b0', pavingAlt: '#7d84a2', road: '#343849', line: '#a9bce6',
+    water: '#2c4a86', curb: '#7a8099',
+    hemiSky: '#7b8be0', hemiGround: '#232a44', hemi: 0.85, sun: 0.9, sunColor: '#b9c6ff', ambient: 0.45,
+    silhouettes: ['#3b4570', '#4a5480', '#333c63']
   },
   harbor: {
-    sky: '#9fdcf0', ground: '#a9bd8a', grass: '#94b06e', sidewalk: '#d9d2c2',
-    road: '#454a52', line: '#f7eed6', water: '#3f9fd0',
-    hemiSky: '#dcf6ff', hemiGround: '#6f7f52', hemi: 0.9, sun: 2.0, sunColor: '#fff0cf', ambient: 0.4
+    sky: '#8fd9f2', skyTop: '#5ec2e6', ground: '#a9c98a', grass: '#95b870',
+    paving: '#efe4cd', pavingAlt: '#ded1b8', road: '#59606e', line: '#fff6dd',
+    water: '#37a4d6', curb: '#d6c9ad',
+    hemiSky: '#e6f8ff', hemiGround: '#7f9058', hemi: 1.05, sun: 1.4, sunColor: '#fff0cf', ambient: 0.4,
+    silhouettes: ['#9cbccb', '#b0cdd8', '#88a9bb']
   }
 };
 
@@ -46,8 +58,30 @@ const BUILDING_POOLS = {
 const PROP_POOL = ['cone', 'cone', 'cone', 'sign_stop', 'rock_small', 'bush', 'flower', 'flower', 'bench', 'planter', 'lamp', 'dumpster', 'traffic_light', 'barrier', 'tree_small', 'tree_pine', 'bush_large'];
 const PARK_POOL = ['tree_pine', 'tree_large', 'tree_small', 'bush_large', 'bush', 'bench', 'flower', 'rock_small'];
 const CAR_POOL = ['car_sedan', 'car_hatch', 'car_taxi', 'car_suv', 'car_van', 'car_sedan', 'car_hatch'];
-const BUILDING_HUES = [0.06, 0.0, 0.58, 0.33, 0.75, 0.13, 0.48, 0.9];
 const BIG_CAR_POOL = ['truck', 'delivery', 'garbage_truck'];
+
+// candy colours for roofs and awnings, like the concept art
+const ROOF_COLORS = ['#e0574c', '#ef9a3d', '#3fa79e', '#5b86d6', '#8a63d2', '#d94f8a', '#e8c34a', '#4caf7d'];
+const AWNING_COLORS = ['#ef5b5b', '#ffb23d', '#3fb6a8', '#4f8fe0', '#a06bdc', '#ef6fa8', '#63c76a'];
+
+function hsl(hex, dl, ds = 0) {
+  const c = new THREE.Color(hex);
+  const h = { h: 0, s: 0, l: 0 };
+  c.getHSL(h);
+  return new THREE.Color().setHSL(h.h, Math.max(0, Math.min(1, h.s + ds)), Math.max(0, Math.min(1, h.l + dl)));
+}
+
+function canvasTexture(size, draw) {
+  const cv = document.createElement('canvas');
+  cv.width = cv.height = size;
+  const ctx = cv.getContext('2d');
+  draw(ctx, size);
+  const t = new THREE.CanvasTexture(cv);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 2;
+  return t;
+}
 
 export class City {
   constructor(scene, assets) {
@@ -58,16 +92,20 @@ export class City {
     this.bounds = { minX: -50, maxX: 50, minZ: -50, maxZ: 50 };
     this.palette = PALETTES.day;
     this.disposables = new Set();
+    this.textures = new Set();
     this.goalTower = null;
     this.driving = [];
     this.time = 0;
+    this.low = false;
   }
 
   geo(g) { this.disposables.add(g); return g; }
   mat(m) { this.disposables.add(m); return m; }
+  tex(t) { this.textures.add(t); return t; }
 
-  build(level, rng) {
+  build(level, rng, opts = {}) {
     this.dispose();
+    this.low = !!opts.low;
     const cfg = level.city || {};
     const B = cfg.block || 22;
     const R = cfg.road || 8;
@@ -100,12 +138,52 @@ export class City {
     this.bounds = { minX: start + 1.5, maxX: -start - 1.5, minZ: start + 1.5, maxZ: -start - 1.5 };
     this.layout = { W, B, R, nx, nz, start, blockX, blockZ, roadX, roadZ };
 
+    // --- tiling textures (small, tinted per district) ----------------------
+    const T = this.low ? 96 : 160;
+    const pavingTex = this.tex(canvasTexture(T, (ctx, s) => {
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, s, s);
+      const n = 4;
+      const cw = s / n;
+      for (let y = 0; y < n; y++) {
+        for (let x = 0; x < n; x++) {
+          const v = 236 + Math.floor(Math.random() * 19);
+          ctx.fillStyle = `rgb(${v},${v},${v})`;
+          ctx.fillRect(x * cw + 1.5, y * cw + 1.5, cw - 3, cw - 3);
+        }
+      }
+      ctx.strokeStyle = 'rgba(120,120,120,0.25)';
+      ctx.lineWidth = 1;
+      for (let i = 0; i <= n; i++) {
+        ctx.beginPath(); ctx.moveTo(i * cw, 0); ctx.lineTo(i * cw, s); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(0, i * cw); ctx.lineTo(s, i * cw); ctx.stroke();
+      }
+    }));
+    pavingTex.repeat.set(Math.max(2, Math.round(B / 3.5)), Math.max(2, Math.round(B / 3.5)));
+
+    const asphaltTex = this.tex(canvasTexture(T, (ctx, s) => {
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, s, s);
+      for (let i = 0; i < 900; i++) {
+        const v = 210 + Math.floor(Math.random() * 45);
+        ctx.fillStyle = `rgba(${v},${v},${v},0.5)`;
+        ctx.fillRect(Math.random() * s, Math.random() * s, 2, 2);
+      }
+    }));
+    const asphaltV = asphaltTex.clone();
+    asphaltV.needsUpdate = true;
+    asphaltV.repeat.set(2, Math.max(4, Math.round(W / 4)));
+    const asphaltH = asphaltTex.clone();
+    asphaltH.needsUpdate = true;
+    asphaltH.repeat.set(Math.max(4, Math.round(W / 4)), 2);
+    this.tex(asphaltV); this.tex(asphaltH);
+    this.tex(asphaltTex);
+
     // --- water + ground ----------------------------------------------------
-    const waterMat = this.mat(new THREE.MeshStandardMaterial({ color: this.palette.water, roughness: 0.25, metalness: 0.1 }));
-    const water = new THREE.Mesh(this.geo(new THREE.PlaneGeometry(W + 160, W + 160)), waterMat);
+    const waterMat = this.mat(new THREE.MeshStandardMaterial({ color: this.palette.water, roughness: 0.28, metalness: 0.08 }));
+    const water = new THREE.Mesh(this.geo(new THREE.PlaneGeometry(W + 260, W + 260)), waterMat);
     water.rotation.x = -Math.PI / 2;
     water.position.y = -0.6;
-    water.receiveShadow = false;
     this.group.add(water);
 
     const groundMat = this.mat(new THREE.MeshStandardMaterial({ color: this.palette.ground, roughness: 1 }));
@@ -115,20 +193,40 @@ export class City {
     this.group.add(ground);
 
     // --- roads -------------------------------------------------------------
-    const roadMat = this.mat(new THREE.MeshStandardMaterial({ color: this.palette.road, roughness: 0.95 }));
+    const roadMatV = this.mat(new THREE.MeshStandardMaterial({ color: this.palette.road, map: asphaltV, roughness: 0.95 }));
+    const roadMatH = this.mat(new THREE.MeshStandardMaterial({ color: this.palette.road, map: asphaltH, roughness: 0.95 }));
     const roadGeoV = this.geo(new THREE.BoxGeometry(R, 0.1, W));
     const roadGeoH = this.geo(new THREE.BoxGeometry(W, 0.1, R));
     for (const x of roadX) {
-      const m = new THREE.Mesh(roadGeoV, roadMat);
+      const m = new THREE.Mesh(roadGeoV, roadMatV);
       m.position.set(x, 0.05, 0);
       m.receiveShadow = true;
       this.group.add(m);
     }
     for (const z of roadZ) {
-      const m = new THREE.Mesh(roadGeoH, roadMat);
+      const m = new THREE.Mesh(roadGeoH, roadMatH);
       m.position.set(0, 0.05, z);
       m.receiveShadow = true;
       this.group.add(m);
+    }
+
+    // kerb strips give the asphalt a crisp edge
+    const curbMat = this.mat(new THREE.MeshStandardMaterial({ color: this.palette.curb, roughness: 0.95 }));
+    const curbGeoV = this.geo(new THREE.BoxGeometry(0.35, 0.16, W));
+    const curbGeoH = this.geo(new THREE.BoxGeometry(W, 0.16, 0.35));
+    for (const x of roadX) {
+      for (const s of [-1, 1]) {
+        const m = new THREE.Mesh(curbGeoV, curbMat);
+        m.position.set(x + s * (R / 2 + 0.15), 0.08, 0);
+        this.group.add(m);
+      }
+    }
+    for (const z of roadZ) {
+      for (const s of [-1, 1]) {
+        const m = new THREE.Mesh(curbGeoH, curbMat);
+        m.position.set(0, 0.08, z + s * (R / 2 + 0.15));
+        this.group.add(m);
+      }
     }
 
     // lane dashes
@@ -148,7 +246,7 @@ export class City {
         dashPositions.push([x, z, Math.PI / 2]);
       }
     }
-    const dashes = new THREE.InstancedMesh(dashGeo, dashMat, dashPositions.length);
+    const dashes = new THREE.InstancedMesh(dashGeo, dashMat, Math.max(1, dashPositions.length));
     const m4 = new THREE.Matrix4();
     const q = new THREE.Quaternion();
     const v3 = new THREE.Vector3();
@@ -160,7 +258,6 @@ export class City {
       dashes.setMatrixAt(i, m4);
     });
     dashes.instanceMatrix.needsUpdate = true;
-    dashes.receiveShadow = true;
     this.group.add(dashes);
 
     // crosswalks
@@ -177,7 +274,7 @@ export class City {
         }
       }
     }
-    const crosses = new THREE.InstancedMesh(cwGeo, cwMat, cw.length);
+    const crosses = new THREE.InstancedMesh(cwGeo, cwMat, Math.max(1, cw.length));
     cw.forEach(([x, z, ry], i) => {
       q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), ry);
       v3.set(x, 0.11, z);
@@ -188,12 +285,6 @@ export class City {
     this.group.add(crosses);
 
     // --- blocks ------------------------------------------------------------
-    const walkMat = this.mat(new THREE.MeshStandardMaterial({ color: this.palette.sidewalk, roughness: 1 }));
-    const grassMat = this.mat(new THREE.MeshStandardMaterial({ color: this.palette.grass, roughness: 1 }));
-    const walkGeo = this.geo(new THREE.BoxGeometry(B + 0.8, 0.14, B + 0.8));
-    const grassGeo = this.geo(new THREE.BoxGeometry(B - 1.6, 0.05, B - 1.6));
-
-    // one park decision per block, decided once so every pass agrees
     const parkGrid = [];
     for (let i = 0; i < nx; i++) {
       parkGrid[i] = [];
@@ -201,17 +292,25 @@ export class City {
     }
     const isPark = (i, j) => parkGrid[i][j];
 
+    const walkGeo = this.geo(new THREE.BoxGeometry(B + 0.8, 0.14, B + 0.8));
+    const grassGeo = this.geo(new THREE.BoxGeometry(B - 1.6, 0.05, B - 1.6));
+    const grassMat = this.mat(new THREE.MeshStandardMaterial({ color: this.palette.grass, roughness: 1 }));
+    const walkMats = [0, 1, 2].map((k) => this.mat(new THREE.MeshStandardMaterial({
+      color: k === 0 ? this.palette.paving : k === 1 ? this.palette.pavingAlt : hsl(this.palette.paving, -0.05, 0.03),
+      map: pavingTex,
+      roughness: 1
+    })));
+
     for (let i = 0; i < nx; i++) {
       for (let j = 0; j < nz; j++) {
         const cx = blockX[i];
         const cz = blockZ[j];
-        const walk = new THREE.Mesh(walkGeo, walkMat);
+        const walk = new THREE.Mesh(walkGeo, walkMats[(i + j) % 3]);
         walk.position.set(cx, 0.07, cz);
         walk.receiveShadow = true;
         this.group.add(walk);
 
-        const park = isPark(i, j);
-        if (park) {
+        if (isPark(i, j)) {
           const g = new THREE.Mesh(grassGeo, grassMat);
           g.position.set(cx, 0.155, cz);
           g.receiveShadow = true;
@@ -221,8 +320,6 @@ export class City {
     }
 
     // --- start point -------------------------------------------------------
-    // The hole starts in the middle of a road crossing with a little ring of
-    // small props around it, so the first swallow is seconds away.
     const startX = roadX[Math.min(1, roadX.length - 1)];
     const startZ = roadZ[Math.min(1, roadZ.length - 1)];
     this.startPoint = { x: startX, z: startZ };
@@ -243,9 +340,7 @@ export class City {
         if (isPark(i, j)) continue;
         const cx = blockX[i];
         const cz = blockZ[j];
-        const corners = [
-          [-1, -1], [1, -1], [-1, 1], [1, 1]
-        ];
+        const corners = [[-1, -1], [1, -1], [-1, 1], [1, 1]];
         const shuffled = corners.slice().sort(() => rng() - 0.5);
         const count = Math.max(1, Math.round(density * 4));
         for (let c = 0; c < count && c < 4; c++) {
@@ -260,6 +355,7 @@ export class City {
           const obj = this.addObject(entry, x, z, rot, { static: true });
           if (obj) {
             obj.isBuilding = true;
+            this.decorateBuilding(obj, entry, rng);
             buildingIndex++;
           }
         }
@@ -285,12 +381,10 @@ export class City {
               : PROP_POOL[Math.floor(rng() * PROP_POOL.length)];
             const entry = this.assets.get(id);
             if (!entry) continue;
-            // keep props off building footprints
             if (!park && this.nearBuilding(x, z, 3.2)) continue;
             this.addObject(entry, x, z, rng() * Math.PI * 2);
           }
         }
-        // street trees along the block edges
         if (!park) {
           for (const [sx, sz] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) {
             if (rng() > 0.55) continue;
@@ -303,10 +397,6 @@ export class City {
             const entry = this.assets.get(id);
             if (entry) this.addObject(entry, x, z, rng() * Math.PI * 2);
           }
-        }
-
-        // a couple of props in the middle of the block so courtyards are not empty
-        if (!park) {
           for (let k = 0; k < 2; k++) {
             const x = cx + (rng() - 0.5) * 5;
             const z = cz + (rng() - 0.5) * 5;
@@ -356,15 +446,12 @@ export class City {
       const entry = this.assets.get(id);
       if (entry) this.addObject(entry, x, z, rot, { y: 0.11 });
     }
-    // a few big vehicles as mid-level targets
     for (let k = 0; k < Math.max(1, Math.round(nx * 0.8)); k++) {
       const entry = this.assets.get(BIG_CAR_POOL[k % BIG_CAR_POOL.length]);
       const x = roadX[Math.floor(rng() * roadX.length)];
       const z = (rng() - 0.5) * W * 0.75;
       if (entry) this.addObject(entry, x + (R / 2 - 1.6), z, 0, { y: 0.11 });
     }
-
-    // driving cars
     for (let k = 0; k < traffic; k++) {
       const id = CAR_POOL[Math.floor(rng() * CAR_POOL.length)];
       const entry = this.assets.get(id);
@@ -384,6 +471,24 @@ export class City {
       obj.group.position.set(obj.x, 0.11, obj.z);
       this.driving.push(obj);
     }
+
+    // --- distant skyline ---------------------------------------------------
+    const silGroup = new THREE.Group();
+    const silMats = this.palette.silhouettes.map((c) => this.mat(new THREE.MeshStandardMaterial({ color: c, roughness: 1, flatShading: true })));
+    const silGeo = this.geo(new THREE.BoxGeometry(1, 1, 1));
+    const ringR = W * 1.18;
+    for (let k = 0; k < 46; k++) {
+      const a = (k / 46) * Math.PI * 2 + rng() * 0.08;
+      const r = ringR + (rng() - 0.5) * W * 0.22;
+      const h = 5 + rng() * 13;
+      const w = 3 + rng() * 5;
+      const m = new THREE.Mesh(silGeo, silMats[k % silMats.length]);
+      m.position.set(Math.cos(a) * r, h / 2 - 0.55, Math.sin(a) * r);
+      m.scale.set(w, h, w * (0.7 + rng() * 0.6));
+      m.rotation.y = rng() * Math.PI;
+      silGroup.add(m);
+    }
+    this.group.add(silGroup);
 
     // goal tower marker
     const goalType = level.goal && level.goal.type;
@@ -407,6 +512,41 @@ export class City {
     return this;
   }
 
+  /** Roof slab and a candy awning on the street face. */
+  decorateBuilding(obj, entry, rng) {
+    if (obj.group.userData.fallback) return;
+    const f = entry.footprint;
+    const h = obj.group.userData.height || f;
+    const roofColor = ROOF_COLORS[Math.floor(rng() * ROOF_COLORS.length)];
+
+    if (entry.category === 'building') {
+      const roofGeo = this.geo(new THREE.BoxGeometry(f * 0.86, 0.45, f * 0.86));
+      const roofMat = this.mat(new THREE.MeshStandardMaterial({ color: roofColor, roughness: 0.85, flatShading: true }));
+      const roof = new THREE.Mesh(roofGeo, roofMat);
+      roof.position.y = h - 0.12;
+      roof.castShadow = false;
+      obj.group.add(roof);
+
+      if (!this.low && rng() < 0.85) {
+        const w = Math.min(f * 0.95, 6.0);
+        const awnGeo = this.geo(new THREE.BoxGeometry(w, 0.18, 1.35));
+        const awnMat = this.mat(new THREE.MeshStandardMaterial({ color: AWNING_COLORS[Math.floor(rng() * AWNING_COLORS.length)], roughness: 0.8, flatShading: true }));
+        const awning = new THREE.Mesh(awnGeo, awnMat);
+        awning.position.set(0, 2.6, f / 2 - 0.1);
+        awning.rotation.x = -0.32;
+        awning.castShadow = false;
+        obj.group.add(awning);
+      }
+    } else if (entry.category === 'house') {
+      // coloured ridge cap on pitched roofs reads as a painted roof from above
+      const capGeo = this.geo(new THREE.BoxGeometry(f * 0.5, 0.35, f * 0.5));
+      const capMat = this.mat(new THREE.MeshStandardMaterial({ color: roofColor, roughness: 0.85, flatShading: true }));
+      const cap = new THREE.Mesh(capGeo, capMat);
+      cap.position.y = h - 0.15;
+      obj.group.add(cap);
+    }
+  }
+
   nearBuilding(x, z, pad) {
     for (const o of this.objects) {
       if (!o.isBuilding) continue;
@@ -418,16 +558,15 @@ export class City {
   addObject(entry, x, z, rotY = 0, opts = {}) {
     const group = this.assets.create(entry, this.objects.length);
     const baseY = opts.y !== undefined ? opts.y : 0.17;
-    // a pastel tint per building keeps the city colourful like the concept art
     if ((entry.category === 'building' || entry.category === 'house') && !group.userData.fallback) {
-      const tint = new THREE.Color().setHSL(BUILDING_HUES[Math.floor(Math.random() * BUILDING_HUES.length)], 0.72, 0.8);
+      const tint = new THREE.Color().setHSL(BUILDING_HUES[Math.floor(Math.random() * BUILDING_HUES.length)], 0.8, 0.76);
       group.traverse((n) => {
         if (!n.isMesh) return;
         const mats = Array.isArray(n.material) ? n.material : [n.material];
         const cloned = mats.map((m) => {
           const c = m.clone();
           c.color = tint.clone();
-          if (c.emissive) c.emissive = tint.clone().multiplyScalar(0.07);
+          if (c.emissive) c.emissive = tint.clone().multiplyScalar(0.05);
           this.disposables.add(c);
           return c;
         });
@@ -478,7 +617,6 @@ export class City {
       }
       o.group.position.x = o.x;
       o.group.position.z = o.z;
-      // keep the car on its lane while the hole moves through it
       o.group.rotation.y = d.vertical
         ? (d.dir > 0 ? Math.PI : 0)
         : (d.dir > 0 ? Math.PI / 2 : -Math.PI / 2);
@@ -534,6 +672,8 @@ export class City {
       }
     });
     this.disposables.clear();
+    for (const t of this.textures) t.dispose();
+    this.textures.clear();
     this.group = null;
     this.objects = [];
     this.driving = [];
@@ -541,3 +681,5 @@ export class City {
     this.goalRing = null;
   }
 }
+
+const BUILDING_HUES = [0.06, 0.0, 0.58, 0.33, 0.75, 0.13, 0.48, 0.9];

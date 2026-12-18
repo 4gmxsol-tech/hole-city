@@ -26,13 +26,18 @@
 
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
+html {
+  --sky: #6cc4ff;
+  --sky-top: #3aa7f0;
+}
+
 html, body {
   margin: 0;
   padding: 0;
   width: 100%;
   height: 100%;
   overflow: hidden;
-  background: linear-gradient(#8fd3ff, #cfeaff 55%, #eaf6ff);
+  background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky) 42%, #eaf7ff 100%);
   font-family: "Nunito", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   color: var(--ink);
   overscroll-behavior: none;

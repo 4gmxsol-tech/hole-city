@@ -171,7 +171,8 @@ class Effects {
 class Game {
   constructor() {
     this.canvas = document.getElementById('scene');
-    this.renderer = new THREE.WebGLRenderer({ canvas: this.canvas, antialias: true, powerPreference: 'high-performance' });
+    this.renderer = new THREE.WebGLRenderer({ canvas: this.canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+    this.renderer.setClearColor(0x000000, 0);
     this.renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
     this.renderer.setSize(window.innerWidth, window.innerHeight, false);
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -180,7 +181,7 @@ class Game {
     this.renderer.toneMapping = THREE.NoToneMapping;
 
     this.scene = new THREE.Scene();
-    this.scene.background = new THREE.Color('#8fd3ff');
+    this.scene.background = null;
     this.camera = new THREE.OrthographicCamera(-12, 12, 12, -12, 1, 600);
     this.viewSpan = 18;
     this.camera.position.set(60, 90, 80);
@@ -447,7 +448,7 @@ class Game {
       city: { blocksX: 3, blocksZ: 3, block: 22, road: 8, buildings: 0.6, props: 1.15, parked: 3, traffic: 2, palette: 'day' }
     };
     this.city = new City(this.scene, this.assets);
-    this.city.build(menuLevel, mulberry(level.seed || 1011));
+    this.city.build(menuLevel, mulberry(level.seed || 1011), { low: this.quality === 'low' });
     this.applyPalette(this.city.palette);
     if (this.hole) { this.hole.group.visible = false; }
     this.cameraHomeAngle = 0.6;
@@ -463,7 +464,7 @@ class Game {
     if (this.city) this.city.dispose();
     this.effects.clear();
     this.city = new City(this.scene, this.assets);
-    this.city.build(this.level, mulberry(this.level.seed || n * 977));
+    this.city.build(this.level, mulberry(this.level.seed || n * 977), { low: this.quality === 'low' });
 
     this.applyPalette(this.city.palette);
 
@@ -512,7 +513,9 @@ class Game {
 
   applyPalette(p) {
     this.palette = p;
-    this.scene.background = new THREE.Color(p.sky);
+    // the sky is a CSS gradient behind a transparent canvas: no extra draw calls
+    document.documentElement.style.setProperty('--sky', p.sky);
+    document.documentElement.style.setProperty('--sky-top', p.skyTop || p.sky);
     this.hemi.color.set(p.hemiSky);
     this.hemi.groundColor.set(p.hemiGround);
     this.hemi.intensity = p.hemi;

@@ -54,7 +54,29 @@ const GLOW_FRAG = /* glsl */`
     float d = length(p);
     float a = smoothstep(1.0, 0.30, d) * smoothstep(0.26, 0.60, d);
     float shimmer = 0.75 + 0.25 * sin(atan(p.y, p.x) * 6.0 + uTime * 3.0);
-    gl_FragColor = vec4(uRim * (1.05 + shimmer * 0.35), a * 0.42);
+    gl_FragColor = vec4(uRim * (0.9 + shimmer * 0.25), a * 0.3);
+    #include <colorspace_fragment>
+  }
+`;
+
+const WARP_FRAG = /* glsl */`
+  uniform float uTime;
+  uniform vec3 uRim;
+  varying vec2 vUv;
+  void main() {
+    vec2 p = vUv * 2.0 - 1.0;
+    float d = length(p);
+    if (d < 0.48 || d > 1.0) discard;
+    float ang = atan(p.y, p.x);
+    float inner = smoothstep(0.48, 0.62, d);
+    float outer = smoothstep(1.0, 0.74, d);
+    float band = inner * outer;
+    float streak  = sin(ang * 9.0 - log(d) * 12.0 + uTime * 4.2) * 0.5 + 0.5;
+    float streak2 = sin(ang * 5.0 - log(d) * 7.0 - uTime * 2.6) * 0.5 + 0.5;
+    float mixv = streak * streak2;
+    vec3 col = uRim * (0.20 + 0.80 * mixv);
+    float a = band * (0.05 + 0.16 * mixv);
+    gl_FragColor = vec4(col, a);
     #include <colorspace_fragment>
   }
 `;
@@ -167,6 +189,23 @@ export class Hole {
     this.group.add(this.pulseRing);
     this.pulseT = 0;
 
+    // ground distortion: the street visibly bends and streaks into the hole
+    const warpGeo = new THREE.RingGeometry(0.95, 1.95, 96);
+    warpGeo.rotateX(-Math.PI / 2);
+    this.warpMat = new THREE.ShaderMaterial({
+      uniforms: { uTime: { value: 0 }, uRim: { value: new THREE.Color('#a855f7') } },
+      vertexShader: DISC_VERT,
+      fragmentShader: WARP_FRAG,
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      side: THREE.DoubleSide
+    });
+    this.warp = new THREE.Mesh(warpGeo, this.warpMat);
+    this.warp.position.y = 0.008;
+    this.warp.renderOrder = 1;
+    this.group.add(this.warp);
+
     // sparks orbiting the rim
     const N = 170;
     const pos = new Float32Array(N * 3);
@@ -212,6 +251,7 @@ export class Hole {
     this.discMat.uniforms.uRim2.value.set(skin.rim2);
     this.discMat.uniforms.uCore.value.set(skin.core || '#07040f');
     this.glowMat.uniforms.uRim.value.set(skin.glow || skin.rim);
+    this.warpMat.uniforms.uRim.value.set(skin.rim);
     this.rimMat.color.set(skin.rim);
     this.sparkMat.uniforms.uColor.value.set(skin.rim);
   }
@@ -280,6 +320,7 @@ export class Hole {
 
     this.discMat.uniforms.uTime.value = this.time;
     this.glowMat.uniforms.uTime.value = this.time;
+    this.warpMat.uniforms.uTime.value = this.time;
     this.energy *= Math.max(0, 1 - dt * 2.2);
     this.discMat.uniforms.uEnergy.value = this.energy + (opts.energyBoost || 0);
 
