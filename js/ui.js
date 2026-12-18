@@ -28,7 +28,7 @@ const TEXT = {
     soClose: 'So close!', retry: 'Retry', extraTime: '+10 seconds (ad)',
     settings: 'Settings', sound: 'Sound', music: 'Music', vibration: 'Vibration',
     quality: 'Graphics', language: 'Language', reset: 'Reset progress', done: 'Done',
-    dragToMove: 'Drag to move', dayStreak: 'day streak', playDaily: "Play today's city",
+    dragToMove: 'Drag to move', introEat: 'Eat the cones', introCars: 'You grew: now eat a car', dayStreak: 'day streak', playDaily: "Play today's city",
     close: 'Close', stubNote: 'Ads are not connected in this version. This is a stub - here is the reward anyway.',
     nice: 'Nice', tip1: 'Swallow everything smaller than you.', tip2: 'Chain swallows for combo points.',
     tip3: 'Grow big enough and the buildings are on the menu.', timeUp: "Time's up!",
@@ -71,7 +71,7 @@ const TEXT = {
     soClose: 'قريب جداً!', retry: 'حاول مرة أخرى', extraTime: '+10 ثوانٍ (إعلان)',
     settings: 'الإعدادات', sound: 'الصوت', music: 'الموسيقى', vibration: 'الاهتزاز',
     quality: 'الرسومات', language: 'اللغة', reset: 'مسح التقدم', done: 'تم',
-    dragToMove: 'اسحب للتحرك', dayStreak: 'يوم متتالي', playDaily: 'العب مدينة اليوم',
+    dragToMove: 'اسحب للتحرك', introEat: 'كل الأقماع', introCars: 'كبرت: كل عربية الآن', dayStreak: 'يوم متتالي', playDaily: 'العب مدينة اليوم',
     close: 'إغلاق', stubNote: 'الإعلانات غير موصولة في هذه النسخة. هذه محاكاة فقط - وخُذ المكافأة.',
     nice: 'تمام', tip1: 'ابلع كل شيء أصغر منك.', tip2: 'سلسل البلع لتحصل على كومبو.',
     tip3: 'كبّر الحفرة لتبلع المباني.', timeUp: 'انتهى الوقت!',
@@ -335,9 +335,11 @@ export class UI {
     return POWERUPS[id] || { icon: '?', name: id };
   }
 
-  tutorial(on) {
+  tutorial(on, key) {
     const el = document.getElementById('tutorial');
     if (!el) return;
+    const text = document.getElementById('tutorial-text');
+    if (text && key) text.textContent = this.t(key);
     el.classList.toggle('hidden', !on);
   }
 

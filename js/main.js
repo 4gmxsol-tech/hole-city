@@ -411,6 +411,65 @@ class Game {
     el.firstChild.style.transformOrigin = '37px 37px';
   }
 
+  /* ---- first-run intro -------------------------------------------------
+     Three beats, each one taught by doing rather than by text: drag, eat
+     something small, then eat something that needs the size you just gained.
+     A ring marks the next target so a first-time player never has to guess
+     what the game wants. Skipped entirely once it has been seen. */
+  ensureIntroRing() {
+    if (this.introRing) return;
+    const mat = new THREE.MeshBasicMaterial({ color: 0xffd479, transparent: true, opacity: 0.92, side: THREE.DoubleSide, depthWrite: false });
+    const ring = new THREE.Mesh(new THREE.RingGeometry(1.45, 1.9, 24), mat);
+    ring.rotation.x = -Math.PI / 2;
+    ring.position.y = 0.26;
+    ring.visible = false;
+    this.scene.add(ring);
+    this.introRing = ring;
+  }
+
+  introTarget() {
+    const p = this.hole;
+    const wantCar = this.intro.step === 2;
+    let best = null, bestD = 1e9;
+    for (const o of this.city.objects) {
+      if (o.state !== 'idle' || o.req > p.radius) continue;
+      const isCar = o.category === 'car';
+      if (wantCar !== isCar) continue;
+      if (!wantCar && o.sizeClass > 1) continue;
+      const d = Math.hypot(o.x - p.x, o.z - p.z);
+      if (d < bestD) { bestD = d; best = o; }
+    }
+    return bestD < 28 ? best : null;
+  }
+
+  updateIntro(dt) {
+    const intro = this.intro;
+    if (intro.step === 0) {
+      const moved = Math.hypot(this.hole.x - intro.startX, this.hole.z - intro.startZ);
+      if (moved > 5) { intro.step = 1; intro.startSwallowed = this.swallowed; this.ui.tutorial(true, 'introEat'); }
+    } else if (intro.step === 1) {
+      if (this.swallowed - intro.startSwallowed >= 3) { intro.step = 2; this.ui.tutorial(true, 'introCars'); }
+    } else if (this.carsSwallowed > 0) {
+      this.finishIntro();
+    }
+    if (!this.intro || !this.introRing) return;
+    const t = this.intro.step === 0 ? null : this.introTarget();
+    this.introRing.visible = !!t;
+    if (t) {
+      this.introRing.position.set(t.x, 0.26, t.z);
+      this.introRing.scale.setScalar(1 + Math.sin(this.elapsed * 5) * 0.1);
+    }
+  }
+
+  finishIntro() {
+    this.intro = null;
+    this.tutorialDone = true;
+    if (this.introRing) this.introRing.visible = false;
+    this.ui.tutorial(false);
+    this.save.data.seenTutorial = true;
+    this.save.save();
+  }
+
   registerWorker() {
     if (!('serviceWorker' in navigator)) return;
     // A single-file build runs from file:// (or a blob) and has nothing to cache.
@@ -640,7 +699,10 @@ class Game {
     }
     this.powerupActive = {};
     this.tutorialDone = this.save.data.seenTutorial || !this.level.tutorial;
-    this.ui.tutorial(!this.tutorialDone && this.level.tutorial);
+    this.intro = this.tutorialDone ? null : { step: 0, startSwallowed: 0, startX: this.hole.x, startZ: this.hole.z };
+    this.ui.tutorial(!this.tutorialDone, 'dragToMove');
+    if (this.intro) this.ensureIntroRing();
+    else if (this.introRing) this.introRing.visible = false;
 
     this.ui.clearFx();
     this.ui.show('hud');
@@ -855,12 +917,7 @@ class Game {
     this.updateCamera(dt);
     this.effects.update(dt);
 
-    if (this.tutorialDone === false && this.swallowed > 0) {
-      this.tutorialDone = true;
-      this.ui.tutorial(false);
-      this.save.data.seenTutorial = true;
-      this.save.save();
-    }
+    if (this.intro) this.updateIntro(dt);
 
     this.hudTimer = (this.hudTimer || 0) + dt;
     if (this.hudTimer >= 0.1) { this.hudTimer = 0; this.updateHUD(); }
