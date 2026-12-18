@@ -822,7 +822,9 @@ class Game {
     }
     if (mult > 1) this.audio.comboUp(mult);
 
-    if (o.isGoal) {
+    // The marked goal tower only finishes the level when the goal is that one
+    // building. With a counted building goal it must go through the count below.
+    if (o.isGoal && this.level.goal.type === 'building' && this.level.goal.count === 1) {
       this.goalMet = true;
     }
 

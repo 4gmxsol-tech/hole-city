@@ -220,7 +220,7 @@
       },
       "goal": {
         "type": "building",
-        "count": 18,
+        "count": 14,
         "icon": "tower",
         "label": "Swallow the tower"
       },
