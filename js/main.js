@@ -413,6 +413,8 @@ class Game {
 
   registerWorker() {
     if (!('serviceWorker' in navigator)) return;
+    // A single-file build runs from file:// (or a blob) and has nothing to cache.
+    if (location.protocol === 'file:' || location.protocol === 'blob:') return;
     navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => {});
   }
 
