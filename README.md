@@ -146,12 +146,17 @@ more fun and the game lighter to load.
 - **Growth constant k = 0.26** with class weights 1 / 3 / 8 / 22 / 70: about 3 tiny
   objects to reach Small, ~4 more for Medium, ~4 cars for Large and ~3 trucks for Huge.
   Buildings are reachable inside a 90 s level without perfect play.
-- **Building tinting:** Kenney's city kits are mostly white/grey, so each building gets a
-  pastel tint on a cloned material. That is what makes the city read as colourful as the
-  concept art.
+- **Colour:** Kenney's city kits are mostly white/grey, so each building gets a pastel
+  tint on a cloned material plus a saturated roof slab (or ridge cap on houses) and a
+  street-facing awning. Sidewalks and asphalt use small tiling canvas textures tinted per
+  district, so the ground reads as paving and tarmac rather than flat grey. A distant ring
+  of silhouette blocks fills the horizon, and the sky is a CSS gradient behind a
+  transparent canvas (no extra draw calls).
 - **No fonts, no sprite sheets, no audio files.** Icons are inline SVG, the logo is CSS,
   every sound is synthesised. Total download is about 3.4 MB of models plus the Three.js
-  module from the CDN.
+  module from the CDN. Ground textures are 160 px canvases (96 px on the low preset) and
+  awnings are skipped at low, so the visual pass adds no per-pixel cost beyond the hole
+  shader.
 - **One quality switch** (auto/high/low) instead of a graphics menu: low drops shadows
   and caps the pixel ratio, which is the difference that matters on a mid-range phone.
 
