@@ -127,6 +127,7 @@
         "speed"
       ],
       "hazards": {
+        "street": "gate",
         "rival": true,
         "police": 2,
         "barricades": 10
@@ -162,6 +163,7 @@
         "freeze"
       ],
       "hazards": {
+        "street": "clock",
         "police": 2,
         "barricades": 11
       },
@@ -233,6 +235,7 @@
         "lightning"
       ],
       "hazards": {
+        "street": "sweeper",
         "police": 3,
         "barricades": 13
       },
@@ -268,6 +271,7 @@
         "lightning"
       ],
       "hazards": {
+        "street": "splitter",
         "rival": true,
         "police": 3,
         "barricades": 14
@@ -342,6 +346,7 @@
         "compass"
       ],
       "hazards": {
+        "street": "skimmer",
         "police": 3,
         "barricades": 16
       },
@@ -407,6 +412,7 @@
         "label": "Cars"
       },
       "hazards": {
+        "street": "press",
         "police": 2,
         "barricades": 10
       },
@@ -441,6 +447,7 @@
         "label": "Swallow the towers"
       },
       "hazards": {
+        "street": "drag",
         "rival": true,
         "police": 2,
         "barricades": 11
@@ -479,6 +486,7 @@
         "label": "Objects"
       },
       "hazards": {
+        "street": "slick",
         "police": 2,
         "barricades": 11
       },
@@ -592,6 +600,7 @@
         "label": "Cars"
       },
       "hazards": {
+        "street": "gate",
         "police": 3,
         "barricades": 13
       },
@@ -629,6 +638,7 @@
         "label": "Swallow the towers"
       },
       "hazards": {
+        "street": "clock",
         "rival": true,
         "police": 3,
         "barricades": 13
@@ -667,6 +677,7 @@
         "label": "Objects"
       },
       "hazards": {
+        "street": "sweeper",
         "police": 4,
         "barricades": 14
       },
@@ -780,6 +791,7 @@
         "label": "Cars"
       },
       "hazards": {
+        "street": "splitter",
         "police": 4,
         "barricades": 15
       },
@@ -817,6 +829,7 @@
         "label": "Swallow the towers"
       },
       "hazards": {
+        "street": "skimmer",
         "rival": true,
         "police": 5,
         "barricades": 16
@@ -893,6 +906,7 @@
         "label": "Objects"
       },
       "hazards": {
+        "street": "press",
         "police": 5,
         "barricades": 17
       },
@@ -1006,6 +1020,7 @@
         "label": "Swallow the towers"
       },
       "hazards": {
+        "street": "slick",
         "rival": true,
         "police": 6,
         "barricades": 18
@@ -1044,6 +1059,7 @@
         "label": "Objects"
       },
       "hazards": {
+        "street": "drag",
         "police": 6,
         "barricades": 19
       },
@@ -1081,6 +1097,7 @@
         "label": "Objects"
       },
       "hazards": {
+        "street": "late",
         "police": 6,
         "barricades": 19
       },

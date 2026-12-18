@@ -224,8 +224,11 @@ function chooseGrabAnchor(city) {
 function chooseAnchor(city,kind) {
   const {roadX,roadZ,blockX,blockZ}=city.layout;
   const out=[];
-  for(const x of roadX.slice(1,-1))for(const z of blockZ)out.push({x,z,yaw:0});
-  for(const z of roadZ.slice(1,-1))for(const x of blockX)out.push({x,z,yaw:Math.PI/2});
+  // Road centres at block corners plus half-block steps, so a hazard can sit
+  // where the food actually is instead of only at segment centres.
+  const step=(city.layout.B||22)*0.5;
+  for(const x of roadX.slice(1,-1))for(const z of blockZ)for(const dz of [0,step,-step])out.push({x,z:z+dz,yaw:0});
+  for(const z of roadZ.slice(1,-1))for(const x of blockX)for(const dx of [0,step,-step])out.push({x:x+dx,z,yaw:Math.PI/2});
   if(kind==='late') {
     const r=city.layout.B/2-2;
     for(const x of blockX)for(const z of blockZ)for(const [dx,dz] of [[r,r],[-r,r],[r,-r],[-r,-r],[0,r],[0,-r]])out.push({x:x+dx,z:z+dz,yaw:0});
@@ -233,13 +236,17 @@ function chooseAnchor(city,kind) {
   let best;
   for(const p of out){
     const d=Math.hypot(p.x-city.startPoint.x,p.z-city.startPoint.z);
-    if(d<15||d>50)continue;
+    if(d<11||d>50)continue;
     if(city.rival&&Math.hypot(p.x-city.rival.x,p.z-city.rival.z)<18)continue;
     if(city.nearBuilding(p.x,p.z,3.7))continue;
     const congestion=city.objects.filter(o=>!o.driving&&Math.hypot(o.x-p.x,o.z-p.z)<3.8).length;
+    // Hazards are only felt if they sit where the eating actually happens.
+    const food=city.objects.filter(o=>o.category==='prop'&&o.sizeClass<=3&&Math.hypot(o.x-p.x,o.z-p.z)<7.5).length;
     const grabFood=kind==='snatcher'?city.objects.filter(o=>o.state==='idle'&&!o.driving&&o.category!=='rival'&&o.sizeClass<=3&&Math.hypot(o.x-p.x,o.z-p.z)<4.45).length:0;
     const waveFood=kind==='late'?city.objects.filter(o=>o.category==='prop'&&o.sizeClass<=2&&Math.hypot(o.x-p.x,o.z-p.z)<10.2).length:0;
-    const rank=Math.abs(d-(kind==='gate'?21:28)) + congestion*3.5 - 11*waveFood - 9*grabFood;
+    // Prefer the road the player starts on, at a distance they will actually cross.
+    const onStartRoad=Math.abs(p.x-city.startPoint.x)<.6||Math.abs(p.z-city.startPoint.z)<.6;
+    const rank=Math.abs(d-(kind==='gate'?15:17)) + congestion*3.5 - 4.2*food - 11*waveFood - 9*grabFood - (onStartRoad?7:0);
     if(!best||rank<best.rank)best={...p,rank};
   }
   return best;
