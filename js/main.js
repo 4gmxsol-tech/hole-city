@@ -4,14 +4,14 @@
    ========================================================================== */
 
 import * as THREE from 'three';
-import { Assets } from './assets.js?v=60';
-import { City, PALETTES } from './city.js?v=60';
-import { Hole } from './hole.js?v=60';
-import { Levels, TIERS, tierFor, tierIndex } from './levels.js?v=60';
-import { UI } from './ui.js?v=60';
-import { AudioEngine, vibrate } from './audio.js?v=60';
-import { Save } from './save.js?v=60';
-import { PowerUps, POWERUPS } from './powerups.js?v=60';
+import { Assets } from './assets.js?v=61';
+import { City, PALETTES } from './city.js?v=61';
+import { Hole } from './hole.js?v=61';
+import { Levels, TIERS, tierFor, tierIndex } from './levels.js?v=61';
+import { UI } from './ui.js?v=61';
+import { AudioEngine, vibrate } from './audio.js?v=61';
+import { Save } from './save.js?v=61';
+import { PowerUps, POWERUPS } from './powerups.js?v=61';
 
 const START_RADIUS = 0.65;
 const CAM_DIR = new THREE.Vector3(0.58, 1.02, 0.84).normalize();
@@ -598,6 +598,7 @@ class Game {
     this.hintShown = false;
     this.winTimer = 0;
     this.hits = 0;
+    this.hitGrace = 0;
     this.shieldUsed = false; // Second Wind is one free hit PER LEVEL
     this.policeSpawned = false;
     this.finalPushShown = false;
@@ -844,6 +845,7 @@ class Game {
     this.updateSun();
 
     if (this.shake > 0) this.shake = Math.max(0, this.shake - dt * 2.6);
+    if (this.hitGrace > 0) this.hitGrace = Math.max(0, this.hitGrace - dt);
   }
 
   updateSun() {
@@ -926,6 +928,10 @@ class Game {
   }
 
   policeHit(p) {
+    // one hit at a time: two cruisers reaching the hole on the same frame used to
+    // take two lives before the player could react
+    if (this.hitGrace > 0) return;
+    this.hitGrace = this.isEndless ? 1.3 : 1.0;
     p.hitCooldown = this.isEndless ? 6 : 3.2;
     if (this.isEndless) {
       // no clock to punish in endless, so the police take your size instead
@@ -948,7 +954,7 @@ class Game {
       vibrate(120, this.save.settings.vibration);
       this.ui.floatAt('-7%', window.innerWidth / 2, window.innerHeight * 0.42, 'gold big');
       if (this.hits >= 8) this.busted();
-      else this.ui.toast('POLICE ' + this.hits + '/8');
+      else this.ui.toast(this.ui.t('police') + ' ' + this.hits + '/8');
       return;
     }
     if (this.save.upgradeLevel('shield') > 0 && !this.shieldUsed) {
@@ -973,7 +979,7 @@ class Game {
     vibrate(120, this.save.settings.vibration);
     this.ui.floatAt('-2s', window.innerWidth / 2, window.innerHeight * 0.42, 'gold big');
     if (this.hits >= 4) this.busted();
-    else this.ui.toast(`POLICE ${this.hits}/4`);
+    else this.ui.toast(this.ui.t('police') + ' ' + this.hits + '/4');
   }
 
   busted() {

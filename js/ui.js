@@ -7,6 +7,7 @@ const TEXT = {
     tagline: 'Eat the city. Grow the hole.',
     play: 'PLAY', level: 'Level', map: 'Levels', skins: 'Skins', upgrades: 'Upgrades',
     daily: 'Daily', paused: 'Paused', resume: 'Resume', restart: 'Restart', home: 'Home',
+    police: 'POLICE',
     levelClear: 'Level clear!', coins: 'coins', score: 'Score', next: 'Next level',
     keepEating: 'Keep eating (+15s)', doubleCoins: 'Double coins (ad)',
     soClose: 'So close!', retry: 'Retry', extraTime: '+10 seconds (ad)',
@@ -30,6 +31,7 @@ const TEXT = {
     tagline: 'كُل المدينة. كبّر الحفرة.',
     play: 'العب', level: 'المرحلة', map: 'المراحل', skins: 'الأشكال', upgrades: 'الترقيات',
     daily: 'اليومي', paused: 'إيقاف مؤقت', resume: 'متابعة', restart: 'إعادة', home: 'الرئيسية',
+    police: 'شرطة',
     levelClear: 'أحسنت!', coins: 'عملة', score: 'النقاط', next: 'المرحلة التالية',
     keepEating: 'واصل الأكل (+١٥ ثانية)', doubleCoins: 'ضاعف العملات (إعلان)',
     soClose: 'قريب جداً!', retry: 'حاول مرة أخرى', extraTime: '+١٠ ثوانٍ (إعلان)',
@@ -51,8 +53,8 @@ const TEXT = {
   }
 };
 
-import { UPGRADES, SKINS, ACHIEVEMENTS } from './save.js?v=60';
-import { POWERUPS } from './powerups.js?v=60';
+import { UPGRADES, SKINS, ACHIEVEMENTS } from './save.js?v=61';
+import { POWERUPS } from './powerups.js?v=61';
 
 // Inline SVG icons: no emoji fonts, no image files, crisp at every size.
 const SVG = {
