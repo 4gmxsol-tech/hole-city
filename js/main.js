@@ -4,16 +4,16 @@
    ========================================================================== */
 
 import * as THREE from 'three';
-import { Assets } from './assets.js?v=83';
-import { City, PALETTES } from './city.js?v=83';
-import { Hole } from './hole.js?v=83';
-import { createRival, updateRival, updateRivalStolen } from './rival.js?v=83';
-import { buildStreetHazards, updateStreetHazards } from './street-hazards.js?v=83';
-import { Levels, TIERS, tierFor, tierIndex } from './levels.js?v=83';
-import { UI } from './ui.js?v=83';
-import { AudioEngine, vibrate } from './audio.js?v=83';
-import { Save } from './save.js?v=83';
-import { PowerUps, POWERUPS } from './powerups.js?v=83';
+import { Assets } from './assets.js?v=84';
+import { City, PALETTES } from './city.js?v=84';
+import { Hole } from './hole.js?v=84';
+import { createRival, updateRival, updateRivalStolen } from './rival.js?v=84';
+import { buildStreetHazards, updateStreetHazards } from './street-hazards.js?v=84';
+import { Levels, TIERS, tierFor, tierIndex } from './levels.js?v=84';
+import { UI } from './ui.js?v=84';
+import { AudioEngine, vibrate } from './audio.js?v=84';
+import { Save } from './save.js?v=84';
+import { PowerUps, POWERUPS } from './powerups.js?v=84';
 
 const START_RADIUS = 0.65;
 const RECOIL_INPUT = { x: 0, y: 0 };
@@ -1291,7 +1291,7 @@ class Game {
     if (isBest) this.save.data.best.endless = { score: this.score, wave: this.endlessWave };
     // Endless pays for the run, but not enough to buy out the whole upgrade
     // shop in one go: a good run is worth a few levels, not fifty.
-    const payout = Math.min(this.coinsEarned, 200 + Math.max(0, this.endlessWave - 1) * 60);
+    const payout = Math.min(this.coinsEarned, 1500 + Math.max(0, this.endlessWave - 1) * 1000);
     this.endlessPayout = payout;
     if (payout > 0) this.save.addCoins(payout);
     this.save.save();
@@ -1579,7 +1579,7 @@ class Game {
     // level's and would buy out the shop in a single morning. It is a bonus day,
     // not a jackpot: cap it like an endless run.
     const raw = this.coinsEarned + bonus;
-    const coins = this.isDaily ? Math.min(raw, 200) : raw;
+    const coins = this.isDaily ? Math.min(raw, 6000) : raw;
     this.save.addCoins(coins);
     if (!this.isDaily) {
       this.save.setStars(this.levelNumber, stars);
