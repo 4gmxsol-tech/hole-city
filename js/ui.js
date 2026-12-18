@@ -26,7 +26,7 @@ const TEXT = {
     pause: 'Pause', gameView: 'Hole City game view', secondsShort: 's',
     police: 'POLICE', policeCar: 'POLICE CAR!', secondWind: 'SECOND WIND', building: 'BUILDING!', soon: 'Soon', combo: 'COMBO',
     levelClear: 'Level clear!', coins: 'coins', score: 'Score', next: 'Next level',
-    keepEating: 'Keep eating (+15s)', doubleCoins: 'Double coins',
+    doubleCoins: 'Double coins',
     soClose: 'So close!', retry: 'Retry', needCoins: 'You need {n} coins for that', alreadyDoubled: 'Already doubled', extraTime: '+10 seconds · {n} coins',
     settings: 'Settings', sound: 'Sound', music: 'Music', vibration: 'Vibration',
     quality: 'Graphics', language: 'Language', reset: 'Reset progress', done: 'Done',
@@ -69,7 +69,7 @@ const TEXT = {
     pause: 'إيقاف مؤقت', gameView: 'مشهد لعبة هول سيتي', secondsShort: ' ث',
     police: 'شرطة', policeCar: 'عربة شرطة!', secondWind: 'نفس ثانٍ', building: 'مبنى!', soon: 'قريباً', combo: 'كومبو',
     levelClear: 'أحسنت!', coins: 'عملة', score: 'النقاط', next: 'المرحلة التالية',
-    keepEating: 'واصل الأكل (+15 ثانية)', doubleCoins: 'ضاعف العملات',
+    doubleCoins: 'ضاعف العملات',
     soClose: 'قريب جداً!', retry: 'حاول مرة أخرى', needCoins: 'تحتاج {n} عملة لذلك', alreadyDoubled: 'تمت المضاعفة', extraTime: '+10 ثوانٍ · {n} عملة',
     settings: 'الإعدادات', sound: 'الصوت', music: 'الموسيقى', vibration: 'الاهتزاز',
     quality: 'الرسومات', language: 'اللغة', reset: 'مسح التقدم', done: 'تم',
@@ -455,7 +455,7 @@ export class UI {
     }
     const title = document.getElementById('lose-title');
     if (title) title.textContent = customTitle || this.t('timeUp');
-    if (p) p.textContent = `${Math.min(progress, total)}/${total}`;
+    if (p) p.textContent = this.count(Math.min(progress, total), total);
     if (f) f.style.width = Math.min(100, (progress / Math.max(1, total)) * 100) + '%';
     this.show('lose');
   }

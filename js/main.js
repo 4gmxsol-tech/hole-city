@@ -664,6 +664,7 @@ class Game {
     this.maxCombo = 0;
     this.goalMet = false;
     this.keepEating = false;
+    this.winPaid = false;
     this.shake = 0;
     this.elapsed = 0;
     this.hintShown = false;
@@ -1541,6 +1542,8 @@ class Game {
 
   win() {
     if (this.state !== 'playing') return;
+    if (this.winPaid) return;              // one payout per attempt, whatever re-enters here
+    this.winPaid = true;
     this.state = 'win';
     this.updateMarker(this.hole);
     const frac = this.timeLeft / Math.max(1, this.levelTime);
@@ -1584,16 +1587,6 @@ class Game {
     this.ui.showLose({ progress: this.goalValue(), total: this.goalTotal(), revive: REVIVE_COST, coins: this.save.data.coins });
   }
 
-  keepEatingNow() {
-    if (this.state !== 'win') return;
-    this.keepEating = true;
-    this.timeLeft = 15;
-    this.goalMet = true;
-    this.state = 'playing';
-    this.ui.show('hud');
-    this.ui.toast('+15' + this.ui.t('secondsShort'));
-  }
-
   nextLevel() {
     const next = this.isDaily ? this.save.data.level : this.levelNumber + 1;
     this.startLevel(next);
@@ -1631,7 +1624,6 @@ class Game {
         else this.quitToHome();
         break;
       case 'next': this.nextLevel(); break;
-      case 'keepEating': this.keepEatingNow(); break;
       case 'doubleCoins':
         // No ads in this game: doubling is a free one-tap bonus, once per result.
         if (this.rewardDoubled) { this.ui.toast(this.ui.t('alreadyDoubled')); break; }
