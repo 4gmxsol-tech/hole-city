@@ -268,9 +268,19 @@ function tell(game, key, amount, seconds = 1.35) {
   game.rivalNoticeUntil=game.elapsed+seconds;
   game.ui.toast(game.ui.t(key).replace('{n}', amount ?? ''),Math.round(seconds*1000));
 }
-function cue(game,h,key,amount) {
+// What a hit actually costs. The clock is the only currency every level uses, so
+// each hazard takes a bite of it on top of its own trick.
+const HAZARD_TIME={gate:1.2,sweeper:2.5,clock:1.0,splitter:1.5,skimmer:0.8,late:2.0,press:1.2,slick:1.0,snatcher:1.5,drag:2.0};
+
+function cue(game,h,key,amount,seconds=1.35) {
   h.lastHit=game.elapsed;h.hits++;
-  tell(game,key,amount);
+  const cost=HAZARD_TIME[h.id]||0;
+  if(cost>0&&game.state==='playing'){
+    game.timeLeft=Math.max(0,game.timeLeft-cost);
+    const at=game.project(new THREE.Vector3(game.hole.x,1.10,game.hole.z));
+    if(at)game.ui.floatAt('\u2066\u2212'+cost.toFixed(1)+'s\u2069',at.x,at.y-40,'danger');
+  }
+  tell(game,key,amount,seconds);
   game.audio.streetHazard(h.id);
   game.shake=Math.max(game.shake,h.id==='gate'?.28:.44);
   game.effects.burst(new THREE.Vector3(game.hole.x,.6,game.hole.z),AMBER,9,4.3,3.1,.40);
@@ -470,7 +480,7 @@ function animateSlick(game,h,dt) {
   game.hazardSlick=inside;
   h.sheen.forEach((b,i)=>{b.material.opacity=.34+.30*Math.abs(Math.sin(now*1.7+i));});
   h.halo.material.opacity=inside?.30:.52;
-  if(inside&&now-h.lastHit>4.5){h.lastHit=now;h.hits++;tell(game,'hazard_slick',undefined,2.4);game.audio.streetHazard('slick');}
+  if(inside&&now-h.lastHit>4.5)cue(game,h,'hazard_slick',undefined,2.4);
 }
 function animateSnatcher(game,h,dt) {
   const p=game.hole,now=game.elapsed;
