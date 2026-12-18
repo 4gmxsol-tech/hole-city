@@ -4,16 +4,16 @@
    ========================================================================== */
 
 import * as THREE from 'three';
-import { Assets } from './assets.js?v=81';
-import { City, PALETTES } from './city.js?v=81';
-import { Hole } from './hole.js?v=81';
-import { createRival, updateRival, updateRivalStolen } from './rival.js?v=81';
-import { buildStreetHazards, updateStreetHazards } from './street-hazards.js?v=81';
-import { Levels, TIERS, tierFor, tierIndex } from './levels.js?v=81';
-import { UI } from './ui.js?v=81';
-import { AudioEngine, vibrate } from './audio.js?v=81';
-import { Save } from './save.js?v=81';
-import { PowerUps, POWERUPS } from './powerups.js?v=81';
+import { Assets } from './assets.js?v=82';
+import { City, PALETTES } from './city.js?v=82';
+import { Hole } from './hole.js?v=82';
+import { createRival, updateRival, updateRivalStolen } from './rival.js?v=82';
+import { buildStreetHazards, updateStreetHazards } from './street-hazards.js?v=82';
+import { Levels, TIERS, tierFor, tierIndex } from './levels.js?v=82';
+import { UI } from './ui.js?v=82';
+import { AudioEngine, vibrate } from './audio.js?v=82';
+import { Save } from './save.js?v=82';
+import { PowerUps, POWERUPS } from './powerups.js?v=82';
 
 const START_RADIUS = 0.65;
 const RECOIL_INPUT = { x: 0, y: 0 };
@@ -569,9 +569,9 @@ class Game {
     this.registerWorker();
   }
 
-  applyQuality() {
+  applyQuality(force) {
     const mobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
-    const q = this.save.settings.quality || 'auto';
+    const q = force || this.save.settings.quality || 'auto';
     this.quality = q === 'auto' ? (mobile ? 'low' : 'high') : q;
     const high = this.quality === 'high';
     this.renderer.shadowMap.enabled = high;
@@ -782,6 +782,7 @@ class Game {
       this.fps = Math.round(this.frames / this.fpsTime);
       this.frames = 0;
       this.fpsTime = 0;
+      this.noteFrameStats(this.fps);
     }
 
     if (this.state === 'playing') this.update(dt);
@@ -793,6 +794,25 @@ class Game {
     }
 
     this.renderer.render(this.scene, this.camera);
+  }
+
+  /**
+   * A phone we have never seen may not hold the smooth preset it was given.
+   * If play stays slow for a few seconds, drop the shadows and the pixel ratio
+   * once, tell the player, and never fight them about it again: this only ever
+   * moves down, and only when the graphics setting is still on Auto.
+   */
+  noteFrameStats(fps) {
+    if (this.state !== 'playing' || this.quality === 'low') { this.slowWindows = 0; return; }
+    if ((this.save.settings.quality || 'auto') !== 'auto') { this.slowWindows = 0; return; }
+    if (this.levelTime - this.timeLeft < 2) return;      // ignore the first seconds of a level
+    if (fps >= 42) { this.slowWindows = 0; return; }
+    this.slowWindows = (this.slowWindows || 0) + 1;
+    if (this.slowWindows < 6) return;                    // three seconds of slow frames
+    this.slowWindows = 0;
+    this.qualityDropped = true;
+    this.applyQuality('low');
+    this.ui.toast(this.ui.t('qualityDropped'), 2600);
   }
 
   updateHome(dt) {
@@ -1837,6 +1857,7 @@ game.debug = {
     return !!o;
   },
   setCoins: (n) => { game.save.data.coins = n; game.save.save(); },
+  fps: (v) => { game.noteFrameStats(v); return { quality: game.quality, dropped: !!game.qualityDropped, slowWindows: game.slowWindows || 0 }; },
   finalPush: () => {
     const t = game.finalPushTarget ? game.finalPushTarget() : null;
     return {
