@@ -22,6 +22,8 @@ const TEXT = {
     msn_swallow: 'Eat {n} things', msn_cars: 'Eat {n} cars', msn_towers: 'Swallow {n} buildings',
     msn_combo: 'Chain a x{n} combo', msn_wins: 'Clear {n} levels', finalPush: 'FINAL PUSH',
     newPowerup: 'NEW:', achievement: 'ACHIEVEMENT', achievements: 'Trophies',
+    endless: 'ENDLESS', endlessTip: 'No clock. Eat until the city is gone.', best: 'best',
+    noClock: 'no clock', wave: 'WAVE', runOver: 'RUN OVER', newBest: 'NEW BEST!',
     finale: 'The city is on the menu!', finaleGoal: 'Swallow a house'
   },
   ar: {
@@ -43,12 +45,14 @@ const TEXT = {
     msn_swallow: 'ابلع {n} شيئاً', msn_cars: 'ابلع {n} سيارة', msn_towers: 'ابلع {n} مبنى',
     msn_combo: 'سلسلة كومبو ×{n}', msn_wins: 'أكمل {n} مراحل', finalPush: 'الدفعة الأخيرة',
     newPowerup: 'جديد:', achievement: 'إنجاز', achievements: 'الجوائز',
+    endless: 'بلا نهاية', endlessTip: 'بلا وقت. كُل حتى تفرغ المدينة.', best: 'الأفضل',
+    noClock: 'بلا وقت', wave: 'الموجة', runOver: 'انتهت المحاولة', newBest: 'أفضل نتيجة!',
     finale: 'المدينة صارت على القائمة!', finaleGoal: 'ابلع بيتاً'
   }
 };
 
-import { UPGRADES, SKINS, ACHIEVEMENTS } from './save.js?v=33';
-import { POWERUPS } from './powerups.js?v=33';
+import { UPGRADES, SKINS, ACHIEVEMENTS } from './save.js?v=37';
+import { POWERUPS } from './powerups.js?v=37';
 
 // Inline SVG icons: no emoji fonts, no image files, crisp at every size.
 const SVG = {
@@ -125,6 +129,11 @@ export class UI {
     if (msn) msn.textContent = save.missionsDone() + '/' + save.missions.length;
     const ach = document.getElementById('home-achievements');
     if (ach) ach.textContent = save.achievedCount() + '/' + ACHIEVEMENTS.length;
+    const eb = document.getElementById('endless-best');
+    if (eb) {
+      const best = (save.data.best.endless && save.data.best.endless.score) || 0;
+      eb.textContent = best ? this.t('best') + ' ' + best.toLocaleString() : this.t('noClock');
+    }
     const streak = document.getElementById('home-streak');
     const sn = document.getElementById('home-streak-n');
     if (streak && sn) {

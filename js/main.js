@@ -4,14 +4,14 @@
    ========================================================================== */
 
 import * as THREE from 'three';
-import { Assets } from './assets.js?v=33';
-import { City, PALETTES } from './city.js?v=33';
-import { Hole } from './hole.js?v=33';
-import { Levels, TIERS, tierFor, tierIndex } from './levels.js?v=33';
-import { UI } from './ui.js?v=33';
-import { AudioEngine, vibrate } from './audio.js?v=33';
-import { Save } from './save.js?v=33';
-import { PowerUps, POWERUPS } from './powerups.js?v=33';
+import { Assets } from './assets.js?v=37';
+import { City, PALETTES } from './city.js?v=37';
+import { Hole } from './hole.js?v=37';
+import { Levels, TIERS, tierFor, tierIndex } from './levels.js?v=37';
+import { UI } from './ui.js?v=37';
+import { AudioEngine, vibrate } from './audio.js?v=37';
+import { Save } from './save.js?v=37';
+import { PowerUps, POWERUPS } from './powerups.js?v=37';
 
 const START_RADIUS = 0.65;
 const CAM_DIR = new THREE.Vector3(0.58, 1.02, 0.84).normalize();
@@ -538,7 +538,16 @@ class Game {
     this.audio.resume();
     this.levelNumber = n;
     this.isDaily = !!opts.daily;
-    this.level = this.isDaily ? this.levels.daily(this.save.todayKey()) : this.levels.get(n);
+    this.isEndless = !!opts.endless;
+    if (this.isEndless) {
+      this.endlessWave = opts.wave || 1;
+      // endless borrows the generator, ramped by the wave instead of the level
+      this.level = this.levels.generate(10 + this.endlessWave * 2);
+      this.level.goal = { type: 'endless', count: 0, icon: 'star', label: this.ui.t('score') };
+    } else {
+      this.endlessWave = 0;
+      this.level = this.isDaily ? this.levels.daily(this.save.todayKey()) : this.levels.get(n);
+    }
 
     if (this.city) this.city.dispose();
     this.effects.clear();
@@ -572,7 +581,7 @@ class Game {
     };
     this.barrierCount = this.city.buildBarriers(this.hole, (this.level.hazards && this.level.hazards.barricades) || 8);
 
-    this.timeLeft = (this.level.time || 70) + this.save.upgradeValue('extraTime');
+    this.timeLeft = this.isEndless ? 0 : (this.level.time || 70) + this.save.upgradeValue('extraTime');
     this.levelTime = this.timeLeft;
     this.score = 0;
     this.coinsEarned = 0;
@@ -597,6 +606,8 @@ class Game {
     this.ensureCompass(); // the last-15-seconds beacon reuses this mesh
     this.comboWindow = 2.5 + this.save.upgradeValue('combo');
     this.hudTimer = 0;
+    this.waveTotal = this.isEndless ? this.city.objects.length : 0;
+    this.wavePending = false;
     this.powerups.resetForLevel(this.level.powerups || []);
     // a power-up the player has never had is worth one line of teaching
     const seen = this.save.data.seenPowerups || (this.save.data.seenPowerups = []);
@@ -730,7 +741,7 @@ class Game {
     this.updateMarker(hole);
 
     // police arrive once the hole is worth chasing, and you can eat them later
-    if (this.levelNumber >= 3 || this.isDaily) {
+    if (this.levelNumber >= 3 || this.isDaily || this.isEndless) {
       // police arrive one at a time as the hole grows, never a swarm at small size
       const maxP = (this.level.hazards && this.level.hazards.police) || 2;
       const want = hole.radius >= 5.5 ? maxP
@@ -753,21 +764,22 @@ class Game {
     this.powerups.update(dt);
 
     // timer
-    if (!this.powerups.frozen) this.timeLeft -= dt;
-    if (this.timeLeft <= 0 && !this.goalMet) {
+    if (!this.isEndless && !this.powerups.frozen) this.timeLeft -= dt;
+    if (!this.isEndless && this.timeLeft <= 0 && !this.goalMet) {
       this.timeLeft = 0;
       this.lose();
       return;
     }
-    if (this.timeLeft <= 0 && this.goalMet) {
+    if (!this.isEndless && this.timeLeft <= 0 && this.goalMet) {
       this.timeLeft = 0;
       this.win();
       return;
     }
+    if (this.isEndless) this.checkWave();
 
     // Last 15 seconds and the goal is still short: say so once and keep a gold
     // beacon over the hole pointing at the nearest thing that closes the gap.
-    const finalPush = !this.goalMet && (this.timeLeft <= 15 || !!this.finale);
+    const finalPush = !this.isEndless && !this.goalMet && (this.timeLeft <= 15 || !!this.finale);
     if (finalPush && !this.finalPushShown) {
       this.finalPushShown = true;
       this.ui.toast(this.ui.t('finalPush'));
@@ -925,6 +937,7 @@ class Game {
 
   busted() {
     if (this.state !== 'playing') return;
+    if (this.isEndless) { this.endlessSummary(); return; }
     this.state = 'lose';
     this.save.save();
     this.audio.lose();
@@ -1035,7 +1048,9 @@ class Game {
       this.goalMet = true;
     }
 
-    if (this.level.goal.type === 'size') {
+    if (this.isEndless) {
+      // no goal: the run is the score
+    } else if (this.level.goal.type === 'size') {
       const target = TIERS[this.level.goal.tier]?.min ?? 3;
       if (this.hole.radius >= target) this.goalMet = true;
     } else if (!this.goalMet) {
@@ -1047,7 +1062,7 @@ class Game {
       if (val >= g.count) this.goalMet = true;
     }
 
-    if (this.goalMet && !this.keepEating && this.state === 'playing' && this.winTimer <= 0) {
+    if (!this.isEndless && this.goalMet && !this.keepEating && this.state === 'playing' && this.winTimer <= 0) {
       if (this.startFirstFinale()) return;
       this.winTimer = 0.9;
     }
@@ -1059,6 +1074,51 @@ class Game {
    * becomes the thing the game is actually about - swallowing a building. It is
    * the one tutorial beat that teaches by doing, and it only ever happens once.
    */
+  /** Endless: clear most of a city and the next district arrives. */
+  checkWave() {
+    if (this.wavePending) return;
+    if (!this.waveTotal) return;
+    if (this.swallowed < this.waveTotal * 0.8) return;
+    this.wavePending = true;
+    setTimeout(() => {
+      this.wavePending = false;
+      if (this.state === 'playing' && this.isEndless) this.advanceWave();
+    }, 900);
+  }
+
+  advanceWave() {
+    const keep = { score: this.score, coins: this.coinsEarned, radius: this.hole.targetRadius };
+    const next = this.endlessWave + 1;
+    this.startLevel(0, { endless: true, wave: next });
+    // the run carries on: same score, same coins, same hole
+    this.score = keep.score;
+    this.coinsEarned = keep.coins;
+    this.hole.setRadius(Math.max(keep.radius, START_RADIUS), false);
+    this.updateHUD(true);
+    this.ui.toast(this.ui.t('wave') + ' ' + next);
+    this.audio.powerup();
+  }
+
+  startEndless() {
+    this.startLevel(0, { endless: true, wave: 1 });
+    this.ui.toast(this.ui.t('endlessTip'), 2400);
+  }
+
+  /** Ends an endless run: pays what was earned and shows the score against the best. */
+  endlessSummary() {
+    if (this.state !== 'playing' && this.state !== 'paused') return;
+    const best = (this.save.data.best.endless && this.save.data.best.endless.score) || 0;
+    const isBest = this.score > best;
+    if (isBest) this.save.data.best.endless = { score: this.score, wave: this.endlessWave };
+    if (this.coinsEarned > 0) this.save.addCoins(this.coinsEarned);
+    this.save.save();
+    this.state = 'lose';
+    this.updateMarker(this.hole);
+    this.audio.lose();
+    this.ui.showLose({ progress: this.score, total: Math.max(this.score, best) || 1, title: isBest ? this.ui.t('newBest') : this.ui.t('runOver') });
+    this.ui.setHome(this.save);
+  }
+
   startFirstFinale() {
     if (this.isDaily || this.levelNumber !== 1) return false;
     if (this.finale || this.save.data.firstFinale) return false;
@@ -1180,7 +1240,7 @@ class Game {
   updateCompass(dt) {
     if (!this.compassArrow) return;
     const on = this.powerups.compassOn;
-    const push = !on && this.state === 'playing' && !this.goalMet && (this.timeLeft <= 15 || !!this.finale);
+    const push = !on && !this.isEndless && this.state === 'playing' && !this.goalMet && (this.timeLeft <= 15 || !!this.finale);
     this.compassArrow.visible = on || push;
     if (!this.compassArrow.visible) return;
     const target = on
@@ -1231,6 +1291,30 @@ class Game {
   }
 
   updateHUD(force = false) {
+    if (this.isEndless) {
+      const best = (this.save.data.best.endless && this.save.data.best.endless.score) || 0;
+      const total = Math.max(this.score, best, 1);
+      this.ui.setHUD({
+        level: '∞',
+        stars: 0,
+        time: 0,
+        goal: { type: 'points', icon: 'star', label: this.ui.t('score'), count: 0 },
+        goalValue: this.score,
+        goalTotal: total,
+        tier: tierFor(this.hole.radius).name,
+        tierProgress: 0
+      });
+      const count = document.getElementById('goal-count');
+      if (count) count.textContent = Math.floor(this.score).toLocaleString() + ' / ' + Math.max(best, 1).toLocaleString();
+      const timer = document.getElementById('timer-text');
+      if (timer) timer.textContent = 'W' + this.endlessWave;
+      const pill = document.getElementById('timer');
+      if (pill) pill.classList.remove('danger');
+      const mult = this.comboMultiplier();
+      this.ui.updateCombo(mult, this.comboTimer / this.comboWindow);
+      this.refreshPowerups();
+      return;
+    }
     const g = this.level.goal;
     const val = this.goalValue();
     const total = this.goalTotal();
@@ -1363,12 +1447,17 @@ class Game {
       case 'play':
         this.startLevel(this.save.data.level);
         break;
+      case 'endless': this.startEndless(); break;
       case 'pause': this.pause(); break;
       case 'resume': this.resume(); break;
       case 'restart':
-        this.startLevel(this.levelNumber, { daily: this.isDaily });
+        if (this.isEndless) this.startEndless();
+        else this.startLevel(this.levelNumber, { daily: this.isDaily });
         break;
-      case 'quit': this.quitToHome(); break;
+      case 'quit':
+        if (this.isEndless && (this.state === 'playing' || this.state === 'paused')) this.endlessSummary();
+        else this.quitToHome();
+        break;
       case 'next': this.nextLevel(); break;
       case 'keepEating': this.keepEatingNow(); break;
       case 'doubleCoins': this.showRewardedAd('doubleCoins', () => { this.save.addCoins(this.finalCoins || 0); this.ui.toast('+' + (this.finalCoins || 0)); }); break;
