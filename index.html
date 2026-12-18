@@ -258,7 +258,39 @@
 
   </div>
 </div>
-<script type="module" src="js/main.js?v=52"></script>
+<div id="boot-fail" hidden>
+  <p id="boot-fail-msg">This is taking longer than usual.</p>
+  <button id="boot-reload" type="button">Tap to reload</button>
+</div>
+
+<script>
+(function () {
+  var ok = false;
+  function ready() { ok = true; }
+  function fail(msg) {
+    if (ok) return;
+    var el = document.getElementById('boot-fail');
+    if (!el) return;
+    el.hidden = false;
+    var m = document.getElementById('boot-fail-msg');
+    if (m && msg) m.textContent = msg;
+  }
+  window.__hcBootOk = ready;
+  window.__hcBootFail = fail;
+  window.addEventListener('error', function (e) {
+    if (e && e.target && e.target.tagName === 'SCRIPT') fail('A game file did not load.');
+  }, true);
+  setTimeout(function () {
+    if (window.__holeCity && window.__holeCity.ready) { ready(); return; }
+    fail('The city is taking too long to load.');
+  }, 14000);
+  document.addEventListener('DOMContentLoaded', function () {
+    var b = document.getElementById('boot-reload');
+    if (b) b.addEventListener('click', function () { location.reload(); });
+  });
+})();
+</script>
+<script type="module" src="js/main.js?v=53"></script>
 <noscript><p style="color:#fff;font:16px sans-serif;padding:24px">Hole City needs JavaScript and WebGL.</p></noscript>
 </body>
 </html>
