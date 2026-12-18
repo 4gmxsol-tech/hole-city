@@ -14,7 +14,7 @@ import { Save } from './save.js';
 import { PowerUps, POWERUPS } from './powerups.js';
 
 const START_RADIUS = 0.65;
-const CAM_DIR = new THREE.Vector3(0.58, 1.18, 0.84).normalize();
+const CAM_DIR = new THREE.Vector3(0.58, 1.02, 0.84).normalize();
 
 /* -------------------------------------------------------------------------- */
 /*  Particles + debris                                                        */
@@ -529,7 +529,7 @@ class Game {
   }
 
   spanFor(r) {
-    return Math.min(104, 21 + r * 6.2);
+    return Math.min(84, 11.5 + r * 4.4);
   }
 
   // --- frame --------------------------------------------------------------
@@ -580,6 +580,7 @@ class Game {
     });
 
     city.update(dt, hole);
+    city.setHoleCarve(hole.x, hole.z, hole.radius * 0.995);
     this.powerups.update(dt);
 
     // timer

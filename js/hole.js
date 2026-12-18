@@ -59,6 +59,23 @@ const GLOW_FRAG = /* glsl */`
   }
 `;
 
+const FUNNEL_FRAG = /* glsl */`
+  uniform float uTime;
+  uniform vec3 uRim;
+  uniform vec3 uDirt;
+  varying vec2 vUv;
+  void main() {
+    float depth = 1.0 - vUv.y;              // 0 at the rim, 1 at the bottom
+    float streak = sin(vUv.x * 42.0 + depth * 9.0 - uTime * 3.2) * 0.5 + 0.5;
+    vec3 col = mix(uDirt * 0.85, vec3(0.015, 0.0, 0.04), smoothstep(0.0, 0.14, depth));
+    col += uRim * (1.0 - smoothstep(0.0, 0.22, depth)) * 0.55;
+    col += uRim * streak * smoothstep(0.04, 0.6, depth) * 0.10;
+    col *= 0.85 + 0.15 * streak;
+    gl_FragColor = vec4(col, 1.0);
+    #include <colorspace_fragment>
+  }
+`;
+
 const WARP_FRAG = /* glsl */`
   uniform float uTime;
   uniform vec3 uRim;
@@ -75,7 +92,7 @@ const WARP_FRAG = /* glsl */`
     float streak2 = sin(ang * 5.0 - log(d) * 7.0 - uTime * 2.6) * 0.5 + 0.5;
     float mixv = streak * streak2;
     vec3 col = uRim * (0.20 + 0.80 * mixv);
-    float a = band * (0.05 + 0.16 * mixv);
+    float a = band * (0.04 + 0.11 * mixv);
     gl_FragColor = vec4(col, a);
     #include <colorspace_fragment>
   }
@@ -137,12 +154,34 @@ export class Hole {
       polygonOffsetFactor: -2,
       polygonOffsetUnits: -2
     });
-    const discGeo = new THREE.CircleGeometry(1, 96);
-    discGeo.rotateX(-Math.PI / 2);
-    this.disc = new THREE.Mesh(discGeo, this.discMat);
-    this.disc.position.y = 0.045;
-    this.disc.renderOrder = 2;
-    this.group.add(this.disc);
+    // the funnel: an open cone that drops below the street. The ground shader
+    // discards a disc of ground around the hole so you actually see into it.
+    const funnelGeo = new THREE.CylinderGeometry(1.0, 0.24, 1.0, 64, 4, true);
+    funnelGeo.translate(0, -0.5, 0);
+    this.funnelMat = new THREE.ShaderMaterial({
+      uniforms: {
+        uTime: { value: 0 },
+        uRim: { value: new THREE.Color('#a855f7') },
+        uDirt: { value: new THREE.Color('#6b4a2f') }
+      },
+      vertexShader: DISC_VERT,
+      fragmentShader: FUNNEL_FRAG,
+      side: THREE.BackSide
+    });
+    this.funnel = new THREE.Mesh(funnelGeo, this.funnelMat);
+    this.funnel.scale.y = 0.9;
+    this.funnelDepth = 0.9;
+    this.funnel.position.y = 0.02;
+    this.funnel.renderOrder = 2;
+    this.group.add(this.funnel);
+
+    // dark bottom of the funnel
+    const bottomGeo = new THREE.CircleGeometry(0.26, 32);
+    bottomGeo.rotateX(-Math.PI / 2);
+    this.bottom = new THREE.Mesh(bottomGeo, new THREE.MeshBasicMaterial({ color: '#04010a' }));
+    this.bottom.position.y = -0.9;
+    this.bottom.renderOrder = 2;
+    this.group.add(this.bottom);
 
     const glowGeo = new THREE.RingGeometry(0.86, 2.25, 96);
     glowGeo.rotateX(-Math.PI / 2);
@@ -169,7 +208,7 @@ export class Hole {
       depthWrite: false
     });
     this.rim = new THREE.Mesh(rimGeo, this.rimMat);
-    this.rim.position.y = 0.06;
+    this.rim.position.y = 0.03;
     this.rim.renderOrder = 3;
     this.group.add(this.rim);
 
@@ -252,6 +291,8 @@ export class Hole {
     this.discMat.uniforms.uCore.value.set(skin.core || '#07040f');
     this.glowMat.uniforms.uRim.value.set(skin.glow || skin.rim);
     this.warpMat.uniforms.uRim.value.set(skin.rim);
+    this.funnelMat.uniforms.uRim.value.set(skin.rim);
+    this.funnelMat.uniforms.uDirt.value.set('#6b4a2f');
     this.rimMat.color.set(skin.rim);
     this.sparkMat.uniforms.uColor.value.set(skin.rim);
   }
@@ -306,6 +347,11 @@ export class Hole {
 
     this.radius += (this.targetRadius - this.radius) * Math.min(1, dt * 6);
     this.group.scale.setScalar(this.radius);
+    // keep the funnel inside the soil block: fixed world depth, never a bottomless pit
+    const depth = Math.min(3.2, this.radius * 0.9);
+    this.funnelDepth = depth;
+    this.funnel.scale.y = depth / Math.max(0.001, this.radius);
+    this.bottom.position.y = -(depth / Math.max(0.001, this.radius)) + 0.01;
     this.group.position.set(this.pos.x, 0.17, this.pos.y);
 
     const sp = Math.hypot(this.vel.x, this.vel.y);
@@ -318,11 +364,11 @@ export class Hole {
       this.group.rotation.x = THREE.MathUtils.lerp(this.group.rotation.x, 0, Math.min(1, dt * 3));
     }
 
-    this.discMat.uniforms.uTime.value = this.time;
+    this.funnelMat.uniforms.uTime.value = this.time;
     this.glowMat.uniforms.uTime.value = this.time;
     this.warpMat.uniforms.uTime.value = this.time;
     this.energy *= Math.max(0, 1 - dt * 2.2);
-    this.discMat.uniforms.uEnergy.value = this.energy + (opts.energyBoost || 0);
+    this.funnelMat.uniforms.uRim.value.set(this.skin.rim).lerp(new THREE.Color('#ffffff'), this.energy * 0.25);
 
     this.spin += dt * (0.7 + sp * 0.05);
     const arr = this.sparks.geometry.attributes.position.array;
@@ -349,6 +395,5 @@ export class Hole {
     }
 
     // keep the visual flat on the ground while tilting slightly
-    this.disc.position.y = 0.045 + Math.sin(this.time * 2) * 0.004;
   }
 }

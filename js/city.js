@@ -71,6 +71,23 @@ function hsl(hex, dl, ds = 0) {
   return new THREE.Color().setHSL(h.h, Math.max(0, Math.min(1, h.s + ds)), Math.max(0, Math.min(1, h.l + dl)));
 }
 
+// Injects a discard into any material: a disc of ground disappears around the
+// hole so the funnel underneath is visible. One distance check per fragment.
+function carve(mat, uniforms) {
+  mat.onBeforeCompile = (shader) => {
+    shader.uniforms.uHolePos = uniforms.uHolePos;
+    shader.uniforms.uHoleR = uniforms.uHoleR;
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vWPos;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\n#ifdef USE_INSTANCING\nvWPos = (modelMatrix * instanceMatrix * vec4(transformed, 1.0)).xyz;\n#else\nvWPos = (modelMatrix * vec4(transformed, 1.0)).xyz;\n#endif');
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vWPos;\nuniform vec2 uHolePos;\nuniform float uHoleR;')
+      .replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\nif (distance(vWPos.xz, uHolePos) < uHoleR) discard;');
+  };
+  mat.customProgramCacheKey = () => 'carved-ground';
+  return mat;
+}
+
 function canvasTexture(size, draw) {
   const cv = document.createElement('canvas');
   cv.width = cv.height = size;
@@ -93,6 +110,7 @@ export class City {
     this.palette = PALETTES.day;
     this.disposables = new Set();
     this.textures = new Set();
+    this.holeUniforms = { uHolePos: { value: new THREE.Vector2(0, 0) }, uHoleR: { value: 0 } };
     this.goalTower = null;
     this.driving = [];
     this.time = 0;
@@ -101,6 +119,7 @@ export class City {
 
   geo(g) { this.disposables.add(g); return g; }
   mat(m) { this.disposables.add(m); return m; }
+  carved(m) { carve(m, this.holeUniforms); this.disposables.add(m); return m; }
   tex(t) { this.textures.add(t); return t; }
 
   build(level, rng, opts = {}) {
@@ -183,18 +202,25 @@ export class City {
     const waterMat = this.mat(new THREE.MeshStandardMaterial({ color: this.palette.water, roughness: 0.28, metalness: 0.08 }));
     const water = new THREE.Mesh(this.geo(new THREE.PlaneGeometry(W + 260, W + 260)), waterMat);
     water.rotation.x = -Math.PI / 2;
-    water.position.y = -0.6;
+    water.position.y = -4.9;
     this.group.add(water);
 
-    const groundMat = this.mat(new THREE.MeshStandardMaterial({ color: this.palette.ground, roughness: 1 }));
+    // the city sits on a block of soil: the visible cross-section at the edge
+    const soilMat = this.carved(new THREE.MeshStandardMaterial({ color: '#6b4a2f', roughness: 1 }));
+    const soil = new THREE.Mesh(this.geo(new THREE.BoxGeometry(W + 12, 4.0, W + 12)), soilMat);
+    soil.position.y = -2.6;
+    soil.receiveShadow = true;
+    this.group.add(soil);
+
+    const groundMat = this.carved(new THREE.MeshStandardMaterial({ color: this.palette.ground, roughness: 1 }));
     const ground = new THREE.Mesh(this.geo(new THREE.BoxGeometry(W + 12, 0.6, W + 12)), groundMat);
     ground.position.y = -0.3;
     ground.receiveShadow = true;
     this.group.add(ground);
 
     // --- roads -------------------------------------------------------------
-    const roadMatV = this.mat(new THREE.MeshStandardMaterial({ color: this.palette.road, map: asphaltV, roughness: 0.95 }));
-    const roadMatH = this.mat(new THREE.MeshStandardMaterial({ color: this.palette.road, map: asphaltH, roughness: 0.95 }));
+    const roadMatV = this.carved(new THREE.MeshStandardMaterial({ color: this.palette.road, map: asphaltV, roughness: 0.95 }));
+    const roadMatH = this.carved(new THREE.MeshStandardMaterial({ color: this.palette.road, map: asphaltH, roughness: 0.95 }));
     const roadGeoV = this.geo(new THREE.BoxGeometry(R, 0.1, W));
     const roadGeoH = this.geo(new THREE.BoxGeometry(W, 0.1, R));
     for (const x of roadX) {
@@ -211,7 +237,7 @@ export class City {
     }
 
     // kerb strips give the asphalt a crisp edge
-    const curbMat = this.mat(new THREE.MeshStandardMaterial({ color: this.palette.curb, roughness: 0.95 }));
+    const curbMat = this.carved(new THREE.MeshStandardMaterial({ color: this.palette.curb, roughness: 0.95 }));
     const curbGeoV = this.geo(new THREE.BoxGeometry(0.35, 0.16, W));
     const curbGeoH = this.geo(new THREE.BoxGeometry(W, 0.16, 0.35));
     for (const x of roadX) {
@@ -230,7 +256,7 @@ export class City {
     }
 
     // lane dashes
-    const dashMat = this.mat(new THREE.MeshStandardMaterial({ color: this.palette.line, roughness: 0.9 }));
+    const dashMat = this.carved(new THREE.MeshStandardMaterial({ color: this.palette.line, roughness: 0.9 }));
     const dashGeo = this.geo(new THREE.BoxGeometry(0.34, 0.04, 1.7));
     const dashPositions = [];
     const step = 5.2;
@@ -261,7 +287,7 @@ export class City {
     this.group.add(dashes);
 
     // crosswalks
-    const cwMat = this.mat(new THREE.MeshStandardMaterial({ color: this.palette.line, roughness: 0.9 }));
+    const cwMat = this.carved(new THREE.MeshStandardMaterial({ color: this.palette.line, roughness: 0.9 }));
     const cwGeo = this.geo(new THREE.BoxGeometry(0.52, 0.04, 2.6));
     const cw = [];
     for (const x of roadX) {
@@ -294,8 +320,8 @@ export class City {
 
     const walkGeo = this.geo(new THREE.BoxGeometry(B + 0.8, 0.14, B + 0.8));
     const grassGeo = this.geo(new THREE.BoxGeometry(B - 1.6, 0.05, B - 1.6));
-    const grassMat = this.mat(new THREE.MeshStandardMaterial({ color: this.palette.grass, roughness: 1 }));
-    const walkMats = [0, 1, 2].map((k) => this.mat(new THREE.MeshStandardMaterial({
+    const grassMat = this.carved(new THREE.MeshStandardMaterial({ color: this.palette.grass, roughness: 1 }));
+    const walkMats = [0, 1, 2].map((k) => this.carved(new THREE.MeshStandardMaterial({
       color: k === 0 ? this.palette.paving : k === 1 ? this.palette.pavingAlt : hsl(this.palette.paving, -0.05, 0.03),
       map: pavingTex,
       roughness: 1
@@ -520,10 +546,10 @@ export class City {
     const roofColor = ROOF_COLORS[Math.floor(rng() * ROOF_COLORS.length)];
 
     if (entry.category === 'building') {
-      const roofGeo = this.geo(new THREE.BoxGeometry(f * 0.86, 0.45, f * 0.86));
+      const roofGeo = this.geo(new THREE.BoxGeometry(f * 0.72, 0.4, f * 0.72));
       const roofMat = this.mat(new THREE.MeshStandardMaterial({ color: roofColor, roughness: 0.85, flatShading: true }));
       const roof = new THREE.Mesh(roofGeo, roofMat);
-      roof.position.y = h - 0.12;
+      roof.position.y = h - 0.45;
       roof.castShadow = false;
       obj.group.add(roof);
 
@@ -537,13 +563,6 @@ export class City {
         awning.castShadow = false;
         obj.group.add(awning);
       }
-    } else if (entry.category === 'house') {
-      // coloured ridge cap on pitched roofs reads as a painted roof from above
-      const capGeo = this.geo(new THREE.BoxGeometry(f * 0.5, 0.35, f * 0.5));
-      const capMat = this.mat(new THREE.MeshStandardMaterial({ color: roofColor, roughness: 0.85, flatShading: true }));
-      const cap = new THREE.Mesh(capGeo, capMat);
-      cap.position.y = h - 0.15;
-      obj.group.add(cap);
     }
   }
 
@@ -637,6 +656,11 @@ export class City {
       this.goalRing.material.opacity = 0.55 + Math.sin(this.time * 3) * 0.25;
       this.goalRing.scale.setScalar(1 + Math.sin(this.time * 2.4) * 0.04);
     }
+  }
+
+  setHoleCarve(x, z, r) {
+    this.holeUniforms.uHolePos.value.set(x, z);
+    this.holeUniforms.uHoleR.value = r;
   }
 
   nearest(x, z, filter) {
