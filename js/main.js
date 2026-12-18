@@ -4,16 +4,16 @@
    ========================================================================== */
 
 import * as THREE from 'three';
-import { Assets } from './assets.js?v=84';
-import { City, PALETTES } from './city.js?v=84';
-import { Hole } from './hole.js?v=84';
-import { createRival, updateRival, updateRivalStolen } from './rival.js?v=84';
-import { buildStreetHazards, updateStreetHazards } from './street-hazards.js?v=84';
-import { Levels, TIERS, tierFor, tierIndex } from './levels.js?v=84';
-import { UI } from './ui.js?v=84';
-import { AudioEngine, vibrate } from './audio.js?v=84';
-import { Save } from './save.js?v=84';
-import { PowerUps, POWERUPS } from './powerups.js?v=84';
+import { Assets } from './assets.js?v=85';
+import { City, PALETTES } from './city.js?v=85';
+import { Hole } from './hole.js?v=85';
+import { createRival, updateRival, updateRivalStolen } from './rival.js?v=85';
+import { buildStreetHazards, updateStreetHazards } from './street-hazards.js?v=85';
+import { Levels, TIERS, tierFor, tierIndex } from './levels.js?v=85';
+import { UI } from './ui.js?v=85';
+import { AudioEngine, vibrate } from './audio.js?v=85';
+import { Save } from './save.js?v=85';
+import { PowerUps, POWERUPS } from './powerups.js?v=85';
 
 const START_RADIUS = 0.65;
 const RECOIL_INPUT = { x: 0, y: 0 };
@@ -1579,7 +1579,12 @@ class Game {
     // level's and would buy out the shop in a single morning. It is a bonus day,
     // not a jackpot: cap it like an endless run.
     const raw = this.coinsEarned + bonus;
-    const coins = this.isDaily ? Math.min(raw, 6000) : raw;
+    // A cleared level pays a quarter on a replay. Payout scales with how much the
+    // city holds, so without this the fastest way to buy the shop is to farm the
+    // easiest level over and over instead of playing the campaign.
+    const replay = !this.isDaily && this.save.levelStars(this.levelNumber) > 0;
+    const replayPay = Math.round(this.coinsEarned * 0.25) + bonus;
+    const coins = this.isDaily ? Math.min(raw, 6000) : replay ? replayPay : raw;
     this.save.addCoins(coins);
     if (!this.isDaily) {
       this.save.setStars(this.levelNumber, stars);
@@ -1588,8 +1593,8 @@ class Game {
       this.save.completeDaily(this.score);
     }
     this.save.data.totalSwallows += this.swallowed;
-    this.save.noteTotals({ win: 1 });
-    const won = this.save.bumpMission('wins', 1);
+    this.save.noteTotals({ win: replay ? 0 : 1 });
+    const won = replay ? [] : this.save.bumpMission('wins', 1);
     this.save.save();
     this.audio.win();
     vibrate([20, 40, 30], this.save.settings.vibration);
@@ -1599,6 +1604,7 @@ class Game {
     else if (stars === 2) next = this.ui.t('starNextCombo');
     else next = this.ui.t('allStars');
     this.ui.showWin({ stars, coins, score: this.score, next });
+    if (replay) this.ui.toast(this.ui.t('replayPay'), 2200);
     if (won.length) this.onMissionsDone(won);
     this.checkAchievements();
     this.finalStars = stars;

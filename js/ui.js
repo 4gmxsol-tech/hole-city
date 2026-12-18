@@ -27,7 +27,7 @@ const TEXT = {
     police: 'POLICE', policeCar: 'POLICE CAR!', secondWind: 'SECOND WIND', building: 'BUILDING!', soon: 'Soon', combo: 'COMBO',
     levelClear: 'Level clear!', coins: 'coins', score: 'Score', next: 'Next level',
     doubleCoins: 'Double coins',
-    soClose: 'So close!', retry: 'Retry', qualityDropped: 'Graphics lowered to keep the game smooth', needCoins: 'You need {n} coins for that', alreadyDoubled: 'Already doubled', extraTime: '+10 seconds · {n} coins',
+    soClose: 'So close!', retry: 'Retry', qualityDropped: 'Graphics lowered to keep the game smooth', replayPay: 'Replay: a quarter of the coins', needCoins: 'You need {n} coins for that', alreadyDoubled: 'Already doubled', extraTime: '+10 seconds · {n} coins',
     settings: 'Settings', sound: 'Sound', music: 'Music', vibration: 'Vibration',
     quality: 'Graphics', language: 'Language', reset: 'Reset progress', done: 'Done',
     dragToMove: 'Drag to move', introEat: 'Eat the cones', introCars: 'You grew: now eat a car', dayStreak: 'day streak', playDaily: "Play today's city",
@@ -70,7 +70,7 @@ const TEXT = {
     police: 'شرطة', policeCar: 'عربة شرطة!', secondWind: 'نفس ثانٍ', building: 'مبنى!', soon: 'قريباً', combo: 'كومبو',
     levelClear: 'أحسنت!', coins: 'عملة', score: 'النقاط', next: 'المرحلة التالية',
     doubleCoins: 'ضاعف العملات',
-    soClose: 'قريب جداً!', retry: 'حاول مرة أخرى', qualityDropped: 'خفّضنا الرسومات ليبقى اللعب سلساً', needCoins: 'تحتاج {n} عملة لذلك', alreadyDoubled: 'تمت المضاعفة', extraTime: '+10 ثوانٍ · {n} عملة',
+    soClose: 'قريب جداً!', retry: 'حاول مرة أخرى', qualityDropped: 'خفّضنا الرسومات ليبقى اللعب سلساً', replayPay: 'إعادة: ربع العملات فقط', needCoins: 'تحتاج {n} عملة لذلك', alreadyDoubled: 'تمت المضاعفة', extraTime: '+10 ثوانٍ · {n} عملة',
     settings: 'الإعدادات', sound: 'الصوت', music: 'الموسيقى', vibration: 'الاهتزاز',
     quality: 'الرسومات', language: 'اللغة', reset: 'مسح التقدم', done: 'تم',
     dragToMove: 'اسحب للتحرك', introEat: 'كل الأقماع', introCars: 'كبرت: كل عربية الآن', dayStreak: 'يوم متتالي', playDaily: 'العب مدينة اليوم',
@@ -128,8 +128,8 @@ const AR_NAMES = {
   }
 };
 
-import { UPGRADES, SKINS, ACHIEVEMENTS } from './save.js?v=84';
-import { POWERUPS } from './powerups.js?v=84';
+import { UPGRADES, SKINS, ACHIEVEMENTS } from './save.js?v=85';
+import { POWERUPS } from './powerups.js?v=85';
 
 // Inline SVG icons: no emoji fonts, no image files, crisp at every size.
 const SVG = {
