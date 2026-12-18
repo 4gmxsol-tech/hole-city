@@ -79,7 +79,10 @@ const DEFAULT_DATA = () => ({
   best: {},
   upgrades: { startSize: 0, speed: 0, magnet: 0, extraTime: 0, combo: 0, shield: 0, reach: 0 },
   skins: { owned: ['classic'], equipped: 'classic' },
-  settings: { sound: true, music: true, vibration: true, lang: 'en', quality: 'auto' },
+  // A new player should not have to find the settings to read the game: the
+  // device's own language picks the first one, and Arabic is the default for an
+  // Arabic phone rather than an English game they have to translate.
+  settings: { sound: true, music: true, vibration: true, quality: 'auto', lang: (typeof navigator !== 'undefined' && /^ar/i.test(navigator.language || '')) ? 'ar' : 'en' },
   daily: { lastDate: '', streak: 0, best: 0 },
   missions: { date: '', list: [] },
   seenTutorial: false,
