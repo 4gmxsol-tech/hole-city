@@ -128,8 +128,8 @@ const AR_NAMES = {
   }
 };
 
-import { UPGRADES, SKINS, ACHIEVEMENTS } from './save.js?v=92';
-import { POWERUPS } from './powerups.js?v=92';
+import { UPGRADES, SKINS, ACHIEVEMENTS } from './save.js?v=93';
+import { POWERUPS } from './powerups.js?v=93';
 
 // Inline SVG icons: no emoji fonts, no image files, crisp at every size.
 const SVG = {
@@ -625,6 +625,7 @@ export class UI {
     const q = document.querySelector('[data-toggle="quality"] b');
     if (q) q.textContent = settings.quality === 'low' ? this.t('qLow') : settings.quality === 'high' ? this.t('qHigh') : this.t('autoQ');
     const l = document.querySelector('[data-toggle="lang"] b');
-    if (l) l.textContent = settings.lang === 'ar' ? 'AR' : 'EN';
+    // the button shows the language it switches TO, so it is never ambiguous
+    if (l) l.textContent = settings.lang === 'ar' ? 'EN' : 'AR';
   }
 }
