@@ -51,8 +51,8 @@ const TEXT = {
   }
 };
 
-import { UPGRADES, SKINS, ACHIEVEMENTS } from './save.js?v=38';
-import { POWERUPS } from './powerups.js?v=38';
+import { UPGRADES, SKINS, ACHIEVEMENTS } from './save.js?v=45';
+import { POWERUPS } from './powerups.js?v=45';
 
 // Inline SVG icons: no emoji fonts, no image files, crisp at every size.
 const SVG = {

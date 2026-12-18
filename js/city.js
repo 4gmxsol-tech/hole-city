@@ -790,7 +790,7 @@ export class City {
   }
 
   /** Police units spawn from the edges once the hole is worth chasing. */
-  spawnPolice(count, hole) {
+  spawnPolice(count, hole, speed = 7.2) {
     const entry = this.assets.get('police');
     if (!entry) return 0;
     const W = this.layout.W;
@@ -801,7 +801,7 @@ export class City {
       const obj = this.addObject(entry, x, z, 0, { y: 0.11 });
       if (!obj) continue;
       obj.isPolice = true;
-      obj.speed = 7.2;
+      obj.speed = speed;
       obj.hitCooldown = 0;
       obj.group.userData.police = true;
       this.police.push(obj);

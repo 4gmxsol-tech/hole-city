@@ -4,14 +4,14 @@
    ========================================================================== */
 
 import * as THREE from 'three';
-import { Assets } from './assets.js?v=38';
-import { City, PALETTES } from './city.js?v=38';
-import { Hole } from './hole.js?v=38';
-import { Levels, TIERS, tierFor, tierIndex } from './levels.js?v=38';
-import { UI } from './ui.js?v=38';
-import { AudioEngine, vibrate } from './audio.js?v=38';
-import { Save } from './save.js?v=38';
-import { PowerUps, POWERUPS } from './powerups.js?v=38';
+import { Assets } from './assets.js?v=45';
+import { City, PALETTES } from './city.js?v=45';
+import { Hole } from './hole.js?v=45';
+import { Levels, TIERS, tierFor, tierIndex } from './levels.js?v=45';
+import { UI } from './ui.js?v=45';
+import { AudioEngine, vibrate } from './audio.js?v=45';
+import { Save } from './save.js?v=45';
+import { PowerUps, POWERUPS } from './powerups.js?v=45';
 
 const START_RADIUS = 0.65;
 const CAM_DIR = new THREE.Vector3(0.58, 1.02, 0.84).normalize();
@@ -607,7 +607,7 @@ class Game {
     this.comboWindow = 2.5 + this.save.upgradeValue('combo');
     this.hudTimer = 0;
     this.waveTotal = this.isEndless ? this.city.objects.length : 0;
-    this.wavePending = false;
+    this.waveTimer = 0;
     this.powerups.resetForLevel(this.level.powerups || []);
     // a power-up the player has never had is worth one line of teaching
     const seen = this.save.data.seenPowerups || (this.save.data.seenPowerups = []);
@@ -743,12 +743,20 @@ class Game {
     // police arrive once the hole is worth chasing, and you can eat them later
     if (this.levelNumber >= 3 || this.isDaily || this.isEndless) {
       // police arrive one at a time as the hole grows, never a swarm at small size
-      const maxP = (this.level.hazards && this.level.hazards.police) || 2;
-      const want = hole.radius >= 5.5 ? maxP
-        : hole.radius >= 3.6 ? Math.min(maxP, 2)
-          : hole.radius >= 2.6 ? 1 : 0;
-      if (city.police.length < want) {
-        const n = city.spawnPolice(want - city.police.length, hole);
+      const maxP = this.isEndless
+        ? Math.min(4, 1 + Math.floor(this.endlessWave / 3))
+        : ((this.level.hazards && this.level.hazards.police) || 2);
+      // endless wave 1 is a clean warm-up: the police start with wave 2
+      const armed = !this.isEndless || this.endlessWave >= 2;
+      const want = !armed ? 0
+        : hole.radius >= 5.5 ? maxP
+          : hole.radius >= 3.6 ? Math.min(maxP, this.isEndless ? 1 : 2)
+            : hole.radius >= 2.6 && !this.isEndless ? 1 : 0;
+      // in endless they are replaced when eaten, and they keep getting quicker
+      const alive = this.isEndless ? city.police.filter((p) => p.state === 'idle').length : city.police.length;
+      const speed = this.isEndless ? 7.2 + this.endlessWave * 0.3 : 7.2;
+      if (alive < want) {
+        const n = city.spawnPolice(want - alive, hole, speed);
         if (n && !this.policeSpawned) {
           this.policeSpawned = true;
           this.ui.toast('POLICE!');
@@ -775,7 +783,7 @@ class Game {
       this.win();
       return;
     }
-    if (this.isEndless) this.checkWave();
+    if (this.isEndless) this.checkWave(dt);
 
     // Last 15 seconds and the goal is still short: say so once and keep a gold
     // beacon over the hole pointing at the nearest thing that closes the gap.
@@ -899,7 +907,8 @@ class Game {
       if (p.state !== 'idle') continue;
       const d = Math.hypot(p.x - this.hole.x, p.z - this.hole.z);
       if (d > this.hole.radius * 0.95 + p.radius * 0.55) continue;
-      if (this.hole.radius >= 4.2) {
+      // in endless the cruisers are never on the menu: they are the pressure
+      if (!this.isEndless && this.hole.radius >= 4.2) {
         this.swallow(p);
         this.ui.toast('POLICE CAR!');
       } else if (p.hitCooldown <= 0) {
@@ -909,7 +918,31 @@ class Game {
   }
 
   policeHit(p) {
-    p.hitCooldown = 3.2;
+    p.hitCooldown = this.isEndless ? 6 : 3.2;
+    if (this.isEndless) {
+      // no clock to punish in endless, so the police take your size instead
+      const dx0 = this.hole.x - p.x;
+      const dz0 = this.hole.z - p.z;
+      const d0 = Math.hypot(dx0, dz0) || 1;
+      this.hole.pos.x += (dx0 / d0) * 2.4;
+      this.hole.pos.y += (dz0 / d0) * 2.4;
+      this.hole.vel.set((dx0 / d0) * 8, (dz0 / d0) * 8);
+      this.hole.setRadius(Math.max(START_RADIUS, this.hole.radius * 0.96), true);
+      // the cruiser backs off after a hit, so one car can never glue itself to
+      // the hole and end a run in eight straight seconds
+      const bx = Math.max(this.city.bounds.minX + 3, Math.min(this.city.bounds.maxX - 3, p.x - (dx0 / d0) * 34));
+      const bz = Math.max(this.city.bounds.minZ + 3, Math.min(this.city.bounds.maxZ - 3, p.z - (dz0 / d0) * 34));
+      p.x = bx; p.z = bz;
+      p.group.position.set(bx, 0.11, bz);
+      this.hits = (this.hits || 0) + 1;
+      this.shake = 1.2;
+      this.audio.zap();
+      vibrate(120, this.save.settings.vibration);
+      this.ui.floatAt('-7%', window.innerWidth / 2, window.innerHeight * 0.42, 'gold big');
+      if (this.hits >= 8) this.busted();
+      else this.ui.toast('POLICE ' + this.hits + '/8');
+      return;
+    }
     if (this.save.upgradeLevel('shield') > 0 && !this.shieldUsed) {
       this.shieldUsed = true;
       this.hole.setRadius(this.hole.targetRadius, false);
@@ -1075,15 +1108,14 @@ class Game {
    * the one tutorial beat that teaches by doing, and it only ever happens once.
    */
   /** Endless: clear most of a city and the next district arrives. */
-  checkWave() {
-    if (this.wavePending) return;
+  checkWave(dt) {
     if (!this.waveTotal) return;
-    if (this.swallowed < this.waveTotal * 0.8) return;
-    this.wavePending = true;
-    setTimeout(() => {
-      this.wavePending = false;
-      if (this.state === 'playing' && this.isEndless) this.advanceWave();
-    }, 900);
+    if (this.waveTimer > 0) {
+      this.waveTimer -= dt;
+      if (this.waveTimer <= 0) this.advanceWave();
+      return;
+    }
+    if (this.swallowed >= this.waveTotal * 0.65) this.waveTimer = 0.9;
   }
 
   advanceWave() {
@@ -1647,7 +1679,7 @@ game.debug = {
         for (const pc of game.city.police) {
           if (pc.state !== 'idle') continue;
           const d = Math.hypot(pc.x - h.x, pc.z - h.z) || 1;
-          if (d < 7 && h.radius < 4.2) { ax -= ((pc.x - h.x) / d) * 14; az -= ((pc.z - h.z) / d) * 14; }
+          if (d < 7 && h.radius < (game.isEndless ? 10 : 4.2)) { ax -= ((pc.x - h.x) / d) * 14; az -= ((pc.z - h.z) / d) * 14; }
         }
         for (const b of game.city.barriers) {
           if (b.state !== 'idle' || h.radius >= b.req) continue;
