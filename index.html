@@ -19,7 +19,7 @@
 </head>
 <body>
 <div id="app">
-  <canvas id="scene" aria-label="Hole City game view"></canvas>
+  <canvas id="scene" data-i18n-aria="gameView" aria-label="Hole City game view"></canvas>
 
   <div id="fx" aria-hidden="true"></div>
 
@@ -87,7 +87,7 @@
           <span class="stars" id="hud-stars"></span>
         </div>
         <div class="pill timer" id="timer"><span class="ic">◷</span><b id="timer-text">1:00</b></div>
-        <button class="icon-btn pause" data-act="pause" aria-label="Pause">❚❚</button>
+        <button class="icon-btn pause" data-act="pause" data-i18n-aria="pause" aria-label="Pause">❚❚</button>
       </div>
 
       <div class="goal-wrap">
@@ -294,7 +294,7 @@
   });
 })();
 </script>
-<script type="module" src="js/main.js?v=73"></script>
+<script type="module" src="js/main.js?v=74"></script>
 <noscript><p style="color:#fff;font:16px sans-serif;padding:24px">Hole City needs JavaScript and WebGL.</p></noscript>
 </body>
 </html>

@@ -4,14 +4,14 @@
    ========================================================================== */
 
 import * as THREE from 'three';
-import { Assets } from './assets.js?v=73';
-import { City, PALETTES } from './city.js?v=73';
-import { Hole } from './hole.js?v=73';
-import { Levels, TIERS, tierFor, tierIndex } from './levels.js?v=73';
-import { UI } from './ui.js?v=73';
-import { AudioEngine, vibrate } from './audio.js?v=73';
-import { Save } from './save.js?v=73';
-import { PowerUps, POWERUPS } from './powerups.js?v=73';
+import { Assets } from './assets.js?v=74';
+import { City, PALETTES } from './city.js?v=74';
+import { Hole } from './hole.js?v=74';
+import { Levels, TIERS, tierFor, tierIndex } from './levels.js?v=74';
+import { UI } from './ui.js?v=74';
+import { AudioEngine, vibrate } from './audio.js?v=74';
+import { Save } from './save.js?v=74';
+import { PowerUps, POWERUPS } from './powerups.js?v=74';
 
 const START_RADIUS = 0.65;
 const CAM_DIR = new THREE.Vector3(0.58, 1.02, 0.84).normalize();
@@ -620,7 +620,10 @@ class Game {
       const first = fresh[0];
       setTimeout(() => {
         if (this.state !== 'playing') return;
-        this.ui.toast(this.ui.t('newPowerup') + ' ' + POWERUPS[first].name + ' - ' + POWERUPS[first].desc, 3400);
+        const def = POWERUPS[first];
+        const name = this.ui.name('powerup', first, def.name);
+        const help = this.ui.name('powerupHelp', first, def.desc);
+        this.ui.toast(`${this.ui.t('newPowerup')} ${name} · ${help}`, 3400);
       }, 1400);
     }
     this.powerupActive = {};
@@ -980,7 +983,7 @@ class Game {
     this.shake = 1.3;
     this.audio.zap();
     vibrate(120, this.save.settings.vibration);
-    this.ui.floatAt('-2s', window.innerWidth / 2, window.innerHeight * 0.42, 'gold big');
+    this.ui.floatAt('−2' + this.ui.t('secondsShort'), window.innerWidth / 2, window.innerHeight * 0.42, 'gold big');
     if (this.hits >= 4) this.busted();
     else this.ui.toast(this.ui.t('police') + ' ' + this.hits + '/4');
   }
@@ -1010,11 +1013,11 @@ class Game {
     const fresh = this.save.checkAchievements();
     if (!fresh.length) return;
     for (const a of fresh) {
-      this.ui.floatAt(this.ui.t('achievement') + ' ' + a.name, window.innerWidth / 2, window.innerHeight * 0.3, 'gold big');
+      this.ui.floatAt(this.ui.t('achievement') + ' ' + this.ui.pair('trophy', a.id, a.name, a.desc)[0], window.innerWidth / 2, window.innerHeight * 0.3, 'gold big');
     }
     this.audio.chime();
     vibrate([20, 40, 20], this.save.settings.vibration);
-    this.ui.toast(this.ui.t('achievement') + ': ' + fresh[0].name + ' +' + fresh[0].reward, 2600);
+    this.ui.toast(this.ui.t('achievement') + ': ' + this.ui.pair('trophy', fresh[0].id, fresh[0].name, fresh[0].desc)[0] + ' +' + fresh[0].reward, 2600);
     this.ui.setHome(this.save);
   }
 
@@ -1069,9 +1072,9 @@ class Game {
     if (scr) {
       this.ui.floatAt(`+${points}`, scr.x, scr.y, mult > 1 ? 'gold' : '');
       if (mult > 1 && this.combo === 3) {
-        this.ui.floatAt(`${this.ui.t('combo')} ×${mult}`, scr.x, scr.y - 34, 'purple big');
+        this.ui.floatAt(this.ui.comboLabel(mult), scr.x, scr.y - 34, 'purple big');
       } else if (mult > 1 && this.combo % 3 === 0) {
-        this.ui.floatAt(`x${mult}`, scr.x + 40, scr.y - 18, 'purple');
+        this.ui.floatAt(`×${mult}`, scr.x + 40, scr.y - 18, 'purple');
       }
     }
 
@@ -1479,7 +1482,7 @@ class Game {
     this.goalMet = true;
     this.state = 'playing';
     this.ui.show('hud');
-    this.ui.toast('+15s');
+    this.ui.toast('+15' + this.ui.t('secondsShort'));
   }
 
   nextLevel() {

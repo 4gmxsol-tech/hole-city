@@ -7,6 +7,7 @@ const TEXT = {
     tagline: 'Eat the city. Grow the hole.',
     play: 'PLAY', level: 'Level', map: 'Levels', skins: 'Skins', upgrades: 'Upgrades',
     daily: 'Daily', paused: 'Paused', resume: 'Resume', restart: 'Restart', home: 'Home',
+    pause: 'Pause', gameView: 'Hole City game view', secondsShort: 's',
     police: 'POLICE', policeCar: 'POLICE CAR!', secondWind: 'SECOND WIND', building: 'BUILDING!', soon: 'Soon', combo: 'COMBO',
     levelClear: 'Level clear!', coins: 'coins', score: 'Score', next: 'Next level',
     keepEating: 'Keep eating (+15s)', doubleCoins: 'Double coins (ad)',
@@ -35,6 +36,7 @@ const TEXT = {
     tagline: 'كُل المدينة. كبّر الحفرة.',
     play: 'العب', level: 'المرحلة', map: 'المراحل', skins: 'الأشكال', upgrades: 'الترقيات',
     daily: 'اليومي', paused: 'إيقاف مؤقت', resume: 'متابعة', restart: 'إعادة', home: 'الرئيسية',
+    pause: 'إيقاف مؤقت', gameView: 'مشهد لعبة هول سيتي', secondsShort: ' ث',
     police: 'شرطة', policeCar: 'عربة شرطة!', secondWind: 'نفس ثانٍ', building: 'مبنى!', soon: 'قريباً', combo: 'كومبو',
     levelClear: 'أحسنت!', coins: 'عملة', score: 'النقاط', next: 'المرحلة التالية',
     keepEating: 'واصل الأكل (+15 ثانية)', doubleCoins: 'ضاعف العملات (إعلان)',
@@ -71,6 +73,11 @@ const AR_NAMES = {
   tier: { Tiny: 'صغير', Small: 'صغير', Medium: 'متوسط', Large: 'كبير', Huge: 'ضخم', 'City Eater': 'آكل المدينة' },
   daily: { standard: 'مدينة عادية', police: 'شرطة مضاعفة', clock: 'وقت قصير', heavy: 'مدينة كثيفة' },
   powerup: { magnet: 'مغناطيس', speed: 'سرعة', freeze: 'تجميد الوقت', lightning: 'برق', compass: 'بوصلة' },
+  powerupHelp: {
+    magnet: 'يسحب الأشياء القريبة إلى الحفرة.', speed: 'يزيد سرعة الحركة لبضع ثوانٍ.',
+    freeze: 'يوقف العدّ التنازلي مؤقتاً.', lightning: 'يبتلع الأشياء الصغيرة القريبة دفعة واحدة.',
+    compass: 'تدلّك على أقرب شيء يقرّبك من الهدف.'
+  },
   upgrade: {
     startSize: ['حجم البداية', 'ابدأ كل مرحلة بحفرة أكبر.'],
     speed: ['سرعة الحركة', 'تحرك في المدينة أسرع.'],
@@ -91,8 +98,8 @@ const AR_NAMES = {
   }
 };
 
-import { UPGRADES, SKINS, ACHIEVEMENTS } from './save.js?v=73';
-import { POWERUPS } from './powerups.js?v=73';
+import { UPGRADES, SKINS, ACHIEVEMENTS } from './save.js?v=74';
+import { POWERUPS } from './powerups.js?v=74';
 
 // Inline SVG icons: no emoji fonts, no image files, crisp at every size.
 const SVG = {
@@ -132,6 +139,9 @@ export class UI {
       const k = el.dataset.i18n;
       const v = this.t(k);
       if (v) el.textContent = v;
+    });
+    document.querySelectorAll('[data-i18n-aria]').forEach((el) => {
+      el.setAttribute('aria-label', this.t(el.dataset.i18nAria));
     });
   }
 
@@ -247,6 +257,10 @@ export class UI {
     if (wrap) wrap.classList.toggle('final', !!on);
   }
 
+  comboLabel(mult) {
+    return `${this.t('combo')} ${this.lang === 'ar' ? `\u2066×${mult}\u2069` : `×${mult}`}`;
+  }
+
   updateCombo(mult, pct) {
     const wrap = document.getElementById('combo-wrap');
     const text = document.getElementById('combo-text');
@@ -254,7 +268,7 @@ export class UI {
     if (!wrap) return;
     if (mult > 1 && pct > 0) {
       wrap.classList.add('on');
-      text.textContent = `COMBO x${mult}`;
+      text.textContent = this.comboLabel(mult);
       fill.style.width = Math.round(pct * 100) + '%';
     } else {
       wrap.classList.remove('on');
@@ -264,7 +278,7 @@ export class UI {
   renderPowerups(list, counts, active, fresh) {
     const host = document.getElementById('powerups');
     if (!host) return;
-    const sig = list.map((id) => `${id}:${counts[id] || 0}:${active[id] ? 1 : 0}`).join('|');
+    const sig = this.lang + '|' + list.map((id) => `${id}:${counts[id] || 0}:${active[id] ? 1 : 0}`).join('|');
     if (sig !== this.puSignature) {
       this.puSignature = sig;
       host.innerHTML = list.map((id) => {
@@ -272,7 +286,7 @@ export class UI {
         const n = counts[id] || 0;
         const on = active[id];
         const isNew = !!(fresh && fresh.has && fresh.has(id));
-        return `<button class="pu ${on ? 'active' : ''} ${n <= 0 && !on ? 'empty' : ''} ${isNew ? 'new' : ''}" data-act="powerup" data-id="${id}" aria-label="${def.name}">
+        return `<button class="pu ${on ? 'active' : ''} ${n <= 0 && !on ? 'empty' : ''} ${isNew ? 'new' : ''}" data-act="powerup" data-id="${id}" aria-label="${this.name('powerup', id, def.name)}">
           <span class="ring"></span>${SVG[id] || ''}<span class="n">${n}</span></button>`;
       }).join('');
     }
