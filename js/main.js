@@ -666,7 +666,9 @@ class Game {
       // generated levels: the count is a share of what this city actually holds
       const denom = g.type === 'cars'
         ? objs.filter((o) => o.category === 'car').length
-        : objs.length;
+        : g.type === 'building'
+          ? objs.filter((o) => o.sizeClass === 5).length
+          : objs.length;
       g.count = Math.max(1, Math.round(denom * g.share));
       return;
     }
