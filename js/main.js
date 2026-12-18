@@ -4,14 +4,14 @@
    ========================================================================== */
 
 import * as THREE from 'three';
-import { Assets } from './assets.js?v=72';
-import { City, PALETTES } from './city.js?v=72';
-import { Hole } from './hole.js?v=72';
-import { Levels, TIERS, tierFor, tierIndex } from './levels.js?v=72';
-import { UI } from './ui.js?v=72';
-import { AudioEngine, vibrate } from './audio.js?v=72';
-import { Save } from './save.js?v=72';
-import { PowerUps, POWERUPS } from './powerups.js?v=72';
+import { Assets } from './assets.js?v=73';
+import { City, PALETTES } from './city.js?v=73';
+import { Hole } from './hole.js?v=73';
+import { Levels, TIERS, tierFor, tierIndex } from './levels.js?v=73';
+import { UI } from './ui.js?v=73';
+import { AudioEngine, vibrate } from './audio.js?v=73';
+import { Save } from './save.js?v=73';
+import { PowerUps, POWERUPS } from './powerups.js?v=73';
 
 const START_RADIUS = 0.65;
 const CAM_DIR = new THREE.Vector3(0.58, 1.02, 0.84).normalize();
@@ -941,7 +941,10 @@ class Game {
       this.hole.pos.x += (dx0 / d0) * 2.4;
       this.hole.pos.y += (dz0 / d0) * 2.4;
       this.hole.vel.set((dx0 / d0) * 8, (dz0 / d0) * 8);
-      this.hole.setRadius(Math.max(START_RADIUS, this.hole.radius * 0.96), true);
+      // the bite grows with the wave: early waves stay friendly, and a run that
+      // reaches wave ten is losing twice as much size per hit as one at wave three
+      const bite = Math.min(0.09, 0.04 + Math.max(0, this.endlessWave - 3) * 0.007);
+      this.hole.setRadius(Math.max(START_RADIUS, this.hole.radius * (1 - bite)), true);
       // the cruiser backs off after a hit, so one car can never glue itself to
       // the hole and end a run in eight straight seconds
       const bx = Math.max(this.city.bounds.minX + 3, Math.min(this.city.bounds.maxX - 3, p.x - (dx0 / d0) * 34));
