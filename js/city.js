@@ -143,6 +143,7 @@ export class City {
     this.objects = [];
     this.driving = [];
     this.police = [];
+    this.barriers = [];
     this.goalTower = null;
 
     const W = nx * B + (nx + 1) * R;
@@ -660,6 +661,105 @@ export class City {
     }
   }
 
+  /** Static barricades: they block a small hole and are smashed by a big one. */
+  buildBarriers(hole) {
+    const { roadX, roadZ } = this.layout;
+    const red = this.mat(new THREE.MeshStandardMaterial({ color: '#e03a3a', roughness: 0.7 }));
+    const white = this.mat(new THREE.MeshStandardMaterial({ color: '#f2f2f2', roughness: 0.7 }));
+    const legMat = this.mat(new THREE.MeshStandardMaterial({ color: '#4a4a55', roughness: 0.9 }));
+    const barGeo = this.geo(new THREE.BoxGeometry(4.0, 0.55, 0.34));
+    const segGeo = this.geo(new THREE.BoxGeometry(0.62, 0.57, 0.36));
+    const legGeo = this.geo(new THREE.BoxGeometry(0.32, 1.05, 0.32));
+    const spots = [];
+    for (let i = 0; i < roadX.length; i++) {
+      for (let j = 0; j < roadZ.length; j++) {
+        const x = roadX[i];
+        const z = roadZ[j];
+        if (Math.hypot(x - hole.x, z - hole.z) < 24) continue;
+        spots.push([x, z]);
+      }
+    }
+    const picked = [];
+    for (const sp of spots) {
+      if (picked.every((p) => Math.hypot(p[0] - sp[0], p[1] - sp[1]) > 34)) picked.push(sp);
+      if (picked.length >= 8) break;
+    }
+    picked.forEach(([x, z], idx) => {
+      const g = new THREE.Group();
+      const bar = new THREE.Mesh(barGeo, red);
+      bar.position.y = 1.05;
+      g.add(bar);
+      for (let k = -1; k <= 1; k++) {
+        const seg = new THREE.Mesh(segGeo, white);
+        seg.position.set(k * 1.28, 1.05, 0);
+        g.add(seg);
+      }
+      for (const sx of [-1.65, 1.65]) {
+        const leg = new THREE.Mesh(legGeo, legMat);
+        leg.position.set(sx, 0.52, 0);
+        g.add(leg);
+      }
+      const rot = idx % 2 === 0 ? 0 : Math.PI / 2;
+      g.position.set(x, 0, z);
+      g.rotation.y = rot;
+      this.group.add(g);
+      this.barriers.push({
+        group: g, x, z, rot,
+        hw: rot === 0 ? 2.0 : 0.35, hd: rot === 0 ? 0.35 : 2.0,
+        req: 1.9, state: 'idle', flash: 0, radius: 2.0,
+        sizeClass: 3, points: 60, entry: { id: 'barrier' }
+      });
+    });
+    return this.barriers.length;
+  }
+
+  /** A barricade stops a small hole dead; a big one eats it. */
+  blockHole(hole) {
+    for (const b of this.barriers) {
+      if (b.state !== 'idle') continue;
+      const dx = hole.x - b.x;
+      const dz = hole.z - b.z;
+      const reach = hole.radius * 0.92;
+      if (Math.abs(dx) > b.hw + reach || Math.abs(dz) > b.hd + reach) continue;
+      if (hole.radius >= b.req) {
+        b.state = 'swallow';
+        b.t = 0;
+        if (this.onBarrierSmash) this.onBarrierSmash(b);
+        continue;
+      }
+      const px = b.hw + reach - Math.abs(dx);
+      const pz = b.hd + reach - Math.abs(dz);
+      if (px < pz) {
+        hole.pos.x += (dx >= 0 ? 1 : -1) * px;
+        hole.vel.x = 0;
+      } else {
+        hole.pos.y += (dz >= 0 ? 1 : -1) * pz;
+        hole.vel.y = 0;
+      }
+      if (b.flash <= 0) {
+        b.flash = 0.4;
+        if (this.onBarrierHit) this.onBarrierHit(b);
+      }
+    }
+  }
+
+  updateBarriers(dt) {
+    for (const b of this.barriers) {
+      if (b.state === 'swallow') {
+        b.t += dt;
+        const k = Math.min(1, b.t / 0.3);
+        b.group.scale.setScalar(1 - k);
+        b.group.position.y = -k * 1.2;
+        if (k >= 1) b.group.visible = false;
+      } else if (b.flash > 0) {
+        b.flash -= dt;
+        b.group.position.y = Math.abs(Math.sin(b.flash * 30)) * 0.08;
+      } else {
+        b.group.position.y = 0;
+      }
+    }
+  }
+
   /** Police units spawn from the edges once the hole is worth chasing. */
   spawnPolice(count, hole) {
     const entry = this.assets.get('police');
@@ -743,6 +843,7 @@ export class City {
     this.objects = [];
     this.driving = [];
     this.police = [];
+    this.barriers = [];
     this.goalTower = null;
     this.goalRing = null;
   }

@@ -74,7 +74,7 @@
       },
       "goal": {
         "type": "cars",
-        "count": 9,
+        "count": 26,
         "icon": "car",
         "label": "Cars"
       },
@@ -103,7 +103,7 @@
       },
       "goal": {
         "type": "objects",
-        "count": 36,
+        "count": 125,
         "icon": "dot",
         "label": "Objects"
       },
@@ -117,7 +117,7 @@
       "name": "Growing Up",
       "district": "downtown",
       "seed": 5055,
-      "time": 64,
+      "time": 42,
       "city": {
         "blocksX": 3,
         "blocksZ": 3,
@@ -131,7 +131,7 @@
       },
       "goal": {
         "type": "size",
-        "tier": 3,
+        "tier": 5,
         "icon": "size",
         "label": "Reach Medium"
       },
@@ -160,7 +160,7 @@
       },
       "goal": {
         "type": "cars",
-        "count": 16,
+        "count": 50,
         "icon": "car",
         "label": "Cars"
       },
@@ -190,7 +190,7 @@
       },
       "goal": {
         "type": "objects",
-        "count": 54,
+        "count": 150,
         "icon": "dot",
         "label": "Objects"
       },
@@ -220,7 +220,7 @@
       },
       "goal": {
         "type": "building",
-        "count": 1,
+        "count": 18,
         "icon": "tower",
         "label": "Swallow the tower"
       },

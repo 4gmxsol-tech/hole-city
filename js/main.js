@@ -477,6 +477,17 @@ class Game {
     const sx = sp.x;
     const sz = sp.z;
     this.hole.reset(sx, sz, startR);
+    this.city.onBarrierHit = () => {
+      this.shake = Math.max(this.shake, 0.4);
+      this.audio.click();
+      vibrate(35, this.save.settings.vibration);
+    };
+    this.city.onBarrierSmash = (b) => {
+      this.score += b.points;
+      this.ui.floatAt('+' + b.points, window.innerWidth / 2, window.innerHeight * 0.46, 'gold');
+      this.audio.zap();
+    };
+    this.barrierCount = this.city.buildBarriers(this.hole);
 
     this.timeLeft = (this.level.time || 70) + this.save.upgradeValue('extraTime');
     this.levelTime = this.timeLeft;
@@ -583,9 +594,11 @@ class Game {
 
     city.update(dt, hole);
     city.setHoleCarve(hole.x, hole.z, hole.radius * 0.995);
+    city.blockHole(hole);
+    city.updateBarriers(dt);
 
     // police arrive once the hole is worth chasing, and you can eat them later
-    if (!this.policeSpawned && hole.radius >= 2.2 && (this.levelNumber >= 3 || this.isDaily)) {
+    if (!this.policeSpawned && hole.radius >= 2.6 && (this.levelNumber >= 3 || this.isDaily)) {
       this.policeSpawned = true;
       const n = city.spawnPolice(2, hole);
       if (n) {
@@ -723,7 +736,7 @@ class Game {
   }
 
   policeHit(p) {
-    p.hitCooldown = 2.6;
+    p.hitCooldown = 3.2;
     const dx = this.hole.x - p.x;
     const dz = this.hole.z - p.z;
     const d = Math.hypot(dx, dz) || 1;
@@ -736,8 +749,8 @@ class Game {
     this.audio.zap();
     vibrate(120, this.save.settings.vibration);
     this.ui.floatAt('-2s', window.innerWidth / 2, window.innerHeight * 0.42, 'gold big');
-    if (this.hits >= 3) this.busted();
-    else this.ui.toast(`POLICE ${this.hits}/3`);
+    if (this.hits >= 4) this.busted();
+    else this.ui.toast(`POLICE ${this.hits}/4`);
   }
 
   busted() {
@@ -1214,6 +1227,52 @@ game.debug = {
     return o ? { id: o.id, x: +o.x.toFixed(2), z: +o.z.toFixed(2), req: o.req } : null;
   },
   input: (x, y) => { game.input.x = x; game.input.y = y; },
+  // Headless playtest: same update loop, no rendering. Autopilot steers at the
+  // best-value object it can eat and dodges police it cannot swallow.
+  simulate(seconds, opts = {}) {
+    const step = 1 / 60;
+    const N = Math.round(seconds / step);
+    let frames = 0;
+    for (; frames < N; frames++) {
+      if (game.state !== 'playing') break;
+      const h = game.hole;
+      let best = null;
+      let bestScore = -1e9;
+      for (const o of game.city.objects) {
+        if (o.state !== 'idle' || o.req > h.radius) continue;
+        const d = Math.hypot(o.x - h.x, o.z - h.z);
+        if (d > 26) continue;
+        const sc = (o.points || 1) / Math.max(1.5, d);
+        if (sc > bestScore) { bestScore = sc; best = o; }
+      }
+      let ax = 0;
+      let az = 0;
+      if (best) { ax = best.x - h.x; az = best.z - h.z; }
+      if (!opts.reckless) {
+        for (const pc of game.city.police) {
+          if (pc.state !== 'idle') continue;
+          const d = Math.hypot(pc.x - h.x, pc.z - h.z) || 1;
+          if (d < 7 && h.radius < 4.2) { ax -= ((pc.x - h.x) / d) * 14; az -= ((pc.z - h.z) / d) * 14; }
+        }
+        for (const b of game.city.barriers) {
+          if (b.state !== 'idle' || h.radius >= b.req) continue;
+          const d = Math.hypot(b.x - h.x, b.z - h.z) || 1;
+          if (d < 5.5) { ax -= ((b.x - h.x) / d) * 10; az -= ((b.z - h.z) / d) * 10; }
+        }
+      }
+      const m = Math.hypot(ax, az) || 1;
+      game.input.x = ax / m;
+      game.input.y = az / m;
+      game.update(step);
+    }
+    return {
+      level: game.levelNumber, state: game.state, seconds: +(frames / 60).toFixed(1),
+      timeLeft: +game.timeLeft.toFixed(1), goal: game.level && game.level.goal,
+      progress: game.goalValue(), total: game.goalTotal(), radius: +game.hole.radius.toFixed(2),
+      hits: game.hits, score: game.score, swallowed: game.swallowed, cars: game.carsSwallowed,
+      buildings: game.buildingsSwallowed
+    };
+  },
   pointer: (type, x, y) => {
     const ev = new PointerEvent(type, { clientX: x, clientY: y, pointerId: 1, bubbles: true, cancelable: true });
     (type === 'pointerdown' ? game.canvas : window).dispatchEvent(ev);
