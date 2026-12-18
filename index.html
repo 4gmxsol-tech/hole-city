@@ -33,7 +33,7 @@
           <span class="logo-text">HOLE<br /><b>CITY</b></span>
         </div>
         <div class="loadbar"><i id="load-fill"></i></div>
-        <p class="tip" id="load-tip">Warming up the city...</p>
+        <p class="tip" id="load-tip" data-i18n="loading">Warming up the city...</p>
       </div>
     </section>
 
@@ -162,7 +162,7 @@
     <!-- ============ ENDLESS RESULT ============ -->
     <section class="screen modal hidden" data-screen="endlessResult">
       <div class="card win">
-        <h2 id="er-title">RUN OVER</h2>
+        <h2 id="er-title" data-i18n="runOver">RUN OVER</h2>
         <div class="reward"><span class="ic">★</span><b id="er-score">0</b><small data-i18n="score">Score</small></div>
         <div class="reward small"><span data-i18n="wave">WAVE</span> <b id="er-wave">1</b></div>
         <div class="reward small"><span class="ic">◉</span><b id="er-coins">0</b><small data-i18n="coins">coins</small></div>
@@ -229,7 +229,7 @@
         <div class="set-row"><span data-i18n="sound">Sound</span><button class="switch" data-toggle="sound" aria-label="Sound"></button></div>
         <div class="set-row"><span data-i18n="music">Music</span><button class="switch" data-toggle="music" aria-label="Music"></button></div>
         <div class="set-row"><span data-i18n="vibration">Vibration</span><button class="switch" data-toggle="vibration" aria-label="Vibration"></button></div>
-        <div class="set-row"><span data-i18n="quality">Graphics</span><button class="seg" data-toggle="quality" aria-label="Graphics"><b>Auto</b></button></div>
+        <div class="set-row"><span data-i18n="quality">Graphics</span><button class="seg" data-toggle="quality" aria-label="Graphics"><b data-i18n="autoQ">Auto</b></button></div>
         <div class="set-row"><span data-i18n="language">Language</span><button class="seg" data-toggle="lang" aria-label="Language"><b>EN</b></button></div>
         <button class="ghost-btn" data-act="reset"><span data-i18n="reset">Reset progress</span></button>
         <button class="big-btn" data-act="closeSettings"><span data-i18n="done">Done</span></button>
@@ -240,7 +240,7 @@
     <section class="screen modal hidden" data-screen="daily">
       <div class="card daily">
         <h2 data-i18n="daily">Daily challenge</h2>
-        <p class="daily-sub" id="daily-sub">One seeded city per day.</p>
+        <p class="daily-sub" id="daily-sub" data-i18n="dailySub">One seeded city per day.</p>
         <div class="daily-streak"><span class="ic">🔥</span><b id="daily-streak">0</b><small data-i18n="dayStreak">day streak</small></div>
         <button class="big-btn" data-act="startDaily"><span data-i18n="playDaily">Play today's city</span></button>
         <button class="ghost-btn" data-act="closeDaily"><span data-i18n="close">Close</span></button>
@@ -250,7 +250,7 @@
     <!-- ============ ADS / IAP STUB ============ -->
     <section class="screen modal hidden" data-screen="stub">
       <div class="card">
-        <h2 id="stub-title">Rewarded ad</h2>
+        <h2 id="stub-title" data-i18n="rewardedAd">Rewarded ad</h2>
         <p class="stub-note" data-i18n="stubNote">Ads are not connected in this version. This is a stub - here is the reward anyway.</p>
         <button class="big-btn" data-act="stubOk"><span data-i18n="nice">Nice</span></button>
       </div>
@@ -259,8 +259,8 @@
   </div>
 </div>
 <div id="boot-fail" hidden>
-  <p id="boot-fail-msg">This is taking longer than usual.</p>
-  <button id="boot-reload" type="button">Tap to reload</button>
+  <p id="boot-fail-msg">This is taking longer than usual.<br />اللعبة تأخذ وقتاً أطول من المعتاد.</p>
+  <button id="boot-reload" type="button">Tap to reload · اضغط لإعادة التحميل</button>
 </div>
 
 <script>
@@ -293,7 +293,7 @@
   });
 })();
 </script>
-<script type="module" src="js/main.js?v=61"></script>
+<script type="module" src="js/main.js?v=62"></script>
 <noscript><p style="color:#fff;font:16px sans-serif;padding:24px">Hole City needs JavaScript and WebGL.</p></noscript>
 </body>
 </html>

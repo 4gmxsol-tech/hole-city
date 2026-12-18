@@ -4,14 +4,14 @@
    ========================================================================== */
 
 import * as THREE from 'three';
-import { Assets } from './assets.js?v=61';
-import { City, PALETTES } from './city.js?v=61';
-import { Hole } from './hole.js?v=61';
-import { Levels, TIERS, tierFor, tierIndex } from './levels.js?v=61';
-import { UI } from './ui.js?v=61';
-import { AudioEngine, vibrate } from './audio.js?v=61';
-import { Save } from './save.js?v=61';
-import { PowerUps, POWERUPS } from './powerups.js?v=61';
+import { Assets } from './assets.js?v=62';
+import { City, PALETTES } from './city.js?v=62';
+import { Hole } from './hole.js?v=62';
+import { Levels, TIERS, tierFor, tierIndex } from './levels.js?v=62';
+import { UI } from './ui.js?v=62';
+import { AudioEngine, vibrate } from './audio.js?v=62';
+import { Save } from './save.js?v=62';
+import { PowerUps, POWERUPS } from './powerups.js?v=62';
 
 const START_RADIUS = 0.65;
 const CAM_DIR = new THREE.Vector3(0.58, 1.02, 0.84).normalize();
@@ -633,7 +633,7 @@ class Game {
     this.refreshPowerups(true);
     this.state = 'playing';
     this.trackEvent('level_start', { level: this.isDaily ? 'daily' : n });
-    if (this.isDaily && this.level.modifier) this.ui.toast('DAILY: ' + this.level.modifier.name.toUpperCase());
+    if (this.isDaily && this.level.modifier) this.ui.toast(this.ui.t('daily') + ': ' + this.ui.name('daily', this.level.modifier.id, this.level.modifier.name));
     this.camera.position.copy(this.cameraPositionFor(this.hole.x, this.hole.z, startR));
     this.lookTarget.set(this.hole.x, 0, this.hole.z);
   }
@@ -768,7 +768,7 @@ class Game {
         const n = city.spawnPolice(want - alive, hole, speed);
         if (n && !this.policeSpawned) {
           this.policeSpawned = true;
-          this.ui.toast('POLICE!');
+          this.ui.toast(this.ui.t('police'));
           this.audio.zap();
           vibrate(60, this.save.settings.vibration);
         }
@@ -920,7 +920,7 @@ class Game {
       // in endless the cruisers are never on the menu: they are the pressure
       if (!this.isEndless && this.hole.radius >= 4.2) {
         this.swallow(p);
-        this.ui.toast('POLICE CAR!');
+        this.ui.toast(this.ui.t('policeCar'));
       } else if (p.hitCooldown <= 0) {
         this.policeHit(p);
       }
@@ -961,7 +961,7 @@ class Game {
       this.shieldUsed = true;
       this.hole.setRadius(this.hole.targetRadius, false);
       this.shake = 0.5;
-      this.ui.toast('SECOND WIND');
+      this.ui.toast(this.ui.t('secondWind'));
       this.audio.powerup();
       vibrate(60, this.save.settings.vibration);
       return;
@@ -1066,7 +1066,7 @@ class Game {
     if (scr) {
       this.ui.floatAt(`+${points}`, scr.x, scr.y, mult > 1 ? 'gold' : '');
       if (mult > 1 && this.combo === 3) {
-        this.ui.floatAt(`COMBO x${mult}`, scr.x, scr.y - 34, 'purple big');
+        this.ui.floatAt(`${this.ui.t('combo')} ×${mult}`, scr.x, scr.y - 34, 'purple big');
       } else if (mult > 1 && this.combo % 3 === 0) {
         this.ui.floatAt(`x${mult}`, scr.x + 40, scr.y - 18, 'purple');
       }
@@ -1080,7 +1080,7 @@ class Game {
       this.audio.rumble();
       this.shake = Math.max(this.shake, 1);
       vibrate(60, this.save.settings.vibration);
-      this.ui.floatAt('BUILDING!', scr ? scr.x : innerWidth / 2, (scr ? scr.y : innerHeight / 2) - 60, 'gold big');
+      this.ui.floatAt(this.ui.t('building'), scr ? scr.x : innerWidth / 2, (scr ? scr.y : innerHeight / 2) - 60, 'gold big');
     } else if (o.sizeClass >= 3) {
       this.audio.gulp(Math.min(6, this.combo));
       vibrate(18, this.save.settings.vibration);
@@ -1242,7 +1242,7 @@ class Game {
     this.audio.powerup();
     this.powerupActive[id] = true;
     this.refreshPowerups(true);
-    this.ui.toast(POWERUPS[id].name);
+    this.ui.toast(this.ui.name('powerup', id, POWERUPS[id].name));
     if (id === 'compass') this.ensureCompass();
   }
 
@@ -1359,7 +1359,7 @@ class Game {
       const count = document.getElementById('goal-count');
       if (count) count.textContent = Math.floor(this.score).toLocaleString() + ' / ' + Math.max(best, 1).toLocaleString();
       const timer = document.getElementById('timer-text');
-      if (timer) timer.textContent = 'W' + this.endlessWave;
+      if (timer) timer.textContent = (this.ui.lang === 'ar' ? 'م' : 'W') + this.endlessWave;
       const pill = document.getElementById('timer');
       if (pill) pill.classList.remove('danger');
       const mult = this.comboMultiplier();
@@ -1379,7 +1379,7 @@ class Game {
       level: this.isDaily ? '★' : this.levelNumber,
       stars: this.isDaily ? 0 : this.save.levelStars(this.levelNumber),
       time: this.timeLeft,
-      goal: g.type === 'size' ? { ...g, label: this.ui.lang === 'ar' ? 'كبّر الحفرة' : `Reach ${TIERS[g.tier]?.name || 'Large'}` } : g,
+      goal: { ...g, label: g.type === 'size' ? (this.ui.lang === 'ar' ? 'كبّر الحفرة' : `Reach ${TIERS[g.tier]?.name || 'Large'}`) : this.ui.goalLabel(g) },
       goalValue: g.type === 'size' ? val * 100 : val,
       goalTotal: g.type === 'size' ? 100 : total,
       tier: tier.name,
@@ -1616,8 +1616,8 @@ class Game {
     if (this.debugEvents) this.debugEvents.push({ name, data, t: Date.now() });
   }
 
-  iapRemoveAds() { this.ui.toast('Soon'); }
-  iapCoinPack() { this.ui.toast('Soon'); }
+  iapRemoveAds() { this.ui.toast(this.ui.t('soon')); }
+  iapCoinPack() { this.ui.toast(this.ui.t('soon')); }
 }
 
 /* -------------------------------------------------------------------------- */

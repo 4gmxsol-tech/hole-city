@@ -7,7 +7,7 @@ const TEXT = {
     tagline: 'Eat the city. Grow the hole.',
     play: 'PLAY', level: 'Level', map: 'Levels', skins: 'Skins', upgrades: 'Upgrades',
     daily: 'Daily', paused: 'Paused', resume: 'Resume', restart: 'Restart', home: 'Home',
-    police: 'POLICE',
+    police: 'POLICE', policeCar: 'POLICE CAR!', secondWind: 'SECOND WIND', building: 'BUILDING!', soon: 'Soon', combo: 'COMBO',
     levelClear: 'Level clear!', coins: 'coins', score: 'Score', next: 'Next level',
     keepEating: 'Keep eating (+15s)', doubleCoins: 'Double coins (ad)',
     soClose: 'So close!', retry: 'Retry', extraTime: '+10 seconds (ad)',
@@ -25,13 +25,14 @@ const TEXT = {
     newPowerup: 'NEW:', achievement: 'ACHIEVEMENT', achievements: 'Trophies',
     endless: 'ENDLESS', endlessTip: 'No clock. Eat until the city is gone.', best: 'best',
     noClock: 'no clock', wave: 'WAVE', runOver: 'RUN OVER', newBest: 'NEW BEST!', again: 'Again',
-    finale: 'The city is on the menu!', finaleGoal: 'Swallow a house'
+    finale: 'The city is on the menu!', finaleGoal: 'Swallow a house',
+    loading: 'Warming up the city...', dailySub: 'One seeded city per day. Same city for everyone.', dailyDone: 'Today is done. Come back tomorrow for a new city.', rewardedAd: 'Rewarded ad', autoQ: 'Auto'
   },
   ar: {
     tagline: 'كُل المدينة. كبّر الحفرة.',
     play: 'العب', level: 'المرحلة', map: 'المراحل', skins: 'الأشكال', upgrades: 'الترقيات',
     daily: 'اليومي', paused: 'إيقاف مؤقت', resume: 'متابعة', restart: 'إعادة', home: 'الرئيسية',
-    police: 'شرطة',
+    police: 'شرطة', policeCar: 'عربة شرطة!', secondWind: 'نفس ثانٍ', building: 'مبنى!', soon: 'قريباً', combo: 'كومبو',
     levelClear: 'أحسنت!', coins: 'عملة', score: 'النقاط', next: 'المرحلة التالية',
     keepEating: 'واصل الأكل (+١٥ ثانية)', doubleCoins: 'ضاعف العملات (إعلان)',
     soClose: 'قريب جداً!', retry: 'حاول مرة أخرى', extraTime: '+١٠ ثوانٍ (إعلان)',
@@ -49,12 +50,43 @@ const TEXT = {
     newPowerup: 'جديد:', achievement: 'إنجاز', achievements: 'الجوائز',
     endless: 'بلا نهاية', endlessTip: 'بلا وقت. كُل حتى تفرغ المدينة.', best: 'الأفضل',
     noClock: 'بلا وقت', wave: 'الموجة', runOver: 'انتهت المحاولة', newBest: 'أفضل نتيجة!', again: 'مرة أخرى',
-    finale: 'المدينة صارت على القائمة!', finaleGoal: 'ابلع بيتاً'
+    finale: 'المدينة صارت على القائمة!', finaleGoal: 'ابلع بيتاً',
+    loading: 'نجهّز المدينة...', dailySub: 'مدينة واحدة كل يوم، نفسها للجميع.', dailyDone: 'أنجزت مدينة اليوم. عُد غداً لمدينة جديدة.', rewardedAd: 'إعلان بمكافأة', autoQ: 'تلقائي'
   }
 };
 
-import { UPGRADES, SKINS, ACHIEVEMENTS } from './save.js?v=61';
-import { POWERUPS } from './powerups.js?v=61';
+/* --------------------------------------------------------------------------
+   Every Arabic word for content that lives in data files. Level names are
+   names, not translations: they read like districts of an Arabic city.
+   -------------------------------------------------------------------------- */
+const AR_NAMES = {
+  chapter: { 'Quiet Streets': 'شوارع هادئة', Downtown: 'وسط البلد', 'Night Shift': 'وردية الليل', Gridlock: 'اختناق', 'City Eater': 'آكل المدينة' },
+  goal: { objects: 'أشياء', cars: 'سيارات', building: 'أبراج', points: 'نقاط', size: 'كبّر الحفرة', endless: 'النقاط' },
+  tier: { Tiny: 'صغير', Small: 'صغير', Medium: 'متوسط', Large: 'كبير', Huge: 'ضخم', 'City Eater': 'آكل المدينة' },
+  daily: { standard: 'مدينة عادية', police: 'شرطة مضاعفة', clock: 'وقت قصير', heavy: 'مدينة كثيفة' },
+  powerup: { magnet: 'مغناطيس', speed: 'سرعة', freeze: 'تجميد الوقت', lightning: 'برق', compass: 'بوصلة' },
+  upgrade: {
+    startSize: ['حجم البداية', 'ابدأ كل مرحلة بحفرة أكبر.'],
+    speed: ['سرعة الحركة', 'تحرك في المدينة أسرع.'],
+    magnet: ['مغناطيس', 'اسحب الأشياء من مسافة أبعد.'],
+    extraTime: ['وقت إضافي', 'ثوانٍ أكثر في كل مرحلة.'],
+    combo: ['مدة الكومبو', 'وقت أطول لسلسلة البلع.'],
+    shield: ['نفس ثانٍ', 'تحمّل ضربة شرطة واحدة في كل مرحلة.'],
+    reach: ['فم واسع', 'ابلع أشياء أكبر منك بربع.']
+  },
+  skin: { classic: 'البنفسجي الكلاسيكي', tornado: 'الإعصار', monster: 'فم الوحش', galaxy: 'المجرة', golden: 'الذهبي', rainbow: 'قوس قزح' },
+  trophy: {
+    firstwin: ['أول قضمة', 'أكمل أول مرحلة'],
+    houses5: ['صيّاد البيوت', 'ابلع ٢٥ مبنى'],
+    houses25: ['ملك الأبراج', 'ابلع ١٥٠ مبنى'],
+    combo10: ['ملك الكومبو', 'سلسلة ٢٠ بلعة متتالية'],
+    stars15: ['جامع النجوم', 'اجمع ٦٠ نجمة'],
+    coins2000: ['حفرة العملات', 'اجمع ٢٥٠٠٠ عملة']
+  }
+};
+
+import { UPGRADES, SKINS, ACHIEVEMENTS } from './save.js?v=62';
+import { POWERUPS } from './powerups.js?v=62';
 
 // Inline SVG icons: no emoji fonts, no image files, crisp at every size.
 const SVG = {
@@ -178,7 +210,7 @@ export class UI {
     const count = document.getElementById('goal-count');
     const fill = document.getElementById('goal-fill');
     if (icon) icon.innerHTML = SVG[ICONS[goal.icon] || 'dot'] || SVG.dot;
-    if (label) label.textContent = goal.label || '';
+    if (label) label.textContent = this.goalLabel(goal);
     const v = Math.min(value, total);
     if (count) count.textContent = `${Math.floor(v)}/${total}`;
     if (fill) fill.style.width = Math.min(100, (v / Math.max(1, total)) * 100) + '%';
@@ -187,7 +219,7 @@ export class UI {
   updateSize(tierName, progress) {
     const label = document.getElementById('size-label');
     const fill = document.getElementById('size-fill');
-    if (label) label.textContent = tierName;
+    if (label) label.textContent = this.name('tier', tierName, tierName);
     if (fill) fill.style.height = Math.round(6 + Math.min(1, Math.max(0, progress)) * 94) + '%';
   }
 
@@ -304,6 +336,40 @@ export class UI {
   }
 
   // --- meta screens -------------------------------------------------------
+  /** Arabic name for a data-file entry, or the English one. */
+  name(kind, id, fallback) {
+    if (this.lang !== 'ar') return fallback;
+    const v = AR_NAMES[kind] && AR_NAMES[kind][id];
+    return v || fallback;
+  }
+
+  /** [name, desc] for an entry that carries both. */
+  pair(kind, id, name, desc) {
+    if (this.lang !== 'ar') return [name, desc];
+    const v = AR_NAMES[kind] && AR_NAMES[kind][id];
+    return Array.isArray(v) ? [v[0], v[1]] : [name, desc];
+  }
+
+  /** The goal pill's words. */
+  goalLabel(goal) {
+    if (this.lang !== 'ar' || !goal) return goal ? (goal.label || '') : '';
+    return AR_NAMES.goal[goal.type] || goal.label || '';
+  }
+
+  /** Level name: hand-authored Arabic name, or the generated district name. */
+  levelName(level, n) {
+    if (!level) return this.lang === 'ar' ? 'حيّ ' + n : 'District ' + n;
+    if (this.lang === 'ar') {
+      if (level.nameAr) return level.nameAr;
+      if (level.chapter) {
+        const ch = AR_NAMES.chapter[level.chapter] || level.chapter;
+        const step = (level.name || '').match(/(\d+)\s*$/);
+        return ch + ' ' + (step ? step[1] : '');
+      }
+    }
+    return level.name || '';
+  }
+
   renderUpgrades(save) {
     const host = document.getElementById('upgrade-list');
     const coins = document.getElementById('upg-coins');
@@ -314,9 +380,10 @@ export class UI {
       const maxed = lvl >= u.max;
       const cost = maxed ? 0 : (u.base * Math.pow(u.growth, lvl) / 10);
       const c = Math.round(cost) * 10;
+      const [un, ud] = this.pair('upgrade', u.id, u.name, u.desc);
       return `<div class="upg">
         <div class="uic">${u.icon}</div>
-        <div class="info"><b>${u.name}</b><small>${u.desc}</small><span class="lvl">Lv ${lvl}/${u.max}</span></div>
+        <div class="info"><b>${un}</b><small>${ud}</small><span class="lvl">${this.t('level')} ${lvl}/${u.max}</span></div>
         <button data-act="buyUpgrade" data-id="${u.id}" ${maxed || save.coins < c ? 'disabled' : ''}>${maxed ? this.t('maxed') : '◉ ' + c}</button>
       </div>`;
     }).join('');
@@ -334,7 +401,7 @@ export class UI {
       const can = owned || (stars >= s.stars && save.coins >= s.cost);
       return `<div class="skin ${equipped ? 'selected' : ''} ${can ? '' : 'locked'}" data-act="skin" data-id="${s.id}">
         <div class="swatch" style="background: radial-gradient(circle at 50% 50%, ${s.core} 0 45%, ${s.glow} 62%, ${s.rim} 78%, ${s.rim2} 86%, transparent 90%)"></div>
-        <b>${s.name}</b>
+        <b>${this.name('skin', s.id, s.name)}</b>
         <small>${equipped ? this.t('equipped') : owned ? this.t('equip') : (s.stars > stars ? `★ ${s.stars}` : `◉ ${s.cost}`)}</small>
       </div>`;
     }).join('');
@@ -370,8 +437,8 @@ export class UI {
       const pct = Math.round((a.value / Math.max(1, a.target)) * 100);
       return `<div class="msn ${a.done ? 'done' : ''}">
         <div class="uic">${a.done ? '✓' : '★'}</div>
-        <div class="info"><b>${a.name}</b>
-          <small>${a.desc} · ${a.value}/${a.target}</small>
+        <div class="info"><b>${this.pair('trophy', a.id, a.name, a.desc)[0]}</b>
+          <small>${this.pair('trophy', a.id, a.name, a.desc)[1]} · ${a.value}/${a.target}</small>
           <div class="msn-bar"><i style="width:${pct}%"></i></div>
         </div>
         <div class="rew">◉ ${a.reward}</div>
@@ -390,7 +457,7 @@ export class UI {
     for (let i = 1; i <= total; i++) {
       const unlocked = i <= save.data.level;
       const st = save.levelStars(i);
-      const name = i <= levels.length ? levels[i - 1].name : `District ${i}`;
+      const name = this.levelName(i <= levels.length ? levels[i - 1] : null, i);
       items.push(`<div class="map-node ${unlocked ? '' : 'locked'} ${i === save.data.level ? 'current' : ''}" data-act="playLevel" data-id="${i}">
         <span class="num">${i}</span><span class="nm">${name}</span><span class="st">${'★'.repeat(st)}${'☆'.repeat(3 - st)}</span>
       </div>`);
@@ -402,7 +469,7 @@ export class UI {
     const el = document.getElementById('daily-streak');
     if (el) el.textContent = streak;
     const sub = document.getElementById('daily-sub');
-    if (sub) sub.textContent = done ? 'Today is done. Come back tomorrow for a new city.' : 'One seeded city per day. Same city for everyone.';
+    if (sub) sub.textContent = done ? this.t('dailyDone') : this.t('dailySub');
   }
 
   setSettings(settings) {

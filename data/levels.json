@@ -30,7 +30,8 @@
       "hazards": {
         "police": 0,
         "barricades": 7
-      }
+      },
+      "nameAr": "البداية"
     },
     {
       "id": 2,
@@ -61,7 +62,8 @@
       "hazards": {
         "police": 1,
         "barricades": 8
-      }
+      },
+      "nameAr": "شارع الأقماع"
     },
     {
       "id": 3,
@@ -93,7 +95,8 @@
       "hazards": {
         "police": 1,
         "barricades": 9
-      }
+      },
+      "nameAr": "ساحة السيارات"
     },
     {
       "id": 4,
@@ -126,7 +129,8 @@
       "hazards": {
         "police": 2,
         "barricades": 10
-      }
+      },
+      "nameAr": "حديقة الحيّ"
     },
     {
       "id": 5,
@@ -159,7 +163,8 @@
       "hazards": {
         "police": 2,
         "barricades": 11
-      }
+      },
+      "nameAr": "الحارة الكبيرة"
     },
     {
       "id": 6,
@@ -193,7 +198,8 @@
       "hazards": {
         "police": 2,
         "barricades": 12
-      }
+      },
+      "nameAr": "ساعة الذروة"
     },
     {
       "id": 7,
@@ -227,7 +233,8 @@
       "hazards": {
         "police": 3,
         "barricades": 13
-      }
+      },
+      "nameAr": "شهية مفتوحة"
     },
     {
       "id": 8,
@@ -261,7 +268,8 @@
       "hazards": {
         "police": 3,
         "barricades": 14
-      }
+      },
+      "nameAr": "يوم الهدم"
     },
     {
       "id": 9,
@@ -296,7 +304,8 @@
       "hazards": {
         "police": 3,
         "barricades": 15
-      }
+      },
+      "nameAr": "ماكينة النقاط"
     },
     {
       "id": 10,
@@ -331,7 +340,8 @@
       "hazards": {
         "police": 3,
         "barricades": 16
-      }
+      },
+      "nameAr": "آكل المدينة"
     },
     {
       "id": 11,
@@ -364,7 +374,8 @@
       "powerups": [
         "magnet",
         "speed"
-      ]
+      ],
+      "nameAr": "كنّاس الشوارع"
     },
     {
       "id": 12,
@@ -397,7 +408,8 @@
       "powerups": [
         "magnet",
         "speed"
-      ]
+      ],
+      "nameAr": "السوق الليلي"
     },
     {
       "id": 13,
@@ -433,7 +445,8 @@
         "freeze",
         "lightning",
         "compass"
-      ]
+      ],
+      "nameAr": "ذروة المساء"
     },
     {
       "id": 14,
@@ -469,7 +482,8 @@
         "freeze",
         "lightning",
         "compass"
-      ]
+      ],
+      "nameAr": "موقف السيارات"
     },
     {
       "id": 15,
@@ -505,7 +519,8 @@
         "freeze",
         "lightning",
         "compass"
-      ]
+      ],
+      "nameAr": "غابة الإسمنت"
     },
     {
       "id": 16,
@@ -541,7 +556,8 @@
         "freeze",
         "lightning",
         "compass"
-      ]
+      ],
+      "nameAr": "سور الميناء"
     },
     {
       "id": 17,
@@ -577,7 +593,8 @@
         "freeze",
         "lightning",
         "compass"
-      ]
+      ],
+      "nameAr": "شبكة النيون"
     },
     {
       "id": 18,
@@ -613,7 +630,8 @@
         "freeze",
         "lightning",
         "compass"
-      ]
+      ],
+      "nameAr": "زحمة السير"
     },
     {
       "id": 19,
@@ -649,7 +667,8 @@
         "freeze",
         "lightning",
         "compass"
-      ]
+      ],
+      "nameAr": "صف الأبراج"
     },
     {
       "id": 20,
@@ -685,7 +704,8 @@
         "freeze",
         "lightning",
         "compass"
-      ]
+      ],
+      "nameAr": "زعيم الحيّ"
     },
     {
       "id": 21,
@@ -721,7 +741,8 @@
         "freeze",
         "lightning",
         "compass"
-      ]
+      ],
+      "nameAr": "الحيّ القديم"
     },
     {
       "id": 22,
@@ -757,7 +778,8 @@
         "freeze",
         "lightning",
         "compass"
-      ]
+      ],
+      "nameAr": "طريق الغروب"
     },
     {
       "id": 23,
@@ -793,7 +815,8 @@
         "freeze",
         "lightning",
         "compass"
-      ]
+      ],
+      "nameAr": "الأرصفة"
     },
     {
       "id": 24,
@@ -829,7 +852,8 @@
         "freeze",
         "lightning",
         "compass"
-      ]
+      ],
+      "nameAr": "قلب المدينة"
     },
     {
       "id": 25,
@@ -865,7 +889,8 @@
         "freeze",
         "lightning",
         "compass"
-      ]
+      ],
+      "nameAr": "وادي الحديد"
     },
     {
       "id": 26,
@@ -901,7 +926,8 @@
         "freeze",
         "lightning",
         "compass"
-      ]
+      ],
+      "nameAr": "جولة منتصف الليل"
     },
     {
       "id": 27,
@@ -937,7 +963,8 @@
         "freeze",
         "lightning",
         "compass"
-      ]
+      ],
+      "nameAr": "الواجهة البحرية"
     },
     {
       "id": 28,
@@ -973,7 +1000,8 @@
         "freeze",
         "lightning",
         "compass"
-      ]
+      ],
+      "nameAr": "برج السكن"
     },
     {
       "id": 29,
@@ -1009,7 +1037,8 @@
         "freeze",
         "lightning",
         "compass"
-      ]
+      ],
+      "nameAr": "الشبكة الأخيرة"
     },
     {
       "id": 30,
@@ -1045,7 +1074,8 @@
         "freeze",
         "lightning",
         "compass"
-      ]
+      ],
+      "nameAr": "آكل المدينة ٢"
     }
   ],
   "generator": {

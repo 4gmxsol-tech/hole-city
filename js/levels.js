@@ -3,7 +3,7 @@
    endless generator and the daily challenge.
    ========================================================================== */
 
-import { fetchJson } from './net.js?v=61';
+import { fetchJson } from './net.js?v=62';
 
 export function mulberry32(seed) {
   let a = seed >>> 0;
@@ -165,6 +165,7 @@ export class Levels {
       modifier: mod,
       hazards: { police: 2 + (mod.police || 0), barricades: 10 },
       name: 'Daily City',
+      nameAr: 'مدينة اليوم',
       district,
       seed,
       time: 90 + (mod.time || 0),
