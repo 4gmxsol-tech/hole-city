@@ -873,19 +873,15 @@ export class City {
     }
   }
 
+  /**
+   * A building in the way is hidden outright rather than turned to glass. A
+   * translucent copy of a skyscraper shows every face and every window through
+   * every other one, which on a phone reads as a glass box over the street -
+   * worse than the problem it solved. Invisible is honest; nearly right is not.
+   */
   setGhost(o, on) {
-    if (!o.meshList) {
-      o.meshList = [];
-      o.group.traverse((c) => { if (c.isMesh) o.meshList.push(c); });
-      o.origMats = o.meshList.map((m) => m.material);
-    }
-    if (on) {
-      for (const m of o.meshList) m.material = this.ghostMat;
-      o.ghost = true;
-    } else {
-      o.meshList.forEach((m, i) => { m.material = o.origMats[i]; });
-      o.ghost = false;
-    }
+    o.group.visible = !on;
+    o.ghost = on;
   }
 
   setHoleCarve(x, z, r) {
