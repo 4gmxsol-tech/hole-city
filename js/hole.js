@@ -334,7 +334,10 @@ export class Hole {
 
   update(dt, input, bounds, opts = {}) {
     this.time += dt;
-    const maxSpeed = (9.2 + this.radius * 0.55) * (opts.speedMul ?? 1);
+    // Speed grows with the hole, but only up to a point. A 25 m hole crossing the
+    // city in under four seconds reads as a hockey puck, not a hole with weight:
+    // the size bonus is capped, so the late game is about reach, not raw speed.
+    const maxSpeed = (9.2 + Math.min(3.6, this.radius * 0.45)) * (opts.speedMul ?? 1);
     let desiredX;
     let desiredZ;
     if (this.target) {
@@ -352,7 +355,10 @@ export class Hole {
       desiredZ = input.y * maxSpeed;
     }
     // A slick patch drops the grip, so the hole slides on instead of turning.
-    const k = Math.min(1, dt * 9 * (opts.grip ?? 1));
+    // Grip also falls as the hole grows: a small hole turns on a coin, a big one
+    // leans into a turn and needs a beat to come back.
+    const turn = 9 - Math.min(4.5, this.radius * 0.18);
+    const k = Math.min(1, dt * turn * (opts.grip ?? 1));
     this.vel.x += (desiredX - this.vel.x) * k;
     this.vel.y += (desiredZ - this.vel.y) * k;
     if (Math.abs(this.vel.x) < 0.001) this.vel.x = 0;
@@ -378,9 +384,11 @@ export class Hole {
 
     const sp = Math.hypot(this.vel.x, this.vel.y);
     const tilt = Math.min(0.12, sp * 0.008);
+    // a heavier hole leans further into its own motion
+    const lean = 0.006 + Math.min(0.005, this.radius * 0.00025);
     if (sp > 0.01) {
-      this.group.rotation.z = THREE.MathUtils.lerp(this.group.rotation.z, -this.vel.x * 0.006, Math.min(1, dt * 5));
-      this.group.rotation.x = THREE.MathUtils.lerp(this.group.rotation.x, this.vel.y * 0.006, Math.min(1, dt * 5));
+      this.group.rotation.z = THREE.MathUtils.lerp(this.group.rotation.z, -this.vel.x * lean, Math.min(1, dt * 5));
+      this.group.rotation.x = THREE.MathUtils.lerp(this.group.rotation.x, this.vel.y * lean, Math.min(1, dt * 5));
     } else {
       this.group.rotation.z = THREE.MathUtils.lerp(this.group.rotation.z, 0, Math.min(1, dt * 3));
       this.group.rotation.x = THREE.MathUtils.lerp(this.group.rotation.x, 0, Math.min(1, dt * 3));

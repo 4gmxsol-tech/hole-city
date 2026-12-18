@@ -2,6 +2,8 @@
    ui.js - DOM overlay: HUD, screens, floating text, lists, EN/AR text.
    ========================================================================== */
 
+const AR_DIGITS = ['\u0660', '\u0661', '\u0662', '\u0663', '\u0664', '\u0665', '\u0666', '\u0667', '\u0668', '\u0669'];
+
 const TEXT = {
   en: {
     tagline: 'Eat the city. Grow the hole.',
@@ -126,8 +128,8 @@ const AR_NAMES = {
   }
 };
 
-import { UPGRADES, SKINS, ACHIEVEMENTS } from './save.js?v=80';
-import { POWERUPS } from './powerups.js?v=80';
+import { UPGRADES, SKINS, ACHIEVEMENTS } from './save.js?v=81';
+import { POWERUPS } from './powerups.js?v=81';
 
 // Inline SVG icons: no emoji fonts, no image files, crisp at every size.
 const SVG = {
@@ -159,6 +161,56 @@ export class UI {
     return (TEXT[this.lang] && TEXT[this.lang][key]) || TEXT.en[key] || key;
   }
 
+  /** Latin digits in English, Arabic-Indic digits in Arabic. */
+  digits(v) {
+    const str = String(v);
+    if (this.lang !== 'ar') return str;
+    return str.replace(/[0-9]/g, (d) => AR_DIGITS[+d]);
+  }
+
+  /**
+   * Numbers are written by a dozen different renderers, so rather than chase
+   * every one, the overlay's text nodes are converted in place: Latin digits to
+   * Arabic-Indic while the UI is Arabic, and back if it switches. Only text
+   * nodes with digits are touched, so it settles after one pass per change.
+   */
+  watchDigits() {
+    const root = document.getElementById('ui') || document.body;
+    const toAr = (s) => s.replace(/[0-9]/g, (d) => AR_DIGITS[+d]).replace(/,/g, '\u066C');
+    const toEn = (s) => s.replace(/[\u0660-\u0669]/g, (d) => String(d.charCodeAt(0) - 0x0660)).replace(/\u066C/g, ',');
+    const fix = (node) => {
+      const v = node.nodeValue;
+      if (this.lang === 'ar') { if (/[0-9]/.test(v)) node.nodeValue = toAr(v); }
+      else if (/[\u0660-\u0669]/.test(v)) node.nodeValue = toEn(v);
+    };
+    const walk = (n) => {
+      if (n.nodeType === 3) fix(n);
+      else if (n.nodeType === 1 && !/^(SCRIPT|STYLE|INPUT|TEXTAREA|CANVAS)$/.test(n.tagName)) n.childNodes.forEach(walk);
+    };
+    if (!this.digitObserver) {
+      this.digitObserver = new MutationObserver((list) => {
+        for (const m of list) {
+          if (m.type === 'characterData') fix(m.target);
+          else m.addedNodes.forEach(walk);
+        }
+      });
+    }
+    this.digitObserver.disconnect();
+    walk(root);
+    this.digitObserver.observe(root, { subtree: true, childList: true, characterData: true });
+  }
+
+  /**
+   * A counter of the form "done of total". In Arabic a slash counter reads
+   * backwards ("0/111" is read as 111 of 0), so the two numbers are joined with
+   * the word for "of" instead and the order comes out right on its own.
+   */
+  count(done, total) {
+    const a = Math.max(0, Math.floor(done));
+    const b = Math.max(0, Math.floor(total));
+    return this.lang === 'ar' ? this.digits(a) + ' \u0645\u0646 ' + this.digits(b) : a + '/' + b;
+  }
+
   setLang(lang) {
     this.lang = lang === 'ar' ? 'ar' : 'en';
     document.documentElement.lang = this.lang;
@@ -171,6 +223,7 @@ export class UI {
     document.querySelectorAll('[data-i18n-aria]').forEach((el) => {
       el.setAttribute('aria-label', this.t(el.dataset.i18nAria));
     });
+    this.watchDigits();
   }
 
   show(name) {
@@ -204,9 +257,9 @@ export class UI {
     const stars = document.getElementById('home-stars');
     if (stars) stars.innerHTML = this.starsHTML(save.levelStars(save.data.level), 3);
     const msn = document.getElementById('home-missions');
-    if (msn) msn.textContent = save.missionsDone() + '/' + save.missions.length;
+    if (msn) msn.textContent = this.count(save.missionsDone(), save.missions.length);
     const ach = document.getElementById('home-achievements');
-    if (ach) ach.textContent = save.achievedCount() + '/' + ACHIEVEMENTS.length;
+    if (ach) ach.textContent = this.count(save.achievedCount(), ACHIEVEMENTS.length);
     const eb = document.getElementById('endless-best');
     if (eb) {
       const best = (save.data.best.endless && save.data.best.endless.score) || 0;
@@ -268,7 +321,7 @@ export class UI {
     if (icon) icon.innerHTML = SVG[ICONS[goal.icon] || 'dot'] || SVG.dot;
     if (label) label.textContent = this.goalLabel(goal);
     const v = Math.min(value, total);
-    if (count) count.textContent = `${Math.floor(v)}/${total}`;
+    if (count) count.textContent = this.count(v, total);
     if (fill) fill.style.width = Math.min(100, (v / Math.max(1, total)) * 100) + '%';
   }
 
@@ -483,7 +536,7 @@ export class UI {
     const host = document.getElementById('mission-list');
     const count = document.getElementById('msn-count');
     const list = save.missions;
-    if (count) count.textContent = save.missionsDone() + '/' + list.length;
+    if (count) count.textContent = this.count(save.missionsDone(), list.length);
     if (!host) return;
     host.innerHTML = list.map((m) => {
       const pct = Math.round((m.progress / Math.max(1, m.target)) * 100);
@@ -491,7 +544,7 @@ export class UI {
       return `<div class="msn ${m.done ? 'done' : ''}">
         <div class="uic">${m.done ? '✓' : '★'}</div>
         <div class="info"><b>${label}</b>
-          <small>${Math.min(m.progress, m.target)}/${m.target}</small>
+          <small>${this.count(Math.min(m.progress, m.target), m.target)}</small>
           <div class="msn-bar"><i style="width:${pct}%"></i></div>
         </div>
         <div class="rew">◉ ${m.reward}</div>
@@ -503,14 +556,14 @@ export class UI {
     const host = document.getElementById('achievement-list');
     const count = document.getElementById('ach-count');
     const list = save.achievementList();
-    if (count) count.textContent = save.achievedCount() + '/' + list.length;
+    if (count) count.textContent = this.count(save.achievedCount(), list.length);
     if (!host) return;
     host.innerHTML = list.map((a) => {
       const pct = Math.round((a.value / Math.max(1, a.target)) * 100);
       return `<div class="msn ${a.done ? 'done' : ''}">
         <div class="uic">${a.done ? '✓' : '★'}</div>
         <div class="info"><b>${this.pair('trophy', a.id, a.name, a.desc)[0]}</b>
-          <small>${this.pair('trophy', a.id, a.name, a.desc)[1]} · ${a.value}/${a.target}</small>
+          <small>${this.pair('trophy', a.id, a.name, a.desc)[1]} · ${this.count(a.value, a.target)}</small>
           <div class="msn-bar"><i style="width:${pct}%"></i></div>
         </div>
         <div class="rew">◉ ${a.reward}</div>

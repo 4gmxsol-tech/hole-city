@@ -3,7 +3,7 @@
    endless generator and the daily challenge.
    ========================================================================== */
 
-import { fetchJson } from './net.js?v=80';
+import { fetchJson } from './net.js?v=81';
 
 export function mulberry32(seed) {
   let a = seed >>> 0;
@@ -110,7 +110,7 @@ export class Levels {
     // the share creeps up with the level number so the endless tail keeps getting harder.
     const type = step % 2 === 0 ? 'objects' : 'cars';
     const size2 = size * size;
-    const share = Math.min(0.58, 0.47 + Math.max(0, n - 30) * 0.0035) * (boss ? 1.06 : 1);
+    const share = Math.min(0.55, 0.42 + Math.max(0, n - 30) * 0.0025) * (boss ? 1.04 : 1);
     const goal = type === 'cars'
       ? { type: 'cars', share, count: Math.round(6.4 * size2 * share), icon: 'car', label: 'Cars' }
       : { type: 'objects', share, count: Math.round(17 * size2 * share), icon: 'dot', label: 'Objects' };
