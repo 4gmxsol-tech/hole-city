@@ -850,12 +850,15 @@ export class City {
       let hit = false;
       if (tall) {
         const t = ((o.x - cx) * dx + (o.z - cz) * dz) / dd;
-        const r = (o.radius || 3.2) * 0.9;
+        // a building hides the hole with its CORNER as often as its centre, so
+        // the test uses the footprint's half-diagonal (r * sqrt 2) rather than
+        // 0.9 of the radius, which let corners cover the hole invisibly
+        const r = (o.radius || 3.2) * 1.4;
         const h = o.group.userData.height || 9;
         // the hole standing inside the footprint: the walls are around it, so the
         // building always counts as in the way no matter where its centre projects
         const holeDist = Math.hypot(hole.x - o.x, hole.z - o.z);
-        if (holeDist < r * 0.95 && h > 3) {
+        if (holeDist < r && h > 3) {
           hit = true;
         } else if (t > 0.02 && t < 1.02) {
           const px = cx + dx * t;

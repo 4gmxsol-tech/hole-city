@@ -4,14 +4,14 @@
    ========================================================================== */
 
 import * as THREE from 'three';
-import { Assets } from './assets.js?v=19';
-import { City, PALETTES } from './city.js?v=19';
-import { Hole } from './hole.js?v=19';
-import { Levels, TIERS, tierFor, tierIndex } from './levels.js?v=19';
-import { UI } from './ui.js?v=19';
-import { AudioEngine, vibrate } from './audio.js?v=19';
-import { Save } from './save.js?v=19';
-import { PowerUps, POWERUPS } from './powerups.js?v=19';
+import { Assets } from './assets.js?v=20';
+import { City, PALETTES } from './city.js?v=20';
+import { Hole } from './hole.js?v=20';
+import { Levels, TIERS, tierFor, tierIndex } from './levels.js?v=20';
+import { UI } from './ui.js?v=20';
+import { AudioEngine, vibrate } from './audio.js?v=20';
+import { Save } from './save.js?v=20';
+import { PowerUps, POWERUPS } from './powerups.js?v=20';
 
 const START_RADIUS = 0.65;
 const CAM_DIR = new THREE.Vector3(0.58, 1.02, 0.84).normalize();
