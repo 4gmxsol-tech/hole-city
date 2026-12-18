@@ -4,16 +4,16 @@
    ========================================================================== */
 
 import * as THREE from 'three';
-import { Assets } from './assets.js?v=90';
-import { City, PALETTES } from './city.js?v=90';
-import { Hole } from './hole.js?v=90';
-import { createRival, updateRival, updateRivalStolen } from './rival.js?v=90';
-import { buildStreetHazards, updateStreetHazards } from './street-hazards.js?v=90';
-import { Levels, TIERS, tierFor, tierIndex } from './levels.js?v=90';
-import { UI } from './ui.js?v=90';
-import { AudioEngine, vibrate } from './audio.js?v=90';
-import { Save } from './save.js?v=90';
-import { PowerUps, POWERUPS } from './powerups.js?v=90';
+import { Assets } from './assets.js?v=91';
+import { City, PALETTES } from './city.js?v=91';
+import { Hole } from './hole.js?v=91';
+import { createRival, updateRival, updateRivalStolen } from './rival.js?v=91';
+import { buildStreetHazards, updateStreetHazards } from './street-hazards.js?v=91';
+import { Levels, TIERS, tierFor, tierIndex } from './levels.js?v=91';
+import { UI } from './ui.js?v=91';
+import { AudioEngine, vibrate } from './audio.js?v=91';
+import { Save } from './save.js?v=91';
+import { PowerUps, POWERUPS } from './powerups.js?v=91';
 
 const START_RADIUS = 0.65;
 const RECOIL_INPUT = { x: 0, y: 0 };
@@ -1495,9 +1495,16 @@ class Game {
         tierProgress: 0
       });
       const count = document.getElementById('goal-count');
-      if (count) count.textContent = Math.floor(this.score).toLocaleString() + ' / ' + Math.max(best, 1).toLocaleString();
+      // Before there is a best score, "0 / 1" is noise: show the score alone.
+      if (count) count.textContent = best > 0
+        ? this.ui.digits(Math.floor(this.score)) + ' / ' + this.ui.digits(best)
+        : this.ui.digits(Math.floor(this.score));
       const timer = document.getElementById('timer-text');
-      if (timer) timer.textContent = (this.ui.lang === 'ar' ? 'م' : 'W') + this.endlessWave;
+      // The endless run has no clock: the pill shows the wave instead, with a
+      // wave mark rather than a clock face, so it cannot read as a broken timer.
+      if (timer) timer.textContent = this.ui.lang === 'ar' ? 'الموجة ' + this.ui.digits(this.endlessWave) : this.ui.t('wave') + ' ' + this.endlessWave;
+      const tIcon = document.getElementById('timer-icon');
+      if (tIcon) tIcon.textContent = '≋';
       const pill = document.getElementById('timer');
       if (pill) pill.classList.remove('danger', 'rushing');
       const mult = this.comboMultiplier();
@@ -1527,6 +1534,8 @@ class Game {
 
     const timer = document.getElementById('timer');
     if (timer) timer.classList.toggle('rushing', this.elapsed < this.hazardClockUntil && !this.powerups.frozen);
+    const tIcon = document.getElementById('timer-icon');
+    if (tIcon) tIcon.textContent = '\u25f7';   // back to the clock face outside endless
     const mult = this.comboMultiplier();
     this.ui.updateCombo(mult, this.comboTimer / this.comboWindow);
     this.refreshPowerups();
