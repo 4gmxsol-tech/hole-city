@@ -114,6 +114,7 @@ export class City {
     this.goalTower = null;
     this.driving = [];
     this.police = [];
+    this.trafficRespawn = false;
     this.time = 0;
     this.low = false;
   }
@@ -625,6 +626,7 @@ export class City {
 
   update(dt, hole) {
     this.time += dt;
+    this.respawnTraffic(dt);
     for (const o of this.driving) {
       if (o.state !== 'idle') continue;
       const d = o.driving;
@@ -658,6 +660,33 @@ export class City {
     if (this.goalRing) {
       this.goalRing.material.opacity = 0.55 + Math.sin(this.time * 3) * 0.25;
       this.goalRing.scale.setScalar(1 + Math.sin(this.time * 2.4) * 0.04);
+    }
+  }
+
+  /**
+   * Traffic is the only renewable car supply, so when a level counts cars the
+   * swallowed ones drive back in from the edge of the map after a short gap.
+   * Without this a long level simply runs out of cars and the counter stalls.
+   */
+  respawnTraffic(dt) {
+    if (!this.trafficRespawn) return;
+    for (const o of this.driving) {
+      if (o.state !== 'gone') continue;
+      o.respawn = (o.respawn || 0) + dt;
+      if (o.respawn < 2.5) continue;
+      o.respawn = 0;
+      const d = o.driving;
+      o.state = 'idle';
+      o.wobble = 0;
+      o.group.visible = true;
+      o.group.scale.setScalar(1);
+      o.group.rotation.z = 0;
+      o.group.position.y = 0.11;
+      // drive back in from the edge it would have entered from
+      o.x = d.vertical ? d.line + d.lane * d.dir : -d.dir * d.span;
+      o.z = d.vertical ? -d.dir * d.span : d.line + d.lane * d.dir;
+      o.group.position.x = o.x;
+      o.group.position.z = o.z;
     }
   }
 

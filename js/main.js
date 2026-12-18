@@ -4,14 +4,14 @@
    ========================================================================== */
 
 import * as THREE from 'three';
-import { Assets } from './assets.js?v=18';
-import { City, PALETTES } from './city.js?v=18';
-import { Hole } from './hole.js?v=18';
-import { Levels, TIERS, tierFor, tierIndex } from './levels.js?v=18';
-import { UI } from './ui.js?v=18';
-import { AudioEngine, vibrate } from './audio.js?v=18';
-import { Save } from './save.js?v=18';
-import { PowerUps, POWERUPS } from './powerups.js?v=18';
+import { Assets } from './assets.js?v=19';
+import { City, PALETTES } from './city.js?v=19';
+import { Hole } from './hole.js?v=19';
+import { Levels, TIERS, tierFor, tierIndex } from './levels.js?v=19';
+import { UI } from './ui.js?v=19';
+import { AudioEngine, vibrate } from './audio.js?v=19';
+import { Save } from './save.js?v=19';
+import { PowerUps, POWERUPS } from './powerups.js?v=19';
 
 const START_RADIUS = 0.65;
 const CAM_DIR = new THREE.Vector3(0.58, 1.02, 0.84).normalize();
@@ -523,6 +523,9 @@ class Game {
 
     this.applyPalette(this.city.palette);
     this.clampGoalToCity();
+    // a level that counts cars keeps its traffic flowing, so the counter can
+    // always be finished instead of stalling on an empty map
+    this.city.trafficRespawn = this.level.goal.type === 'cars';
 
     if (!this.hole) this.hole = new Hole(this.scene, this.save.skin());
     this.hole.setSkin(this.save.skin());
@@ -597,7 +600,7 @@ class Game {
     const objs = this.city.objects;
     if (g.type === 'cars') {
       const have = objs.filter((o) => o.category === 'car').length;
-      g.count = Math.max(1, Math.min(g.count, Math.floor(have * 0.6)));
+      g.count = Math.max(1, Math.min(g.count, Math.floor(have * 0.45)));
     } else if (g.type === 'building') {
       const have = objs.filter((o) => o.sizeClass === 5).length;
       g.count = Math.max(1, Math.min(g.count, Math.floor(have * 0.5)));
