@@ -769,7 +769,7 @@
       },
       "goal": {
         "type": "blocks",
-        "count": 17,
+        "count": 19,
         "icon": "dot",
         "label": "Every block"
       },
@@ -809,7 +809,7 @@
       },
       "goal": {
         "type": "cars",
-        "count": 68,
+        "count": 75,
         "icon": "car",
         "label": "Cars"
       },
@@ -849,7 +849,7 @@
       },
       "goal": {
         "type": "building",
-        "count": 9,
+        "count": 10,
         "icon": "tower",
         "label": "Swallow the towers"
       },
@@ -889,7 +889,7 @@
       },
       "goal": {
         "type": "blocks",
-        "count": 16,
+        "count": 17,
         "icon": "dot",
         "label": "Every block"
       },
@@ -929,7 +929,7 @@
       },
       "goal": {
         "type": "objects",
-        "count": 136,
+        "count": 152,
         "icon": "dot",
         "label": "Objects"
       },
@@ -969,7 +969,7 @@
       },
       "goal": {
         "type": "objects",
-        "count": 130,
+        "count": 134,
         "icon": "dot",
         "label": "Objects"
       },
@@ -1009,7 +1009,7 @@
       },
       "goal": {
         "type": "blocks",
-        "count": 17,
+        "count": 19,
         "icon": "dot",
         "label": "Every block"
       },
@@ -1049,7 +1049,7 @@
       },
       "goal": {
         "type": "building",
-        "count": 21,
+        "count": 24,
         "icon": "tower",
         "label": "Swallow the towers"
       },
@@ -1089,7 +1089,7 @@
       },
       "goal": {
         "type": "objects",
-        "count": 99,
+        "count": 113,
         "icon": "dot",
         "label": "Objects"
       },
@@ -1129,7 +1129,7 @@
       },
       "goal": {
         "type": "blocks",
-        "count": 19,
+        "count": 20,
         "icon": "dot",
         "label": "Every block"
       },

@@ -140,8 +140,8 @@ const AR_NAMES = {
   }
 };
 
-import { UPGRADES, SKINS, ACHIEVEMENTS } from './save.js?v=106';
-import { POWERUPS } from './powerups.js?v=106';
+import { UPGRADES, SKINS, ACHIEVEMENTS } from './save.js?v=107';
+import { POWERUPS } from './powerups.js?v=107';
 
 // Inline SVG icons: no emoji fonts, no image files, crisp at every size.
 const SVG = {

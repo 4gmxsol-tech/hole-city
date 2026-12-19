@@ -4,16 +4,16 @@
    ========================================================================== */
 
 import * as THREE from 'three';
-import { Assets } from './assets.js?v=106';
-import { City, PALETTES } from './city.js?v=106';
-import { Hole } from './hole.js?v=106';
-import { createRival, updateRival, updateRivalStolen } from './rival.js?v=106';
-import { buildStreetHazards, updateStreetHazards } from './street-hazards.js?v=106';
-import { Levels, TIERS, tierFor, tierIndex } from './levels.js?v=106';
-import { UI } from './ui.js?v=106';
-import { AudioEngine, vibrate } from './audio.js?v=106';
-import { Save } from './save.js?v=106';
-import { PowerUps, POWERUPS } from './powerups.js?v=106';
+import { Assets } from './assets.js?v=107';
+import { City, PALETTES } from './city.js?v=107';
+import { Hole } from './hole.js?v=107';
+import { createRival, updateRival, updateRivalStolen } from './rival.js?v=107';
+import { buildStreetHazards, updateStreetHazards } from './street-hazards.js?v=107';
+import { Levels, TIERS, tierFor, tierIndex } from './levels.js?v=107';
+import { UI } from './ui.js?v=107';
+import { AudioEngine, vibrate } from './audio.js?v=107';
+import { Save } from './save.js?v=107';
+import { PowerUps, POWERUPS } from './powerups.js?v=107';
 
 const START_RADIUS = 0.65;
 const RECOIL_INPUT = { x: 0, y: 0 };
@@ -702,7 +702,10 @@ class Game {
     // point at 1.0; Easy asks for less, Hard for more, and each was measured.
     const DIFF_GOAL = { easy: 0.9, normal: 1.03, hard: 1.0 };
     const goalMul = DIFF_GOAL[this.save.settings.difficulty] || 1;
-    if (this.level.goal && typeof this.level.goal.count === 'number' && this.level.goal.type !== 'endless') {
+    // Place goals carry a target measured per level, so the difficulty multiplier
+    // must not touch them: a block goal of 17 is 17, not 18.
+    const scaled = ['objects', 'cars', 'building', 'points'];
+    if (this.level.goal && scaled.includes(this.level.goal.type) && typeof this.level.goal.count === 'number') {
       this.level.goal.count = Math.max(1, Math.ceil(this.level.goal.count * goalMul));
     }
     this.levelTime = this.timeLeft;
@@ -1365,7 +1368,7 @@ class Game {
       // Bigger maps get a lower share: crossing thirty-six blocks costs more than
       // crossing sixteen, and the same percentage turns into a different level.
       const g = this.level.goal;
-      const share = g.share || (this.blocksTotal <= 16 ? 0.74 : this.blocksTotal <= 25 ? 0.7 : 0.58);
+      const share = g.share || (this.blocksTotal <= 16 ? 0.8 : this.blocksTotal <= 25 ? 0.75 : 0.63);
       const need = g.count > 0 ? Math.min(g.count, this.blocksTotal) : Math.ceil(this.blocksTotal * share);
       if (this.blocksTotal && this.blocksEaten.size >= need) this.goalMet = true;
     }
@@ -1625,7 +1628,7 @@ class Game {
     if (g.type === 'blocks') {
       const total = this.blocksTotal || (this.city ? this.city.blockX.length * this.city.blockZ.length : 1);
       if (g.count > 0) return Math.min(g.count, total);
-      return Math.ceil(total * (g.share || (total <= 16 ? 0.74 : total <= 25 ? 0.7 : 0.58)));
+      return Math.ceil(total * (g.share || (total <= 16 ? 0.8 : total <= 25 ? 0.75 : 0.63)));
     }
     return g.type === 'size' ? 1 : g.count;
   }
