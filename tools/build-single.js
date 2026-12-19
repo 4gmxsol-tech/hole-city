@@ -75,6 +75,10 @@ window.fetch=function(u,o){var k=String(u).replace(/^\\.?\\//,'');if(Object.prot
   const css = fs.readFileSync(path.join(ROOT, 'css/style.css'), 'utf8');
   html = html.replace('<link rel="stylesheet" href="css/style.css" />', '<style>\n' + css + '\n</style>');
   html = html.replace(/<script type="importmap">[\s\S]*?<\/script>/, '');
+  // A file:// copy cannot be installed and has no sibling files, so the web-app
+  // manifest and the touch icon would only 404 here. The served site keeps them.
+  html = html.replace(/<link rel="manifest"[^>]*>\n?/, '');
+  html = html.replace(/<link rel="apple-touch-icon"[^>]*>\n?/, '');
   html = html.replace(/<script type="module" src="js\/main\.js\?v=\d+"><\/script>/, '<!--BUNDLE-->');
   if (/src="js\/|href="css\/|importmap/.test(html)) throw new Error('build left an external reference behind');
   // Data-URI scripts: the HTML parser never sees the JS, so shader source with
