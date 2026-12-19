@@ -1922,7 +1922,7 @@
       },
       "goal": {
         "type": "objects",
-        "count": 75,
+        "count": 140,
         "icon": "dot",
         "label": "Objects"
       },

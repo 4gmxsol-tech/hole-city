@@ -4,7 +4,7 @@
    holding a stale module for ten minutes after an update - cannot happen here
    because every same-origin GET goes to the network before the cache. */
 
-const CACHE = 'holecity-v135';
+const CACHE = 'holecity-v136';
 
 self.addEventListener('install', () => {
   self.skipWaiting();
