@@ -1151,6 +1151,69 @@
       }
     },
     {
+      "id": "snowman",
+      "procedural": "snowman",
+      "category": "building",
+      "sizeClass": 5,
+      "footprint": 5.0,
+      "points": 290,
+      "coins": 44,
+      "rotY": 0,
+      "swallowable": true,
+      "color": "#f4f9ff",
+      "fallback": {
+        "shape": "sphere",
+        "size": [
+          5,
+          8,
+          5
+        ],
+        "color": "#f4f9ff"
+      }
+    },
+    {
+      "id": "snowpile",
+      "procedural": "snowpile",
+      "category": "prop",
+      "sizeClass": 2,
+      "footprint": 2.6,
+      "points": 16,
+      "coins": 2,
+      "rotY": 0,
+      "swallowable": true,
+      "color": "#eef5fc",
+      "fallback": {
+        "shape": "cylinder",
+        "size": [
+          2.6,
+          1.2,
+          2.6
+        ],
+        "color": "#eef5fc"
+      }
+    },
+    {
+      "id": "iceblock",
+      "procedural": "iceblock",
+      "category": "prop",
+      "sizeClass": 3,
+      "footprint": 3.4,
+      "points": 55,
+      "coins": 6,
+      "rotY": 0,
+      "swallowable": true,
+      "color": "#bfe4f7",
+      "fallback": {
+        "shape": "box",
+        "size": [
+          3.4,
+          2.2,
+          3.4
+        ],
+        "color": "#bfe4f7"
+      }
+    },
+    {
       "id": "dirtpile",
       "procedural": "dirtpile",
       "category": "prop",

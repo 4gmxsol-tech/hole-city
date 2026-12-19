@@ -7,7 +7,7 @@
 
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { fetchJson } from './net.js?v=116';
+import { fetchJson } from './net.js?v=117';
 
 const FALLBACK_COLORS = ['#e2725f', '#5f86d9', '#63bf8a', '#d9a95f', '#a97fd9', '#5fb8c8'];
 
@@ -225,6 +225,64 @@ export class Assets {
         const spire = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 2.0, 5), new THREE.MeshStandardMaterial({ color: '#ffd24a', emissive: '#ffd24a', emissiveIntensity: 0.9 }));
         spire.position.y = 17.4; g.add(spire);
         g.userData.height = 18.0;
+        break;
+      }
+      case 'snowman': {
+        // Three balls, a hat and a carrot. From above it is a white figure with a
+        // black lid, which is the only silhouette on a white map.
+        const snow = new THREE.MeshStandardMaterial({ color: c, roughness: 0.95, flatShading: true });
+        const coal = new THREE.MeshStandardMaterial({ color: '#2b2f38', roughness: 0.9, flatShading: true });
+        const base = new THREE.Mesh(new THREE.SphereGeometry(2.5, 12, 10), snow);
+        base.position.y = 2.2; base.castShadow = true; g.add(base);
+        const belly = new THREE.Mesh(new THREE.SphereGeometry(1.85, 12, 10), snow);
+        belly.position.y = 5.3; belly.castShadow = true; g.add(belly);
+        const head = new THREE.Mesh(new THREE.SphereGeometry(1.3, 12, 10), snow);
+        head.position.y = 7.6; g.add(head);
+        const nose = new THREE.Mesh(new THREE.ConeGeometry(0.26, 1.1, 7),
+          new THREE.MeshStandardMaterial({ color: '#ef8b3c', roughness: 0.8, flatShading: true }));
+        nose.position.set(0, 7.6, 1.4); nose.rotation.x = Math.PI / 2; g.add(nose);
+        for (const sx of [-0.45, 0.45]) {
+          const eye = new THREE.Mesh(new THREE.SphereGeometry(0.17, 6, 5), coal);
+          eye.position.set(sx, 8.0, 1.15); g.add(eye);
+        }
+        for (let k = 0; k < 3; k++) {
+          const button = new THREE.Mesh(new THREE.SphereGeometry(0.2, 6, 5), coal);
+          button.position.set(0, 5.8 - k * 0.9, 1.7 - k * 0.12); g.add(button);
+        }
+        const brim = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.5, 0.2, 12), coal);
+        brim.position.y = 8.6; g.add(brim);
+        const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 0.95, 1.5, 12), coal);
+        crown.position.y = 9.4; g.add(crown);
+        for (const sx of [-1, 1]) {
+          const arm = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.14, 0.14),
+            new THREE.MeshStandardMaterial({ color: '#8a5a34', roughness: 0.95 }));
+          arm.position.set(sx * 1.7, 5.6, 0); arm.rotation.z = sx * 0.4; g.add(arm);
+        }
+        const scarf = new THREE.Mesh(new THREE.TorusGeometry(1.35, 0.26, 6, 14),
+          new THREE.MeshStandardMaterial({ color: '#e0574c', roughness: 0.85, flatShading: true }));
+        scarf.rotation.x = Math.PI / 2; scarf.position.y = 6.7; g.add(scarf);
+        g.userData.height = 10.2;
+        break;
+      }
+      case 'snowpile': {
+        const snow = new THREE.MeshStandardMaterial({ color: c, roughness: 0.98, flatShading: true });
+        const mound = new THREE.Mesh(new THREE.ConeGeometry(1.35, 1.3, 8), snow);
+        mound.position.y = 0.65; mound.castShadow = true; g.add(mound);
+        const lump = new THREE.Mesh(new THREE.ConeGeometry(0.8, 0.8, 7), snow);
+        lump.position.set(0.9, 0.4, 0.55); g.add(lump);
+        g.userData.height = 1.3;
+        break;
+      }
+      case 'iceblock': {
+        const ice = new THREE.MeshStandardMaterial({
+          color: c, roughness: 0.18, metalness: 0.1, transparent: true, opacity: 0.86, flatShading: true
+        });
+        for (let k = 0; k < 2; k++) {
+          const slab = new THREE.Mesh(new THREE.BoxGeometry(2.6 - k * 0.5, 1.0, 2.2 - k * 0.4), ice);
+          slab.position.set((k - 0.5) * 0.5, 0.5 + k * 1.0, (k - 0.5) * 0.4);
+          slab.rotation.y = k * 0.5; slab.castShadow = true; g.add(slab);
+        }
+        g.userData.height = 2.2;
         break;
       }
       case 'towercrane': {

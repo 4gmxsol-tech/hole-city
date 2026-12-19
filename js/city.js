@@ -58,7 +58,15 @@ export const PALETTES = {
     hemiSky: '#f0e6d8', hemiGround: '#7a6242', hemi: 1.05, sun: 1.5, sunColor: '#ffd9a0', ambient: 0.45,
     silhouettes: ['#b3a894', '#c6bba6', '#9c917e']
   },
+  snow: {
+    sky: '#dceefb', skyTop: '#bcdcf2', ground: '#f2f6fa', grass: '#e2edf5',
+    paving: '#e8eef5', pavingAlt: '#dbe4ee', road: '#8e9aa8', line: '#ffffff',
+    water: '#9ec9e8', curb: '#cfd9e4',
+    hemiSky: '#ffffff', hemiGround: '#b9c8d6', hemi: 1.15, sun: 1.35, sunColor: '#eaf4ff', ambient: 0.55,
+    silhouettes: ['#c9dcec', '#d8e7f3', '#b7cee2']
+  },
 };
+
 
 
 
@@ -70,7 +78,8 @@ const BUILDING_POOLS = {
   night: ['tower_a', 'tower_b', 'tower_d', 'tower_e', 'tower_skya', 'tower_skyb', 'house_a'],
   harbor: ['tower_c', 'tower_f', 'house_b', 'house_c', 'villa_b', 'villa_d'],
   airport: ['house_b', 'house_c', 'tower_f', 'villa_d', 'villa_b'],
-  site: ['house_b', 'tower_c', 'tower_f', 'villa_d']
+  site: ['house_b', 'tower_c', 'tower_f', 'villa_d'],
+  snow: ['villa_a', 'villa_b', 'house_a', 'house_c', 'tower_c']
 };
 
 const PROP_POOL = ['cone', 'cone', 'cone', 'sign_stop', 'rock_small', 'bush', 'flower', 'flower', 'bench', 'planter', 'lamp', 'dumpster', 'traffic_light', 'barrier', 'tree_small', 'tree_pine', 'bush_large'];
@@ -87,7 +96,8 @@ const SMALL_FOOD = {
   night: ['trashbag', 'trashbag', 'trashbag', 'hydrant', 'cone', 'cone', 'sign_stop', 'rock_small'],
   harbor: ['crate', 'crate', 'crate', 'barrel', 'barrel', 'barrel', 'buoy', 'buoy'],
   airport: ['crate', 'crate', 'barrel', 'cone', 'cone', 'trashbag', 'rock_small', 'buoy'],
-  site: ['rock_small', 'rock_small', 'crate', 'cone', 'cone', 'trashbag', 'barrel', 'dirtpile']
+  site: ['rock_small', 'rock_small', 'crate', 'cone', 'cone', 'trashbag', 'barrel', 'dirtpile'],
+  snow: ['snowpile', 'snowpile', 'snowpile', 'rock_small', 'cone', 'sign_stop', 'crate', 'snowpile']
 };
 const SMALL_FOOD_SHARE = 0.47;   // matches the old shared pool: 8 of 17 entries
 // Every place can still put down any piece of street furniture, so the size-2 mix
@@ -102,7 +112,8 @@ const FURNITURE_FAVOURITES = {
   night: ['lamp', 'traffic_light', 'dumpster', 'barrier'],
   harbor: ['barrier', 'dumpster', 'planter', 'traffic_light', 'container'],
   airport: ['barrier', 'lamp', 'planter', 'traffic_light', 'container'],
-  site: ['barrier', 'barrier', 'cone', 'traffic_light', 'girders', 'planter']
+  site: ['barrier', 'barrier', 'cone', 'traffic_light', 'girders', 'planter'],
+  snow: ['tree_pine', 'tree_pine', 'iceblock', 'planter', 'bench', 'lamp']
 };
 const DISTRICT_FURNITURE = {};
 for (const [k, favs] of Object.entries(FURNITURE_FAVOURITES)) DISTRICT_FURNITURE[k] = FURNITURE_BASE.concat(favs);
@@ -437,7 +448,7 @@ export class City {
     // One signature building per place, on the block farthest from the start so a
     // player meets it as they work up the map. It takes the place of a corner
     // building rather than being added on top, so counts and goals do not move.
-    const LANDMARKS = { harbor: 'crane', sunset: 'lighthouse', downtown: 'clocktower', night: 'neonsign', airport: 'controltower', site: 'towercrane' };
+    const LANDMARKS = { harbor: 'crane', sunset: 'lighthouse', downtown: 'clocktower', night: 'neonsign', airport: 'controltower', site: 'towercrane', snow: 'snowman' };
     const landmarkEntry = this.assets.get(LANDMARKS[district]);
     let lmX = -1, lmZ = -1, lmBest = -1, lmSlot = null;
     if (landmarkEntry) {
