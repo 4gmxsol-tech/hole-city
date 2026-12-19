@@ -1553,12 +1553,12 @@
         "buildings": 0.5,
         "props": 1.25,
         "parked": 2,
-        "traffic": 0,
+        "traffic": 3,
         "palette": "canal"
       },
       "goal": {
         "type": "objects",
-        "count": 140,
+        "count": 122,
         "icon": "dot",
         "label": "Objects"
       },
@@ -1588,7 +1588,7 @@
         "buildings": 0.55,
         "props": 1.3,
         "parked": 2,
-        "traffic": 0,
+        "traffic": 3,
         "palette": "canal"
       },
       "goal": {

@@ -7,7 +7,7 @@
 
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { fetchJson } from './net.js?v=124';
+import { fetchJson } from './net.js?v=125';
 
 const FALLBACK_COLORS = ['#e2725f', '#5f86d9', '#63bf8a', '#d9a95f', '#a97fd9', '#5fb8c8'];
 
@@ -258,10 +258,18 @@ export class Assets {
         const hull = new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.9, 1.9),
           new THREE.MeshStandardMaterial({ color: c, roughness: 0.8, flatShading: true }));
         hull.position.y = 0.65; hull.castShadow = true; g.add(hull);
-        const bow = new THREE.Mesh(new THREE.ConeGeometry(0.95, 1.6, 4),
+        const bow = new THREE.Mesh(new THREE.ConeGeometry(0.95, 2.1, 4),
           new THREE.MeshStandardMaterial({ color: c, roughness: 0.8, flatShading: true }));
         bow.rotation.z = -Math.PI / 2; bow.rotation.y = Math.PI / 4;
-        bow.position.set(3.0, 0.65, 0); bow.scale.y = 0.6; g.add(bow);
+        bow.position.set(3.2, 0.95, 0); bow.scale.y = 0.85; g.add(bow);
+        // a raised prow block: from above this is what makes the point of the boat
+        // show at all, since a flat cone reads as a blunt end
+        const prow = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.9, 0.5),
+          new THREE.MeshStandardMaterial({ color: '#f2ead8', roughness: 0.85, flatShading: true }));
+        prow.position.set(3.15, 1.35, 0); prow.rotation.y = Math.PI / 4; g.add(prow);
+        const prowTip = new THREE.Mesh(new THREE.ConeGeometry(0.34, 0.7, 4),
+          new THREE.MeshStandardMaterial({ color: '#3f6fb5', roughness: 0.7, flatShading: true }));
+        prowTip.position.set(3.65, 1.55, 0); prowTip.rotation.y = Math.PI / 4; g.add(prowTip);
         const cabin = new THREE.Mesh(new THREE.BoxGeometry(1.9, 1.1, 1.5),
           new THREE.MeshStandardMaterial({ color: '#f2ead8', roughness: 0.85, flatShading: true }));
         cabin.position.set(-0.4, 1.55, 0); cabin.castShadow = true; g.add(cabin);

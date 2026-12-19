@@ -703,7 +703,7 @@ export class City {
       if (entry) this.addObject(entry, x + (R / 2 - 1.6), z, 0, { y: 0.11 });
     }
     for (let k = 0; k < traffic; k++) {
-      const id = CAR_POOL[Math.floor(rng() * CAR_POOL.length)];
+      const id = district === 'canal' ? 'boat' : CAR_POOL[Math.floor(rng() * CAR_POOL.length)];
       const entry = this.assets.get(id);
       if (!entry) continue;
       const vertical = rng() < 0.5;
@@ -715,7 +715,7 @@ export class City {
       const obj = this.addObject(entry, 0, 0, vertical ? (dir > 0 ? Math.PI : 0) : (dir > 0 ? Math.PI / 2 : -Math.PI / 2), { y: 0.11 });
       if (!obj) continue;
       const span = W / 2 - 2;
-      obj.driving = { vertical, line, lane, dir, span, speed: 3.2 + rng() * 2.6 };
+      obj.driving = { vertical, line, lane, dir, span, speed: district === 'canal' ? 1.6 + rng() * 1.4 : 3.2 + rng() * 2.6 };
       obj.x = vertical ? line + lane * dir : (rng() - 0.5) * span * 2;
       obj.z = vertical ? (rng() - 0.5) * span * 2 : line + lane * dir;
       obj.group.position.set(obj.x, 0.11, obj.z);
