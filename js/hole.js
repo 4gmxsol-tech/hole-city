@@ -228,6 +228,7 @@ export class Hole {
     this.pulseRing.renderOrder = 4;
     this.group.add(this.pulseRing);
     this.pulseT = 0;
+    this.thumpT = 0;
 
     // ground distortion: the street visibly bends and streaks into the hole
     const warpGeo = new THREE.RingGeometry(0.95, 1.95, 96);
@@ -314,6 +315,7 @@ export class Hole {
     this.energy = 0;
     this.pulseT = 0;
     this.pulseMat.opacity = 0;
+    this.thumpT = 0;
   }
 
   setRadius(r, animate = true) {
@@ -327,6 +329,15 @@ export class Hole {
     this.targetRadius = Math.max(this.targetRadius, next);
     this.energy = Math.min(1, this.energy + 0.25);
     this.pulseT = 1;
+  }
+
+  /**
+   * Squash on a big swallow. A building going down should feel like something
+   * landed: the hole overshoots its new size and settles back, instead of just
+   * getting quietly bigger between two frames.
+   */
+  thump(strength = 0.1) {
+    this.thumpT = Math.min(1, Math.max(this.thumpT, strength / 0.14));
   }
 
   get x() { return this.pos.x; }
@@ -374,7 +385,15 @@ export class Hole {
     }
 
     this.radius += (this.targetRadius - this.radius) * Math.min(1, dt * 6);
-    this.group.scale.setScalar(this.radius);
+    // Overshoot: a fast rise to +14% and a spring back, so a swallowed building
+    // reads as an impact rather than a quiet size change.
+    let pop = 0;
+    if (this.thumpT > 0) {
+      this.thumpT = Math.max(0, this.thumpT - dt * 5.5);
+      const p = 1 - this.thumpT;
+      pop = 0.14 * Math.sin(Math.PI * Math.min(1, p * 1.15)) * (1 - p * 0.25);
+    }
+    this.group.scale.setScalar(this.radius * (1 + pop));
     // keep the funnel inside the soil block: fixed world depth, never a bottomless pit
     const depth = Math.min(3.2, this.radius * 0.9);
     this.funnelDepth = depth;

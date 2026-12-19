@@ -4,16 +4,16 @@
    ========================================================================== */
 
 import * as THREE from 'three';
-import { Assets } from './assets.js?v=95';
-import { City, PALETTES } from './city.js?v=95';
-import { Hole } from './hole.js?v=95';
-import { createRival, updateRival, updateRivalStolen } from './rival.js?v=95';
-import { buildStreetHazards, updateStreetHazards } from './street-hazards.js?v=95';
-import { Levels, TIERS, tierFor, tierIndex } from './levels.js?v=95';
-import { UI } from './ui.js?v=95';
-import { AudioEngine, vibrate } from './audio.js?v=95';
-import { Save } from './save.js?v=95';
-import { PowerUps, POWERUPS } from './powerups.js?v=95';
+import { Assets } from './assets.js?v=96';
+import { City, PALETTES } from './city.js?v=96';
+import { Hole } from './hole.js?v=96';
+import { createRival, updateRival, updateRivalStolen } from './rival.js?v=96';
+import { buildStreetHazards, updateStreetHazards } from './street-hazards.js?v=96';
+import { Levels, TIERS, tierFor, tierIndex } from './levels.js?v=96';
+import { UI } from './ui.js?v=96';
+import { AudioEngine, vibrate } from './audio.js?v=96';
+import { Save } from './save.js?v=96';
+import { PowerUps, POWERUPS } from './powerups.js?v=96';
 
 const START_RADIUS = 0.65;
 const RECOIL_INPUT = { x: 0, y: 0 };
@@ -222,6 +222,7 @@ class Game {
     this.keepEating = false;
     this.tutorialDone = false;
     this.shake = 0;
+    this.camKick = 0;
     this.elapsed = 0;
     this.hintShown = false;
 
@@ -969,7 +970,12 @@ class Game {
   updateCamera(dt, still = false) {
     if (!this.hole) return;
     const target = new THREE.Vector3(this.hole.x, 0, this.hole.z);
-    const desired = this.cameraPositionFor(this.hole.x, this.hole.z, this.hole.radius);
+    let desired = this.cameraPositionFor(this.hole.x, this.hole.z, this.hole.radius);
+    if (this.camKick > 0.01) {
+      // a short dolly-in on a big swallow, then back out
+      desired = desired.addScaledVector(CAM_DIR, -this.camKick);
+      this.camKick *= Math.exp(-dt * 7.5);
+    } else this.camKick = 0;
     const k = 1 - Math.exp(-dt * 4.2);
     this.camera.position.lerp(desired, still ? k * 0.4 : k);
     this.lookTarget.lerp(target, 1 - Math.exp(-dt * 5.5));
@@ -1212,10 +1218,14 @@ class Game {
     } else if (o.sizeClass >= 5) {
       this.audio.rumble();
       this.shake = Math.max(this.shake, 1);
+      this.hole.thump(0.14);
+      this.camKick = 4.2;
       vibrate(60, this.save.settings.vibration);
       this.ui.floatAt(this.ui.t('building'), scr ? scr.x : innerWidth / 2, (scr ? scr.y : innerHeight / 2) - 60, 'gold big');
     } else if (o.sizeClass >= 3) {
       this.audio.gulp(Math.min(6, this.combo));
+      this.hole.thump(0.06);
+      this.camKick = Math.max(this.camKick, 1.6);
       vibrate(18, this.save.settings.vibration);
     } else {
       this.audio.gulp(Math.min(8, this.combo));
