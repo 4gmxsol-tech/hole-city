@@ -1754,6 +1754,79 @@
         "barricades": 10,
         "street": "snatcher"
       }
+    },
+    {
+      "id": 48,
+      "name": "Scrap Run",
+      "nameAr": "جولة الخردة",
+      "district": "yard",
+      "seed": 4848,
+      "time": 52,
+      "city": {
+        "blocksX": 4,
+        "blocksZ": 4,
+        "block": 24,
+        "road": 10,
+        "buildings": 0.45,
+        "props": 1.3,
+        "parked": 4,
+        "traffic": 2,
+        "palette": "yard",
+        "parkBlocks": 0.1
+      },
+      "goal": {
+        "type": "objects",
+        "count": 145,
+        "icon": "dot",
+        "label": "Objects"
+      },
+      "powerups": [
+        "magnet",
+        "speed",
+        "freeze"
+      ],
+      "hazards": {
+        "police": 2,
+        "barricades": 9,
+        "street": "snatcher"
+      }
+    },
+    {
+      "id": 49,
+      "name": "The Crusher",
+      "nameAr": "المكبس",
+      "district": "yard",
+      "seed": 4949,
+      "time": 62,
+      "city": {
+        "blocksX": 5,
+        "blocksZ": 5,
+        "block": 22,
+        "road": 9,
+        "buildings": 0.5,
+        "props": 1.35,
+        "parked": 4,
+        "traffic": 2,
+        "palette": "yard",
+        "parkBlocks": 0.1
+      },
+      "goal": {
+        "type": "landmark",
+        "count": 0,
+        "icon": "tower",
+        "label": "The crusher"
+      },
+      "powerups": [
+        "magnet",
+        "speed",
+        "freeze",
+        "compass"
+      ],
+      "hazards": {
+        "police": 3,
+        "barricades": 10,
+        "street": "skimmer"
+      }
     }
   ],
   "generator": {

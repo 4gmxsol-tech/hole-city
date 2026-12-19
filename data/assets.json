@@ -1277,6 +1277,69 @@
       }
     },
     {
+      "id": "carcrusher",
+      "procedural": "carcrusher",
+      "category": "building",
+      "sizeClass": 5,
+      "footprint": 5.6,
+      "points": 315,
+      "coins": 47,
+      "rotY": 0,
+      "swallowable": true,
+      "color": "#b8643c",
+      "fallback": {
+        "shape": "box",
+        "size": [
+          5.6,
+          9,
+          5.6
+        ],
+        "color": "#b8643c"
+      }
+    },
+    {
+      "id": "crushedcar",
+      "procedural": "crushedcar",
+      "category": "prop",
+      "sizeClass": 3,
+      "footprint": 3.0,
+      "points": 58,
+      "coins": 6,
+      "rotY": 0,
+      "swallowable": true,
+      "color": "#5f7f96",
+      "fallback": {
+        "shape": "box",
+        "size": [
+          3.0,
+          1.2,
+          2.4
+        ],
+        "color": "#5f7f96"
+      }
+    },
+    {
+      "id": "tyrestack",
+      "procedural": "tyrestack",
+      "category": "prop",
+      "sizeClass": 2,
+      "footprint": 2.0,
+      "points": 18,
+      "coins": 2,
+      "rotY": 0,
+      "swallowable": true,
+      "color": "#2b2e36",
+      "fallback": {
+        "shape": "cylinder",
+        "size": [
+          2.0,
+          1.6,
+          2.0
+        ],
+        "color": "#2b2e36"
+      }
+    },
+    {
       "id": "pipe",
       "procedural": "pipe",
       "category": "prop",

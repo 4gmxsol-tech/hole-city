@@ -7,7 +7,7 @@
 
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { fetchJson } from './net.js?v=131';
+import { fetchJson } from './net.js?v=132';
 
 const FALLBACK_COLORS = ['#e2725f', '#5f86d9', '#63bf8a', '#d9a95f', '#a97fd9', '#5fb8c8'];
 
@@ -228,26 +228,36 @@ export class Assets {
         break;
       }
       case 'coolingtower': {
-        // A hyperboloid approximated with two stacked drums: narrow at the foot,
-        // swelling in the middle, open at the top with a lip. From above it is a
-        // big pale ring, which is the shape that says power station.
-        const shell = new THREE.MeshStandardMaterial({ color: c, roughness: 0.92, flatShading: true });
+        // A cooling tower is a hyperboloid: wide at the foot, waisted in the middle,
+        // flared at the lip. The waist is the whole identity, so the shell is a
+        // lathe through a curve rather than two straight drums.
+        const shell = new THREE.MeshStandardMaterial({ color: c, roughness: 0.92, flatShading: true, side: THREE.DoubleSide });
         const dark = new THREE.MeshStandardMaterial({ color: '#8d959e', roughness: 0.9, flatShading: true });
-        const lower = new THREE.Mesh(new THREE.CylinderGeometry(3.1, 2.4, 6.2, 18, 1, true), shell);
-        lower.position.y = 3.1; lower.castShadow = true; g.add(lower);
-        const upper = new THREE.Mesh(new THREE.CylinderGeometry(3.5, 3.1, 6.4, 18, 1, true), shell);
-        upper.position.y = 9.4; upper.castShadow = true; g.add(upper);
-        const lip = new THREE.Mesh(new THREE.TorusGeometry(3.45, 0.28, 6, 20), dark);
-        lip.rotation.x = Math.PI / 2; lip.position.y = 12.7; g.add(lip);
-        const foot = new THREE.Mesh(new THREE.CylinderGeometry(2.5, 2.7, 0.5, 18), dark);
-        foot.position.y = 0.25; g.add(foot);
-        for (let k = 0; k < 8; k++) {
-          const a2 = (k / 8) * Math.PI * 2;
-          const rib = new THREE.Mesh(new THREE.BoxGeometry(0.22, 11.6, 0.22), dark);
-          rib.position.set(Math.cos(a2) * 3.15, 6.4, Math.sin(a2) * 3.15);
-          rib.rotation.y = -a2; g.add(rib);
+        const profile = [];
+        const H = 12.6;
+        for (let k = 0; k <= 16; k++) {
+          const t = k / 16;                       // 0 at the foot, 1 at the lip
+          const y = t * H;
+          // foot 2.55, waist 1.95 at 42% height, lip 3.35
+          const r = 2.55 - 0.9 * Math.sin(Math.PI * Math.min(1, t / 0.84)) + 1.5 * Math.pow(Math.max(0, (t - 0.42) / 0.58), 1.7);
+          profile.push(new THREE.Vector2(Math.max(1.9, r), y));
         }
-        g.userData.height = 13.0;
+        const shellMesh = new THREE.Mesh(new THREE.LatheGeometry(profile, 22), shell);
+        shellMesh.castShadow = true; g.add(shellMesh);
+        const lip = new THREE.Mesh(new THREE.TorusGeometry(3.3, 0.24, 6, 22), dark);
+        lip.rotation.x = Math.PI / 2; lip.position.y = H; g.add(lip);
+        const foot = new THREE.Mesh(new THREE.CylinderGeometry(2.62, 2.8, 0.5, 20), dark);
+        foot.position.y = 0.25; g.add(foot);
+        for (let k = 0; k < 10; k++) {
+          const a2 = (k / 10) * Math.PI * 2;
+          for (const t of [0.22, 0.62]) {
+            const rr = 2.55 - 0.9 * Math.sin(Math.PI * Math.min(1, t / 0.84)) + 1.5 * Math.pow(Math.max(0, (t - 0.42) / 0.58), 1.7);
+            const rib = new THREE.Mesh(new THREE.BoxGeometry(0.16, 1.4, 0.16), dark);
+            rib.position.set(Math.cos(a2) * Math.max(1.92, rr + 0.06), t * H, Math.sin(a2) * Math.max(1.92, rr + 0.06));
+            g.add(rib);
+          }
+        }
+        g.userData.height = H + 0.6;
         break;
       }
       case 'pipe': {
@@ -274,6 +284,56 @@ export class Assets {
         g.userData.height = 1.6;
         break;
       }
+      case 'carcrusher': {
+        // The machine that makes the yard: a hopper on legs, a press plate, a stack
+        // of crushed cubes beside it and a chimney. From above it is a dark block
+        // with a bright plate and a row of cubes, which nothing else looks like.
+        const steel = new THREE.MeshStandardMaterial({ color: '#7d8590', roughness: 0.75, metalness: 0.25, flatShading: true });
+        const rust = new THREE.MeshStandardMaterial({ color: c, roughness: 0.95, flatShading: true });
+        const body = new THREE.Mesh(new THREE.BoxGeometry(4.6, 4.2, 4.0), steel);
+        body.position.y = 4.6; body.castShadow = true; g.add(body);
+        const hopper = new THREE.Mesh(new THREE.CylinderGeometry(2.9, 1.9, 2.2, 4), rust);
+        hopper.rotation.y = Math.PI / 4; hopper.position.y = 7.8; hopper.castShadow = true; g.add(hopper);
+        const plate = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.5, 3.0),
+          new THREE.MeshStandardMaterial({ color: '#e8c34a', roughness: 0.6, metalness: 0.3 }));
+        plate.position.y = 2.5; g.add(plate);
+        for (const sx of [-1.7, 1.7]) for (const sz of [-1.5, 1.5]) {
+          const leg = new THREE.Mesh(new THREE.BoxGeometry(0.5, 2.4, 0.5), steel);
+          leg.position.set(sx, 1.2, sz); g.add(leg);
+        }
+        const stack = new THREE.Group();
+        for (let k = 0; k < 5; k++) {
+          const cube = new THREE.Mesh(new THREE.BoxGeometry(1.7, 1.1, 1.5),
+            new THREE.MeshStandardMaterial({ color: k % 2 ? '#b8643c' : '#5f7f96', roughness: 0.9, flatShading: true }));
+          cube.position.set(0, 0.55 + k * 1.15, 0);
+          cube.rotation.y = (k % 2) * 0.16;
+          cube.castShadow = true; stack.add(cube);
+        }
+        stack.position.set(3.6, 0, 0.4); g.add(stack);
+        const chimney = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.65, 9.0, 10), rust);
+        chimney.position.set(-2.9, 4.5, -0.6); chimney.castShadow = true; g.add(chimney);
+        g.userData.height = 12.0;
+        break;
+      }
+      case 'crushedcar': {
+        const cube = new THREE.Mesh(new THREE.BoxGeometry(1.9, 1.2, 1.6),
+          new THREE.MeshStandardMaterial({ color: c, roughness: 0.9, flatShading: true }));
+        cube.position.y = 0.6; cube.castShadow = true; cube.rotation.y = Math.random() * 0.4 - 0.2; g.add(cube);
+        const band = new THREE.Mesh(new THREE.BoxGeometry(1.95, 0.18, 1.65),
+          new THREE.MeshStandardMaterial({ color: '#8d959e', roughness: 0.6, metalness: 0.4 }));
+        band.position.y = 0.6; g.add(band);
+        g.userData.height = 1.2;
+        break;
+      }
+      case 'tyrestack': {
+        const rubber = new THREE.MeshStandardMaterial({ color: '#2b2e36', roughness: 0.95, flatShading: true });
+        for (let k = 0; k < 4; k++) {
+          const tyre = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.75, 0.34, 10), rubber);
+          tyre.position.y = 0.2 + k * 0.36; tyre.castShadow = true; g.add(tyre);
+        }
+        g.userData.height = 1.6;
+        break;
+      }
       case 'stadium': {
         // A bowl: a green pitch in the middle, a raised ring of stands around it,
         // and four floodlight pylons at the corners. From above it is the only
@@ -282,10 +342,10 @@ export class Assets {
         const seatMat = new THREE.MeshStandardMaterial({ color: c, roughness: 0.85, flatShading: true });
         const pitchMat = new THREE.MeshStandardMaterial({ color: '#4caf50', roughness: 0.95 });
         const lineMat = new THREE.MeshBasicMaterial({ color: '#f4fbf4' });
-        const pitch = new THREE.Mesh(new THREE.CylinderGeometry(5.6, 5.6, 0.22, 26), pitchMat);
+        const pitch = new THREE.Mesh(new THREE.CylinderGeometry(6.0, 6.0, 0.22, 26), pitchMat);
         pitch.position.y = 0.11; pitch.receiveShadow = true; g.add(pitch);
         // touchlines and a centre circle, so the green reads as a pitch
-        const circle = new THREE.Mesh(new THREE.RingGeometry(1.5, 1.75, 26), lineMat);
+        const circle = new THREE.Mesh(new THREE.RingGeometry(1.6, 1.9, 26), lineMat);
         circle.rotation.x = -Math.PI / 2; circle.position.y = 0.23; g.add(circle);
         const halfway = new THREE.Mesh(new THREE.PlaneGeometry(11.0, 0.16), lineMat);
         halfway.rotation.x = -Math.PI / 2; halfway.position.y = 0.23; g.add(halfway);
@@ -295,17 +355,17 @@ export class Assets {
           if (k === 0 || k === 13) continue;
           const a2 = (k / 26) * Math.PI * 2;
           const block = new THREE.Mesh(new THREE.BoxGeometry(1.95, 2.1, 1.6), k % 2 ? seatMat : standMat);
-          block.position.set(Math.cos(a2) * 6.6, 1.05, Math.sin(a2) * 6.6);
+          block.position.set(Math.cos(a2) * 7.1, 1.05, Math.sin(a2) * 7.1);
           block.rotation.y = -a2 + Math.PI / 2;
           block.castShadow = true; g.add(block);
         }
-        const rim = new THREE.Mesh(new THREE.TorusGeometry(6.7, 0.5, 6, 30), standMat);
+        const rim = new THREE.Mesh(new THREE.TorusGeometry(7.2, 0.5, 6, 30), standMat);
         rim.rotation.x = Math.PI / 2; rim.position.y = 2.2; g.add(rim);
         // A pylon is a lattice tower with a bank of lamps on its head, not a lamp
         // post: four legs, cross braces, and a wide head that catches the eye.
         const lampMat = new THREE.MeshStandardMaterial({ color: '#fff8d8', emissive: '#fff6c8', emissiveIntensity: 1.1 });
         for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
-          const px = sx * 7.6, pz = sz * 7.6;
+          const px = sx * 8.3, pz = sz * 8.3;
           for (const [ox, oz] of [[-0.55, -0.55], [0.55, -0.55], [-0.55, 0.55], [0.55, 0.55]]) {
             const leg = new THREE.Mesh(new THREE.BoxGeometry(0.16, 11.0, 0.16), standMat);
             leg.position.set(px + ox, 5.5, pz + oz);
