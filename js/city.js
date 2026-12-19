@@ -1140,7 +1140,9 @@ export class City {
     const dz = hole.z - cz;
     const dd = dx * dx + dz * dz || 1;
     for (const o of this.objects) {
-      const tall = o.sizeClass >= 4 && o.state === 'idle';
+      // every building tall enough to hide the hole, not just the biggest: a
+      // three-storey villa between the camera and the hole hides it just as well
+      const tall = o.sizeClass >= 3 && o.state === 'idle' && (o.group.userData.height || 9) > 4;
       let hit = false;
       if (tall) {
         const t = ((o.x - cx) * dx + (o.z - cz) * dz) / dd;
@@ -1152,7 +1154,11 @@ export class City {
         // the hole standing inside the footprint: the walls are around it, so the
         // building always counts as in the way no matter where its centre projects
         const holeDist = Math.hypot(hole.x - o.x, hole.z - o.z);
-        if (holeDist < r && h > 3) {
+        // The camera sits about a hundred units up, so the ray test alone only
+        // catches buildings the hole is inside. Anything standing right next to
+        // the hole is what actually covers it on screen, so that counts too.
+        const nearHole = holeDist < hole.radius + (o.radius || 3.2) * 1.9;
+        if (nearHole && h > 3) {
           hit = true;
         } else if (t > 0.02 && t < 1.02) {
           const px = cx + dx * t;

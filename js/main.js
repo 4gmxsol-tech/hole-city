@@ -4,16 +4,16 @@
    ========================================================================== */
 
 import * as THREE from 'three';
-import { Assets } from './assets.js?v=125';
-import { City, PALETTES } from './city.js?v=125';
-import { Hole } from './hole.js?v=125';
-import { createRival, updateRival, updateRivalStolen } from './rival.js?v=125';
-import { buildStreetHazards, updateStreetHazards } from './street-hazards.js?v=125';
-import { Levels, TIERS, tierFor, tierIndex } from './levels.js?v=125';
-import { UI } from './ui.js?v=125';
-import { AudioEngine, vibrate } from './audio.js?v=125';
-import { Save } from './save.js?v=125';
-import { PowerUps, POWERUPS } from './powerups.js?v=125';
+import { Assets } from './assets.js?v=127';
+import { City, PALETTES } from './city.js?v=127';
+import { Hole } from './hole.js?v=127';
+import { createRival, updateRival, updateRivalStolen } from './rival.js?v=127';
+import { buildStreetHazards, updateStreetHazards } from './street-hazards.js?v=127';
+import { Levels, TIERS, tierFor, tierIndex } from './levels.js?v=127';
+import { UI } from './ui.js?v=127';
+import { AudioEngine, vibrate } from './audio.js?v=127';
+import { Save } from './save.js?v=127';
+import { PowerUps, POWERUPS } from './powerups.js?v=127';
 
 const START_RADIUS = 0.65;
 const RECOIL_INPUT = { x: 0, y: 0 };
@@ -651,7 +651,12 @@ class Game {
     this.city.build(this.level, mulberry(this.level.seed || n * 977), { low: this.quality === 'low' });
     this.hardMode = this.save.settings.difficulty === 'hard' && !this.isEndless && !this.isDaily;
     this.city.rival = !this.isDaily && !this.isEndless && (this.level.hazards?.rival || this.hardMode) ? createRival(this.city) : null;
-    this.city.streetHazards = !this.isDaily && !this.isEndless ? buildStreetHazards(this.city, this.level.hazards?.street, this.level.hazards?.street2) : [];
+    // an oil slick on a canal reads as a second hole in the water, so the canal
+    // town gets the clock instead of the slick
+    const canalSafe = (id) => (id === 'slick' && this.city.district === 'canal') ? 'clock' : id;
+    this.city.streetHazards = !this.isDaily && !this.isEndless
+      ? buildStreetHazards(this.city, canalSafe(this.level.hazards?.street), canalSafe(this.level.hazards?.street2))
+      : [];
     this.hazardSlowUntil = 0;
     this.hazardClockUntil = 0;
     this.hazardSlick = false;
