@@ -381,6 +381,9 @@ export class City {
     const startX = roadX[Math.min(1, roadX.length - 1)];
     const startZ = roadZ[Math.min(1, roadZ.length - 1)];
     this.startPoint = { x: startX, z: startZ };
+    // Block grid, kept for block-coverage goals: which cell of the city a thing is in.
+    this.blockX = blockX.slice();
+    this.blockZ = blockZ.slice();
     const starterPool = ['cone', 'cone', 'flower', 'rock_small', 'bush', 'sign_stop', 'cone', 'flower'];
     // Seven free props instead of twelve: the opening is a decision about which way
     // to swim, not a starter course laid out around the hole.
@@ -657,6 +660,14 @@ export class City {
       if (Math.hypot(o.x - x, o.z - z) < o.radius + pad) return true;
     }
     return false;
+  }
+
+  /** Index of the block a world position belongs to, or -1 outside the grid. */
+  blockAt(x, z) {
+    if (!this.blockX || !this.blockZ) return -1;
+    const bi = this.blockX.reduce((best, bx, i) => (Math.abs(bx - x) < Math.abs(this.blockX[best] - x) ? i : best), 0);
+    const bj = this.blockZ.reduce((best, bz, i) => (Math.abs(bz - z) < Math.abs(this.blockZ[best] - z) ? i : best), 0);
+    return bi * this.blockZ.length + bj;
   }
 
   addObject(entry, x, z, rotY = 0, opts = {}) {

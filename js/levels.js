@@ -3,7 +3,7 @@
    endless generator and the daily challenge.
    ========================================================================== */
 
-import { fetchJson } from './net.js?v=105';
+import { fetchJson } from './net.js?v=106';
 
 export function mulberry32(seed) {
   let a = seed >>> 0;
@@ -101,7 +101,7 @@ export class Levels {
     const district = ch.districts[n % ch.districts.length];
     const step = (n - 1) % 10;
 
-    const time = Math.max(36, Math.min(90, Math.round(70 - d * 4.4 + (breather ? 7 : 0))));
+    let time = Math.max(36, Math.min(90, Math.round(70 - d * 4.4 + (breather ? 7 : 0))));
     const size = Math.min(6, 3 + Math.floor(d / 2));
 
     // goals are set as a share of what the city actually contains, and the clamp in
@@ -111,9 +111,17 @@ export class Levels {
     const type = step % 2 === 0 ? 'objects' : 'cars';
     const size2 = size * size;
     const share = Math.min(0.50, 0.36 + Math.max(0, n - 30) * 0.002) * (boss ? 0.95 : 1);
-    const goal = type === 'cars'
-      ? { type: 'cars', share, count: Math.round(6.4 * size2 * share), icon: 'car', label: 'Cars' }
-      : { type: 'objects', share, count: Math.round(17 * size2 * share), icon: 'dot', label: 'Objects' };
+    // From 31 up the goal sometimes asks for a place rather than a number: the
+    // landmark, or something in every block. Travel is what spends a clock, and a
+    // counted goal can always be met by eating whatever is nearest.
+    let goal;
+    if (n % 3 === 0) {
+      goal = { type: 'blocks', share: 0, count: 0, icon: 'dot', label: 'Every block' };
+    } else {
+      goal = type === 'cars'
+        ? { type: 'cars', share, count: Math.round(6.4 * size2 * share), icon: 'car', label: 'Cars' }
+        : { type: 'objects', share, count: Math.round(17 * size2 * share), icon: 'dot', label: 'Objects' };
+    }
 
     return {
       id: n,

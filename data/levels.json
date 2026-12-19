@@ -768,10 +768,10 @@
         "parkBlocks": 0.1
       },
       "goal": {
-        "type": "objects",
-        "count": 195,
+        "type": "blocks",
+        "count": 17,
         "icon": "dot",
-        "label": "Objects"
+        "label": "Every block"
       },
       "hazards": {
         "street": "press",
@@ -888,10 +888,10 @@
         "parkBlocks": 0.1
       },
       "goal": {
-        "type": "objects",
-        "count": 223,
+        "type": "blocks",
+        "count": 16,
         "icon": "dot",
-        "label": "Objects"
+        "label": "Every block"
       },
       "hazards": {
         "street": "slick",
@@ -929,7 +929,7 @@
       },
       "goal": {
         "type": "objects",
-        "count": 155,
+        "count": 136,
         "icon": "dot",
         "label": "Objects"
       },
@@ -969,7 +969,7 @@
       },
       "goal": {
         "type": "objects",
-        "count": 148,
+        "count": 130,
         "icon": "dot",
         "label": "Objects"
       },
@@ -1008,10 +1008,10 @@
         "parkBlocks": 0.1
       },
       "goal": {
-        "type": "cars",
-        "count": 68,
-        "icon": "car",
-        "label": "Cars"
+        "type": "blocks",
+        "count": 17,
+        "icon": "dot",
+        "label": "Every block"
       },
       "hazards": {
         "street": "snatcher",
@@ -1128,10 +1128,10 @@
         "parkBlocks": 0.45
       },
       "goal": {
-        "type": "objects",
-        "count": 202,
+        "type": "blocks",
+        "count": 19,
         "icon": "dot",
-        "label": "Objects"
+        "label": "Every block"
       },
       "hazards": {
         "street": "late",

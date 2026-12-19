@@ -111,7 +111,7 @@ const TEXT = {
    -------------------------------------------------------------------------- */
 const AR_NAMES = {
   chapter: { 'Quiet Streets': 'شوارع هادئة', Downtown: 'وسط البلد', 'Night Shift': 'وردية الليل', Gridlock: 'اختناق', 'City Eater': 'آكل المدينة' },
-  goal: { objects: 'أشياء', cars: 'سيارات', building: 'أبراج', points: 'نقاط', size: 'كبّر الحفرة', endless: 'النقاط' },
+  goal: { objects: 'أشياء', cars: 'سيارات', building: 'أبراج', points: 'نقاط', size: 'كبّر الحفرة', endless: 'النقاط', landmark: 'ابلع المعلم', blocks: 'كل حي' },
   tier: { Tiny: 'صغير', Small: 'صغير', Medium: 'متوسط', Large: 'كبير', Huge: 'ضخم', 'City Eater': 'آكل المدينة' },
   daily: { standard: 'مدينة عادية', police: 'شرطة مضاعفة', clock: 'وقت قصير', heavy: 'مدينة كثيفة' },
   powerup: { magnet: 'مغناطيس', speed: 'سرعة', freeze: 'تجميد الوقت', lightning: 'برق', compass: 'بوصلة' },
@@ -140,8 +140,8 @@ const AR_NAMES = {
   }
 };
 
-import { UPGRADES, SKINS, ACHIEVEMENTS } from './save.js?v=105';
-import { POWERUPS } from './powerups.js?v=105';
+import { UPGRADES, SKINS, ACHIEVEMENTS } from './save.js?v=106';
+import { POWERUPS } from './powerups.js?v=106';
 
 // Inline SVG icons: no emoji fonts, no image files, crisp at every size.
 const SVG = {

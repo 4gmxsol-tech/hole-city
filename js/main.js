@@ -4,16 +4,16 @@
    ========================================================================== */
 
 import * as THREE from 'three';
-import { Assets } from './assets.js?v=105';
-import { City, PALETTES } from './city.js?v=105';
-import { Hole } from './hole.js?v=105';
-import { createRival, updateRival, updateRivalStolen } from './rival.js?v=105';
-import { buildStreetHazards, updateStreetHazards } from './street-hazards.js?v=105';
-import { Levels, TIERS, tierFor, tierIndex } from './levels.js?v=105';
-import { UI } from './ui.js?v=105';
-import { AudioEngine, vibrate } from './audio.js?v=105';
-import { Save } from './save.js?v=105';
-import { PowerUps, POWERUPS } from './powerups.js?v=105';
+import { Assets } from './assets.js?v=106';
+import { City, PALETTES } from './city.js?v=106';
+import { Hole } from './hole.js?v=106';
+import { createRival, updateRival, updateRivalStolen } from './rival.js?v=106';
+import { buildStreetHazards, updateStreetHazards } from './street-hazards.js?v=106';
+import { Levels, TIERS, tierFor, tierIndex } from './levels.js?v=106';
+import { UI } from './ui.js?v=106';
+import { AudioEngine, vibrate } from './audio.js?v=106';
+import { Save } from './save.js?v=106';
+import { PowerUps, POWERUPS } from './powerups.js?v=106';
 
 const START_RADIUS = 0.65;
 const RECOIL_INPUT = { x: 0, y: 0 };
@@ -655,6 +655,10 @@ class Game {
     this.hazardSlowUntil = 0;
     this.hazardClockUntil = 0;
     this.hazardSlick = false;
+    this.goalMet = false;
+    this.landmarkEaten = false;
+    this.blocksEaten = new Set();
+    this.blocksTotal = this.city ? this.city.blockX.length * this.city.blockZ.length : 0;
     this.rivalRecoil = 0;
     // Hard is a race, not a timer: the rival is trying to finish the level too.
     this.rivalGoal = this.hardMode && this.city.rival ? Math.max(6, Math.ceil(this.goalTotal() * 0.7)) : 0;
@@ -1345,6 +1349,26 @@ class Game {
     if (o.isGoal && this.level.goal.type === 'building' && this.level.goal.count === 1) {
       this.goalMet = true;
     }
+    // Place goals: the landmark is one named building, and a block goal wants the
+    // player somewhere in every block of the map. Both cost travel, which is the only
+    // thing that reliably spends a clock.
+    if (!this.isEndless && this.level && this.level.goal.type === 'landmark' && o.isLandmark) {
+      this.landmarkEaten = true;
+      this.goalMet = true;
+    }
+    if (!this.isEndless && this.level && this.level.goal.type === 'blocks' && this.city) {
+      const b = this.city.blockAt(o.x, o.z);
+      if (b >= 0 && !this.blocksEaten.has(b)) {
+        this.blocksEaten.add(b);
+        this.blocksTotal = this.city.blockX.length * this.city.blockZ.length;
+      }
+      // Bigger maps get a lower share: crossing thirty-six blocks costs more than
+      // crossing sixteen, and the same percentage turns into a different level.
+      const g = this.level.goal;
+      const share = g.share || (this.blocksTotal <= 16 ? 0.74 : this.blocksTotal <= 25 ? 0.7 : 0.58);
+      const need = g.count > 0 ? Math.min(g.count, this.blocksTotal) : Math.ceil(this.blocksTotal * share);
+      if (this.blocksTotal && this.blocksEaten.size >= need) this.goalMet = true;
+    }
 
     if (this.isEndless) {
       // no goal: the run is the score
@@ -1582,6 +1606,8 @@ class Game {
   // --- HUD ----------------------------------------------------------------
   goalValue() {
     const g = this.level.goal;
+    if (g.type === 'landmark') return this.landmarkEaten ? 1 : 0;
+    if (g.type === 'blocks') return this.blocksEaten ? this.blocksEaten.size : 0;
     if (g.type === 'objects') return this.swallowed;
     if (g.type === 'cars') return this.carsSwallowed;
     if (g.type === 'building') return Math.max(0, this.buildingsSwallowed - (this.buildingBase || 0));
@@ -1595,6 +1621,12 @@ class Game {
 
   goalTotal() {
     const g = this.level.goal;
+    if (g.type === 'landmark') return 1;
+    if (g.type === 'blocks') {
+      const total = this.blocksTotal || (this.city ? this.city.blockX.length * this.city.blockZ.length : 1);
+      if (g.count > 0) return Math.min(g.count, total);
+      return Math.ceil(total * (g.share || (total <= 16 ? 0.74 : total <= 25 ? 0.7 : 0.58)));
+    }
     return g.type === 'size' ? 1 : g.count;
   }
 
