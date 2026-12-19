@@ -382,12 +382,28 @@ export class City {
     const startZ = roadZ[Math.min(1, roadZ.length - 1)];
     this.startPoint = { x: startX, z: startZ };
     const starterPool = ['cone', 'cone', 'flower', 'rock_small', 'bush', 'sign_stop', 'cone', 'flower'];
-    for (let i = 0; i < 12; i++) {
-      const a = (i / 12) * Math.PI * 2 + rng() * 0.4;
+    // Seven free props instead of twelve: the opening is a decision about which way
+    // to swim, not a starter course laid out around the hole.
+    for (let i = 0; i < 7; i++) {
+      const a = (i / 7) * Math.PI * 2 + rng() * 0.4;
       const rad = 2.1 + rng() * 2.6;
       const id = starterPool[i % starterPool.length];
       const entry = this.assets.get(id);
       if (entry) this.addObject(entry, startX + Math.cos(a) * rad, startZ + Math.sin(a) * rad, rng() * 6, { y: 0.11 });
+    }
+    // Guarantee food at the start. A generated level whose opening props land under
+    // buildings leaves the hole unable to eat anything at all, and the level is then
+    // impossible through no fault of the player. Count what is actually edible in
+    // reach and top it up in a wider ring if the opening came up short.
+    let edibleNear = this.objects.filter((o) => o.req <= 1.5 && Math.hypot(o.x - startX, o.z - startZ) < 14).length;
+    for (let i = 0; edibleNear < 6 && i < 18; i++) {
+      const a = (i / 18) * Math.PI * 2 + rng() * 0.3;
+      const rad = 3.4 + (i % 4) * 1.9;
+      const id = starterPool[i % starterPool.length];
+      const entry = this.assets.get(id);
+      if (!entry) continue;
+      const obj = this.addObject(entry, startX + Math.cos(a) * rad, startZ + Math.sin(a) * rad, rng() * 6, { y: 0.11 });
+      if (obj) edibleNear++;
     }
 
     // --- buildings ---------------------------------------------------------

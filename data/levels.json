@@ -22,7 +22,7 @@
       },
       "goal": {
         "type": "objects",
-        "count": 24,
+        "count": 73,
         "icon": "dot",
         "label": "Objects"
       },
@@ -52,7 +52,7 @@
       },
       "goal": {
         "type": "objects",
-        "count": 22,
+        "count": 112,
         "icon": "dot",
         "label": "Objects"
       },
@@ -84,7 +84,7 @@
       },
       "goal": {
         "type": "cars",
-        "count": 22,
+        "count": 24,
         "icon": "car",
         "label": "Cars"
       },
@@ -118,7 +118,7 @@
       },
       "goal": {
         "type": "objects",
-        "count": 55,
+        "count": 162,
         "icon": "dot",
         "label": "Objects"
       },
@@ -188,7 +188,7 @@
       },
       "goal": {
         "type": "cars",
-        "count": 28,
+        "count": 35,
         "icon": "car",
         "label": "Cars"
       },
@@ -201,7 +201,8 @@
       "hazards": {
         "street": "gate",
         "police": 2,
-        "barricades": 12
+        "barricades": 12,
+        "rival": true
       },
       "nameAr": "ساعة الذروة"
     },
@@ -224,7 +225,7 @@
       },
       "goal": {
         "type": "objects",
-        "count": 169,
+        "count": 174,
         "icon": "dot",
         "label": "Objects"
       },
@@ -237,7 +238,8 @@
       "hazards": {
         "street": "sweeper",
         "police": 3,
-        "barricades": 13
+        "barricades": 13,
+        "rival": true
       },
       "nameAr": "شهية مفتوحة"
     },
@@ -260,7 +262,7 @@
       },
       "goal": {
         "type": "objects",
-        "count": 120,
+        "count": 109,
         "icon": "dot",
         "label": "Objects"
       },
@@ -297,7 +299,7 @@
       },
       "goal": {
         "type": "objects",
-        "count": 61,
+        "count": 165,
         "icon": "dot",
         "label": "Objects"
       },
@@ -311,7 +313,8 @@
       "hazards": {
         "street": "clock",
         "police": 3,
-        "barricades": 15
+        "barricades": 15,
+        "rival": true
       },
       "nameAr": "ماكينة النقاط"
     },
@@ -334,7 +337,7 @@
       },
       "goal": {
         "type": "objects",
-        "count": 108,
+        "count": 125,
         "icon": "dot",
         "label": "Objects"
       },
@@ -348,7 +351,8 @@
       "hazards": {
         "street": "skimmer",
         "police": 3,
-        "barricades": 16
+        "barricades": 16,
+        "rival": true
       },
       "nameAr": "آكل المدينة"
     },
@@ -372,14 +376,15 @@
       },
       "goal": {
         "type": "objects",
-        "count": 76,
+        "count": 182,
         "icon": "dot",
         "label": "Objects"
       },
       "hazards": {
         "street": "sweeper",
         "police": 2,
-        "barricades": 10
+        "barricades": 10,
+        "rival": true
       },
       "powerups": [
         "magnet",
@@ -407,7 +412,7 @@
       },
       "goal": {
         "type": "cars",
-        "count": 31,
+        "count": 40,
         "icon": "car",
         "label": "Cars"
       },
@@ -415,7 +420,8 @@
         "street": "press",
         "police": 2,
         "barricades": 10,
-        "street2": "sweeper"
+        "street2": "sweeper",
+        "rival": true
       },
       "powerups": [
         "magnet",
@@ -443,7 +449,7 @@
       },
       "goal": {
         "type": "building",
-        "count": 19,
+        "count": 23,
         "icon": "tower",
         "label": "Swallow the towers"
       },
@@ -483,7 +489,7 @@
       },
       "goal": {
         "type": "objects",
-        "count": 95,
+        "count": 106,
         "icon": "dot",
         "label": "Objects"
       },
@@ -491,7 +497,8 @@
         "street": "slick",
         "police": 2,
         "barricades": 11,
-        "street2": "clock"
+        "street2": "clock",
+        "rival": true
       },
       "powerups": [
         "magnet",
@@ -522,7 +529,7 @@
       },
       "goal": {
         "type": "objects",
-        "count": 159,
+        "count": 167,
         "icon": "dot",
         "label": "Objects"
       },
@@ -530,7 +537,8 @@
         "street": "splitter",
         "police": 3,
         "barricades": 12,
-        "street2": "skimmer"
+        "street2": "skimmer",
+        "rival": true
       },
       "powerups": [
         "magnet",
@@ -561,7 +569,7 @@
       },
       "goal": {
         "type": "objects",
-        "count": 92,
+        "count": 143,
         "icon": "dot",
         "label": "Objects"
       },
@@ -569,7 +577,8 @@
         "street": "skimmer",
         "police": 3,
         "barricades": 12,
-        "street2": "sweeper"
+        "street2": "sweeper",
+        "rival": true
       },
       "powerups": [
         "magnet",
@@ -600,7 +609,7 @@
       },
       "goal": {
         "type": "cars",
-        "count": 38,
+        "count": 45,
         "icon": "car",
         "label": "Cars"
       },
@@ -608,7 +617,8 @@
         "street": "gate",
         "police": 3,
         "barricades": 13,
-        "street2": "press"
+        "street2": "press",
+        "rival": true
       },
       "powerups": [
         "magnet",
@@ -639,7 +649,7 @@
       },
       "goal": {
         "type": "building",
-        "count": 32,
+        "count": 26,
         "icon": "tower",
         "label": "Swallow the towers"
       },
@@ -679,7 +689,7 @@
       },
       "goal": {
         "type": "objects",
-        "count": 124,
+        "count": 165,
         "icon": "dot",
         "label": "Objects"
       },
@@ -687,7 +697,8 @@
         "street": "sweeper",
         "police": 4,
         "barricades": 14,
-        "street2": "splitter"
+        "street2": "splitter",
+        "rival": true
       },
       "powerups": [
         "magnet",
@@ -726,7 +737,8 @@
         "street": "late",
         "police": 4,
         "barricades": 14,
-        "street2": "gate"
+        "street2": "gate",
+        "rival": true
       },
       "powerups": [
         "magnet",
@@ -757,7 +769,7 @@
       },
       "goal": {
         "type": "objects",
-        "count": 192,
+        "count": 195,
         "icon": "dot",
         "label": "Objects"
       },
@@ -765,7 +777,8 @@
         "street": "press",
         "police": 4,
         "barricades": 15,
-        "street2": "drag"
+        "street2": "drag",
+        "rival": true
       },
       "powerups": [
         "magnet",
@@ -796,7 +809,7 @@
       },
       "goal": {
         "type": "cars",
-        "count": 47,
+        "count": 68,
         "icon": "car",
         "label": "Cars"
       },
@@ -804,7 +817,8 @@
         "street": "splitter",
         "police": 4,
         "barricades": 15,
-        "street2": "slick"
+        "street2": "slick",
+        "rival": true
       },
       "powerups": [
         "magnet",
@@ -835,7 +849,7 @@
       },
       "goal": {
         "type": "building",
-        "count": 18,
+        "count": 9,
         "icon": "tower",
         "label": "Swallow the towers"
       },
@@ -875,7 +889,7 @@
       },
       "goal": {
         "type": "objects",
-        "count": 194,
+        "count": 223,
         "icon": "dot",
         "label": "Objects"
       },
@@ -883,7 +897,8 @@
         "street": "slick",
         "police": 5,
         "barricades": 16,
-        "street2": "snatcher"
+        "street2": "snatcher",
+        "rival": true
       },
       "powerups": [
         "magnet",
@@ -914,7 +929,7 @@
       },
       "goal": {
         "type": "objects",
-        "count": 150,
+        "count": 155,
         "icon": "dot",
         "label": "Objects"
       },
@@ -922,7 +937,8 @@
         "street": "press",
         "police": 5,
         "barricades": 17,
-        "street2": "sweeper"
+        "street2": "sweeper",
+        "rival": true
       },
       "powerups": [
         "magnet",
@@ -953,7 +969,7 @@
       },
       "goal": {
         "type": "objects",
-        "count": 86,
+        "count": 148,
         "icon": "dot",
         "label": "Objects"
       },
@@ -961,7 +977,8 @@
         "street": "drag",
         "police": 5,
         "barricades": 17,
-        "street2": "splitter"
+        "street2": "splitter",
+        "rival": true
       },
       "powerups": [
         "magnet",
@@ -992,7 +1009,7 @@
       },
       "goal": {
         "type": "cars",
-        "count": 53,
+        "count": 68,
         "icon": "car",
         "label": "Cars"
       },
@@ -1000,7 +1017,8 @@
         "street": "snatcher",
         "police": 6,
         "barricades": 18,
-        "street2": "gate"
+        "street2": "gate",
+        "rival": true
       },
       "powerups": [
         "magnet",
@@ -1031,7 +1049,7 @@
       },
       "goal": {
         "type": "building",
-        "count": 23,
+        "count": 21,
         "icon": "tower",
         "label": "Swallow the towers"
       },
@@ -1071,7 +1089,7 @@
       },
       "goal": {
         "type": "objects",
-        "count": 156,
+        "count": 99,
         "icon": "dot",
         "label": "Objects"
       },
@@ -1079,7 +1097,8 @@
         "street": "drag",
         "police": 6,
         "barricades": 19,
-        "street2": "clock"
+        "street2": "clock",
+        "rival": true
       },
       "powerups": [
         "magnet",
@@ -1110,7 +1129,7 @@
       },
       "goal": {
         "type": "objects",
-        "count": 158,
+        "count": 202,
         "icon": "dot",
         "label": "Objects"
       },
@@ -1118,7 +1137,8 @@
         "street": "late",
         "police": 6,
         "barricades": 19,
-        "street2": "press"
+        "street2": "press",
+        "rival": true
       },
       "powerups": [
         "magnet",

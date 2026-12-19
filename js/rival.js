@@ -134,7 +134,7 @@ function animate(o,elapsed,edible) {
   }
 }
 
-const RIVAL_DRAIN = .16;
+const RIVAL_DRAIN = .20;
 export function updateRival(game, o, dt) {
   if(o.state!=='idle')return;
   const h=game.hole;
@@ -175,7 +175,7 @@ export function updateRival(game, o, dt) {
   p.group.position.x=p.x;p.group.position.z=p.z;
   if(dist<o.radius*.68) {
     p.state='rivalStolen';p.t=0;
-    o.stolen++;o.stealDelay=1.55;o.prey=null;
+    o.stolen++;o.stealDelay=1.15;o.prey=null;
   }
 }
 

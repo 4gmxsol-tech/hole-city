@@ -4,16 +4,16 @@
    ========================================================================== */
 
 import * as THREE from 'three';
-import { Assets } from './assets.js?v=102';
-import { City, PALETTES } from './city.js?v=102';
-import { Hole } from './hole.js?v=102';
-import { createRival, updateRival, updateRivalStolen } from './rival.js?v=102';
-import { buildStreetHazards, updateStreetHazards } from './street-hazards.js?v=102';
-import { Levels, TIERS, tierFor, tierIndex } from './levels.js?v=102';
-import { UI } from './ui.js?v=102';
-import { AudioEngine, vibrate } from './audio.js?v=102';
-import { Save } from './save.js?v=102';
-import { PowerUps, POWERUPS } from './powerups.js?v=102';
+import { Assets } from './assets.js?v=103';
+import { City, PALETTES } from './city.js?v=103';
+import { Hole } from './hole.js?v=103';
+import { createRival, updateRival, updateRivalStolen } from './rival.js?v=103';
+import { buildStreetHazards, updateStreetHazards } from './street-hazards.js?v=103';
+import { Levels, TIERS, tierFor, tierIndex } from './levels.js?v=103';
+import { UI } from './ui.js?v=103';
+import { AudioEngine, vibrate } from './audio.js?v=103';
+import { Save } from './save.js?v=103';
+import { PowerUps, POWERUPS } from './powerups.js?v=103';
 
 const START_RADIUS = 0.65;
 const RECOIL_INPUT = { x: 0, y: 0 };
@@ -1130,6 +1130,8 @@ class Game {
     this.hole.pos.y += (dz / d) * 2.8;
     this.hole.vel.set((dx / d) * 9, (dz / d) * 9);
     this.timeLeft = Math.max(0, this.timeLeft - 2);
+    // a hit has to cost growth as well as seconds, or the police are only a nuisance
+    this.hole.setRadius(Math.max(START_RADIUS, this.hole.targetRadius * 0.94), true);
     this.hits = (this.hits || 0) + 1;
     this.shake = 1.3;
     this.audio.zap();
@@ -1901,6 +1903,19 @@ game.debug = {
         if (d > 26) continue;
         const sc = (o.points || 1) / Math.max(1.5, d);
         if (sc > bestScore) { bestScore = sc; best = o; }
+      }
+      // Nothing edible in the near radius does not mean nothing edible: a real
+      // player swims to the next block instead of standing still, and a bot that
+      // stops here made sparse maps look impossible.
+      if (!best) {
+        let far = null;
+        let farD = 1e9;
+        for (const o of game.city.objects) {
+          if (o.state !== 'idle' || o.req > h.radius) continue;
+          const d = Math.hypot(o.x - h.x, o.z - h.z);
+          if (d < farD) { farD = d; far = o; }
+        }
+        if (far) best = far;
       }
       let ax = 0;
       let az = 0;
