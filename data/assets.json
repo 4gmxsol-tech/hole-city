@@ -475,6 +475,48 @@
       }
     },
     {
+      "id": "plane",
+      "procedural": "plane",
+      "category": "car",
+      "sizeClass": 4,
+      "footprint": 9.0,
+      "points": 150,
+      "coins": 22,
+      "rotY": 0,
+      "swallowable": true,
+      "color": "#f2f4f7",
+      "fallback": {
+        "shape": "box",
+        "size": [
+          9,
+          2.4,
+          8
+        ],
+        "color": "#f2f4f7"
+      }
+    },
+    {
+      "id": "bus",
+      "procedural": "bus",
+      "category": "car",
+      "sizeClass": 3,
+      "footprint": 5.4,
+      "points": 80,
+      "coins": 9,
+      "rotY": 0,
+      "swallowable": true,
+      "color": "#4f8fe0",
+      "fallback": {
+        "shape": "box",
+        "size": [
+          5.4,
+          2.6,
+          2.4
+        ],
+        "color": "#4f8fe0"
+      }
+    },
+    {
       "id": "garbage_truck",
       "file": "assets/models/cars/garbage-truck.glb",
       "category": "truck",
@@ -1064,6 +1106,27 @@
           4.4
         ],
         "color": "#ff3fa4"
+      }
+    },
+    {
+      "id": "controltower",
+      "procedural": "controltower",
+      "category": "building",
+      "sizeClass": 5,
+      "footprint": 4.8,
+      "points": 280,
+      "coins": 42,
+      "rotY": 0,
+      "swallowable": true,
+      "color": "#e6ebf0",
+      "fallback": {
+        "shape": "box",
+        "size": [
+          4.8,
+          12,
+          4.8
+        ],
+        "color": "#e6ebf0"
       }
     }
   ]

@@ -1148,6 +1148,111 @@
         "compass"
       ],
       "nameAr": "آكل المدينة ٢"
+    },
+    {
+      "id": 31,
+      "name": "Control Tower",
+      "nameAr": "برج المراقبة",
+      "district": "airport",
+      "seed": 3131,
+      "time": 70,
+      "city": {
+        "blocksX": 4,
+        "blocksZ": 4,
+        "block": 26,
+        "road": 12,
+        "buildings": 0.42,
+        "props": 0.95,
+        "parked": 3,
+        "traffic": 1,
+        "palette": "airport"
+      },
+      "goal": {
+        "type": "landmark",
+        "count": 0,
+        "icon": "tower",
+        "label": "The tower"
+      },
+      "powerups": [
+        "magnet",
+        "speed",
+        "compass"
+      ],
+      "hazards": {
+        "police": 1,
+        "barricades": 6
+      }
+    },
+    {
+      "id": 32,
+      "name": "Runway Sweep",
+      "nameAr": "كنس المدرج",
+      "district": "airport",
+      "seed": 3232,
+      "time": 50,
+      "city": {
+        "blocksX": 4,
+        "blocksZ": 4,
+        "block": 26,
+        "road": 12,
+        "buildings": 0.46,
+        "props": 1.15,
+        "parked": 3,
+        "traffic": 1,
+        "palette": "airport"
+      },
+      "goal": {
+        "type": "objects",
+        "count": 108,
+        "icon": "dot",
+        "label": "Objects"
+      },
+      "powerups": [
+        "magnet",
+        "speed",
+        "freeze"
+      ],
+      "hazards": {
+        "police": 2,
+        "barricades": 8,
+        "street": "gate"
+      }
+    },
+    {
+      "id": 33,
+      "name": "Cargo Yard",
+      "nameAr": "ساحة الشحن",
+      "district": "airport",
+      "seed": 3333,
+      "time": 52,
+      "city": {
+        "blocksX": 4,
+        "blocksZ": 4,
+        "block": 24,
+        "road": 10,
+        "buildings": 0.62,
+        "props": 1.25,
+        "parked": 5,
+        "traffic": 2,
+        "palette": "airport"
+      },
+      "goal": {
+        "type": "cars",
+        "count": 26,
+        "icon": "car",
+        "label": "Cars"
+      },
+      "powerups": [
+        "magnet",
+        "speed",
+        "freeze",
+        "compass"
+      ],
+      "hazards": {
+        "police": 2,
+        "barricades": 9,
+        "street": "sweeper"
+      }
     }
   ],
   "generator": {

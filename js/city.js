@@ -43,8 +43,16 @@ export const PALETTES = {
     water: '#37a4d6', curb: '#d6c9ad',
     hemiSky: '#e6f8ff', hemiGround: '#7f9058', hemi: 1.05, sun: 1.4, sunColor: '#fff0cf', ambient: 0.4,
     silhouettes: ['#9cbccb', '#b0cdd8', '#88a9bb']
-  }
+  },
+  airport: {
+    sky: '#93d8f7', skyTop: '#5cc2ee', ground: '#a9aeb8', grass: '#7fbf68',
+    paving: '#c3c8d0', pavingAlt: '#b3b8c2', road: '#4f5566', line: '#ffe066',
+    water: '#3fb0e8', curb: '#d6dae1',
+    hemiSky: '#eaf7ff', hemiGround: '#8b9180', hemi: 1.08, sun: 1.5, sunColor: '#fff4dc', ambient: 0.42,
+    silhouettes: ['#a8c3d8', '#bcd2e2', '#94b0c6']
+  },
 };
+
 
 const BUILDING_POOLS = {
   suburb: ['villa_a', 'villa_b', 'villa_c', 'villa_d', 'house_a', 'house_b', 'house_c', 'tower_c'],
@@ -52,7 +60,8 @@ const BUILDING_POOLS = {
   park: ['villa_a', 'villa_b', 'house_b', 'tower_c'],
   sunset: ['tower_a', 'tower_b', 'tower_d', 'tower_e', 'villa_a', 'villa_c', 'house_c'],
   night: ['tower_a', 'tower_b', 'tower_d', 'tower_e', 'tower_skya', 'tower_skyb', 'house_a'],
-  harbor: ['tower_c', 'tower_f', 'house_b', 'house_c', 'villa_b', 'villa_d']
+  harbor: ['tower_c', 'tower_f', 'house_b', 'house_c', 'villa_b', 'villa_d'],
+  airport: ['house_b', 'house_c', 'tower_f', 'villa_d', 'villa_b']
 };
 
 const PROP_POOL = ['cone', 'cone', 'cone', 'sign_stop', 'rock_small', 'bush', 'flower', 'flower', 'bench', 'planter', 'lamp', 'dumpster', 'traffic_light', 'barrier', 'tree_small', 'tree_pine', 'bush_large'];
@@ -67,7 +76,8 @@ const SMALL_FOOD = {
   downtown: ['hydrant', 'hydrant', 'trashbag', 'trashbag', 'cone', 'cone', 'sign_stop', 'rock_small'],
   sunset: ['flower', 'flower', 'bush', 'rock_small', 'cone', 'sign_stop', 'mailbox', 'flower'],
   night: ['trashbag', 'trashbag', 'trashbag', 'hydrant', 'cone', 'cone', 'sign_stop', 'rock_small'],
-  harbor: ['crate', 'crate', 'crate', 'barrel', 'barrel', 'barrel', 'buoy', 'buoy']
+  harbor: ['crate', 'crate', 'crate', 'barrel', 'barrel', 'barrel', 'buoy', 'buoy'],
+  airport: ['crate', 'crate', 'barrel', 'cone', 'cone', 'trashbag', 'rock_small', 'buoy']
 };
 const SMALL_FOOD_SHARE = 0.47;   // matches the old shared pool: 8 of 17 entries
 // Every place can still put down any piece of street furniture, so the size-2 mix
@@ -80,7 +90,8 @@ const FURNITURE_FAVOURITES = {
   downtown: ['planter', 'lamp', 'bench', 'traffic_light'],
   sunset: ['bench', 'planter', 'lamp', 'tree_pine', 'parasol'],
   night: ['lamp', 'traffic_light', 'dumpster', 'barrier'],
-  harbor: ['barrier', 'dumpster', 'planter', 'traffic_light', 'container']
+  harbor: ['barrier', 'dumpster', 'planter', 'traffic_light', 'container'],
+  airport: ['barrier', 'lamp', 'planter', 'traffic_light', 'container']
 };
 const DISTRICT_FURNITURE = {};
 for (const [k, favs] of Object.entries(FURNITURE_FAVOURITES)) DISTRICT_FURNITURE[k] = FURNITURE_BASE.concat(favs);
@@ -415,7 +426,7 @@ export class City {
     // One signature building per place, on the block farthest from the start so a
     // player meets it as they work up the map. It takes the place of a corner
     // building rather than being added on top, so counts and goals do not move.
-    const LANDMARKS = { harbor: 'crane', sunset: 'lighthouse', downtown: 'clocktower', night: 'neonsign' };
+    const LANDMARKS = { harbor: 'crane', sunset: 'lighthouse', downtown: 'clocktower', night: 'neonsign', airport: 'controltower' };
     const landmarkEntry = this.assets.get(LANDMARKS[district]);
     let lmX = -1, lmZ = -1, lmBest = -1, lmSlot = null;
     if (landmarkEntry) {
@@ -525,6 +536,25 @@ export class City {
           pond.rotation.x = -Math.PI / 2;
           pond.position.set(cx + (rng() - 0.5) * 5, 0.19, cz + (rng() - 0.5) * 5);
           this.group.add(pond);
+        }
+      }
+    }
+
+    // --- apron -------------------------------------------------------------
+    // An airport block is mostly empty tarmac, which looks wrong with nothing on
+    // it. Aircraft and coaches parked in the block centres give the place its
+    // scale, and something worth growing for.
+    if (district === 'airport') {
+      for (let i = 0; i < nx; i++) {
+        for (let j = 0; j < nz; j++) {
+          if (rng() > 0.42) continue;
+          const cx = blockX[i];
+          const cz = blockZ[j];
+          if (this.nearBuilding(cx, cz, 5.4)) continue;
+          const entry = this.assets.get(rng() < 0.72 ? 'plane' : 'bus');
+          if (!entry) continue;
+          const rot = (rng() < 0.5 ? 0 : Math.PI / 2) + (rng() - 0.5) * 0.18;
+          this.addObject(entry, cx + (rng() - 0.5) * 3, cz + (rng() - 0.5) * 3, rot);
         }
       }
     }

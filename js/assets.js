@@ -7,7 +7,7 @@
 
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { fetchJson } from './net.js?v=114';
+import { fetchJson } from './net.js?v=115';
 
 const FALLBACK_COLORS = ['#e2725f', '#5f86d9', '#63bf8a', '#d9a95f', '#a97fd9', '#5fb8c8'];
 
@@ -225,6 +225,76 @@ export class Assets {
         const spire = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 2.0, 5), new THREE.MeshStandardMaterial({ color: '#ffd24a', emissive: '#ffd24a', emissiveIntensity: 0.9 }));
         spire.position.y = 17.4; g.add(spire);
         g.userData.height = 18.0;
+        break;
+      }
+      case 'plane': {
+        // A parked airliner: white tube along Z, swept wings, two engines and a tail.
+        // It has to read as a plane from straight above, which is all a hole sees.
+        const skin = new THREE.MeshStandardMaterial({ color: c, roughness: 0.55, metalness: 0.08, flatShading: true });
+        const trim = new THREE.MeshStandardMaterial({ color: '#3f6fb5', roughness: 0.6, flatShading: true });
+        const fus = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 0.72, 9.4, 10), skin);
+        fus.rotation.x = Math.PI / 2; fus.position.y = 1.5; fus.castShadow = true; g.add(fus);
+        const nose = new THREE.Mesh(new THREE.SphereGeometry(0.95, 10, 8), skin);
+        nose.position.set(0, 1.5, 4.7); nose.scale.z = 1.25; g.add(nose);
+        const wing = new THREE.Mesh(new THREE.BoxGeometry(11.5, 0.28, 2.4), skin);
+        wing.position.set(0, 1.35, 0.3); wing.castShadow = true; g.add(wing);
+        const wingTrim = new THREE.Mesh(new THREE.BoxGeometry(11.5, 0.3, 0.42), trim);
+        wingTrim.position.set(0, 1.36, -0.9); g.add(wingTrim);
+        const tail = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.24, 1.5), skin);
+        tail.position.set(0, 1.7, -4.0); g.add(tail);
+        const fin = new THREE.Mesh(new THREE.BoxGeometry(0.24, 2.3, 1.7), trim);
+        fin.position.set(0, 2.7, -4.2); g.add(fin);
+        for (const sx of [-2.6, 2.6]) {
+          const eng = new THREE.Mesh(new THREE.CylinderGeometry(0.52, 0.52, 1.9, 8), trim);
+          eng.rotation.x = Math.PI / 2; eng.position.set(sx, 0.95, 0.9); g.add(eng);
+        }
+        g.userData.height = 3.9;
+        break;
+      }
+      case 'bus': {
+        const body = new THREE.Mesh(new THREE.BoxGeometry(5.2, 2.0, 2.3),
+          new THREE.MeshStandardMaterial({ color: c, roughness: 0.6, flatShading: true }));
+        body.position.y = 1.35; body.castShadow = true; g.add(body);
+        const glass = new THREE.Mesh(new THREE.BoxGeometry(4.5, 0.75, 2.34),
+          new THREE.MeshStandardMaterial({ color: '#bfe6f7', roughness: 0.25, metalness: 0.2 }));
+        glass.position.y = 1.85; g.add(glass);
+        for (const sx of [-1.7, 1.7]) {
+          for (const sz of [-0.85, 0.85]) {
+            const wheel = new THREE.Mesh(new THREE.CylinderGeometry(0.44, 0.44, 0.3, 10),
+              new THREE.MeshStandardMaterial({ color: '#2a2d36', roughness: 0.9 }));
+            wheel.rotation.z = Math.PI / 2; wheel.position.set(sx, 0.44, sz); g.add(wheel);
+          }
+        }
+        g.userData.height = 2.6;
+        break;
+      }
+      case 'controltower': {
+        // An airport's landmark has to read from directly above, where the cab and
+        // the beacon are all you see: a pale shaft, a wide glass cab, a red light.
+        const shell = new THREE.MeshStandardMaterial({ color: c, roughness: 0.9, flatShading: true });
+        const shaft = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 2.0, 9.4, 10), shell);
+        shaft.position.y = 4.7; shaft.castShadow = true; g.add(shaft);
+        const flare = new THREE.Mesh(new THREE.CylinderGeometry(2.6, 1.9, 1.5, 10), shell);
+        flare.position.y = 10.1; flare.castShadow = true; g.add(flare);
+        const cabMat = new THREE.MeshStandardMaterial({
+          color: '#8fe3ff', emissive: '#57c8ef', emissiveIntensity: 0.55, roughness: 0.25, metalness: 0.1
+        });
+        const cab = new THREE.Mesh(new THREE.CylinderGeometry(2.7, 2.7, 2.1, 12), cabMat);
+        cab.position.y = 11.9; cab.castShadow = true; g.add(cab);
+        const ring = new THREE.Mesh(new THREE.CylinderGeometry(3.0, 3.0, 0.42, 12), shell);
+        ring.position.y = 13.1; g.add(ring);
+        const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 2.6, 5), shell);
+        mast.position.y = 14.5; g.add(mast);
+        const beacon = new THREE.Mesh(new THREE.SphereGeometry(0.42, 8, 6),
+          new THREE.MeshStandardMaterial({ color: '#ff4d4d', emissive: '#ff2f2f', emissiveIntensity: 1.8 }));
+        beacon.position.y = 15.9; g.add(beacon);
+        const dish = new THREE.Mesh(new THREE.ConeGeometry(0.85, 0.5, 8),
+          new THREE.MeshStandardMaterial({ color: '#dfe6ec', roughness: 0.8, flatShading: true }));
+        dish.position.set(2.1, 12.5, 0); dish.rotation.z = -1.1; g.add(dish);
+        const stripe = new THREE.Mesh(new THREE.CylinderGeometry(1.53, 1.53, 1.1, 10),
+          new THREE.MeshStandardMaterial({ color: '#ef6b4a', roughness: 0.85, flatShading: true }));
+        stripe.position.y = 2.4; g.add(stripe);
+        g.userData.height = 16.4;
         break;
       }
       case 'neonsign': {
