@@ -358,8 +358,8 @@
     },
     {
       "id": 11,
-      "name": "Street Sweep",
-      "district": "downtown",
+      "name": "كنس الثلج",
+      "district": "snow",
       "seed": 13747,
       "time": 53,
       "city": {
@@ -371,12 +371,12 @@
         "props": 1.3,
         "parked": 4,
         "traffic": 3,
-        "palette": "downtown",
+        "palette": "snow",
         "parkBlocks": 0.1
       },
       "goal": {
         "type": "objects",
-        "count": 182,
+        "count": 148,
         "icon": "dot",
         "label": "Objects"
       },
@@ -390,7 +390,7 @@
         "magnet",
         "speed"
       ],
-      "nameAr": "كنّاس الشوارع"
+      "nameAr": "Snow Sweep"
     },
     {
       "id": 12,
@@ -472,7 +472,7 @@
     {
       "id": 14,
       "name": "Parking Lot",
-      "district": "harbor",
+      "district": "airport",
       "seed": 16678,
       "time": 47,
       "city": {
@@ -484,7 +484,7 @@
         "props": 1.3,
         "parked": 4,
         "traffic": 3,
-        "palette": "harbor",
+        "palette": "airport",
         "parkBlocks": 0.1
       },
       "goal": {
@@ -512,7 +512,7 @@
     {
       "id": 15,
       "name": "Concrete Jungle",
-      "district": "park",
+      "district": "site",
       "seed": 17655,
       "time": 48,
       "city": {
@@ -524,7 +524,7 @@
         "props": 1.1,
         "parked": 5,
         "traffic": 3,
-        "palette": "park",
+        "palette": "site",
         "parkBlocks": 0.45
       },
       "goal": {
@@ -671,8 +671,8 @@
     },
     {
       "id": 19,
-      "name": "Skyline Row",
-      "district": "harbor",
+      "name": "صف القناة",
+      "district": "canal",
       "seed": 21563,
       "time": 48,
       "city": {
@@ -684,12 +684,12 @@
         "props": 1.2000000000000002,
         "parked": 6,
         "traffic": 4,
-        "palette": "harbor",
+        "palette": "canal",
         "parkBlocks": 0.1
       },
       "goal": {
         "type": "objects",
-        "count": 165,
+        "count": 138,
         "icon": "dot",
         "label": "Objects"
       },
@@ -707,7 +707,7 @@
         "lightning",
         "compass"
       ],
-      "nameAr": "صف الأبراج"
+      "nameAr": "Canal Row"
     },
     {
       "id": 20,
@@ -912,7 +912,7 @@
     {
       "id": 25,
       "name": "Steel Canyon",
-      "district": "park",
+      "district": "depot",
       "seed": 27425,
       "time": 45,
       "city": {
@@ -924,12 +924,12 @@
         "props": 1.2000000000000002,
         "parked": 7,
         "traffic": 5,
-        "palette": "park",
+        "palette": "depot",
         "parkBlocks": 0.45
       },
       "goal": {
         "type": "objects",
-        "count": 152,
+        "count": 132,
         "icon": "dot",
         "label": "Objects"
       },
