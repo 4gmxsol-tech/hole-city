@@ -34,6 +34,7 @@ const TEXT = {
     place_suburb: 'The Suburbs', place_downtown: 'Downtown', place_park: 'The Park', place_sunset: 'Sunset Strip', place_night: 'Neon Quarter', place_harbor: 'The Harbour',
     placeSub_suburb: 'Houses and gardens', placeSub_downtown: 'Tall blocks, tight streets', placeSub_park: 'Trees and open grass',
     placeSub_sunset: 'Beach lights and parasols', placeSub_night: 'Neon and night traffic', placeSub_harbor: 'Cranes and containers',
+    difficulty: 'Difficulty', diffEasy: 'Easy', diffNormal: 'Normal', diffHard: 'Hard',
     dragToMove: 'Drag to move', introEat: 'Eat the cones', introCars: 'You grew: now eat a car', dayStreak: 'day streak', playDaily: "Play today's city",
     close: 'Close', resetConfirm: 'Reset all progress? This clears every level and coin.', back: 'Back',
     nice: 'Nice', tip1: 'Swallow everything smaller than you.', tip2: 'Chain swallows for combo points.',
@@ -81,6 +82,7 @@ const TEXT = {
     place_suburb: 'الضواحي', place_downtown: 'وسط المدينة', place_park: 'الحديقة', place_sunset: 'شريط الغروب', place_night: 'حي النيون', place_harbor: 'الميناء',
     placeSub_suburb: 'بيوت وحدائق', placeSub_downtown: 'أبراج وشوارع ضيقة', placeSub_park: 'أشجار ومساحات خضراء',
     placeSub_sunset: 'أنوار الشاطئ والمظلات', placeSub_night: 'نيون وحركة ليلية', placeSub_harbor: 'رافعات وحاويات',
+    difficulty: 'الصعوبة', diffEasy: 'سهل', diffNormal: 'عادي', diffHard: 'صعب',
     dragToMove: 'اسحب للتحرك', introEat: 'كل الأقماع', introCars: 'كبرت: كل عربية الآن', dayStreak: 'يوم متتالي', playDaily: 'العب مدينة اليوم',
     close: 'إغلاق', resetConfirm: 'أتصفّر كل التقدّم؟ سيُمحى كل مستوى وكل عملة.', back: 'رجوع',
     nice: 'تمام', tip1: 'ابلع كل شيء أصغر منك.', tip2: 'سلسل البلع لتحصل على كومبو.',
@@ -136,8 +138,8 @@ const AR_NAMES = {
   }
 };
 
-import { UPGRADES, SKINS, ACHIEVEMENTS } from './save.js?v=101';
-import { POWERUPS } from './powerups.js?v=101';
+import { UPGRADES, SKINS, ACHIEVEMENTS } from './save.js?v=102';
+import { POWERUPS } from './powerups.js?v=102';
 
 // Inline SVG icons: no emoji fonts, no image files, crisp at every size.
 const SVG = {
@@ -632,6 +634,11 @@ export class UI {
     document.querySelectorAll('[data-toggle="vibration"]').forEach((b) => b.classList.toggle('on', !!settings.vibration));
     const q = document.querySelector('[data-toggle="quality"] b');
     if (q) q.textContent = settings.quality === 'low' ? this.t('qLow') : settings.quality === 'high' ? this.t('qHigh') : this.t('autoQ');
+    const d = document.querySelector('[data-toggle="difficulty"] b');
+    if (d) {
+      const key = settings.difficulty === 'easy' ? 'diffEasy' : settings.difficulty === 'hard' ? 'diffHard' : 'diffNormal';
+      d.textContent = this.t(key);
+    }
     const l = document.querySelector('[data-toggle="lang"] b');
     // the button shows the language it switches TO, so it is never ambiguous
     if (l) l.textContent = settings.lang === 'ar' ? 'EN' : 'AR';

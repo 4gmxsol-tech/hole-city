@@ -82,7 +82,7 @@ const DEFAULT_DATA = () => ({
   // A new player should not have to find the settings to read the game: the
   // device's own language picks the first one, and Arabic is the default for an
   // Arabic phone rather than an English game they have to translate.
-  settings: { sound: true, music: true, vibration: true, quality: 'auto', lang: (typeof navigator !== 'undefined' && /^ar/i.test(navigator.language || '')) ? 'ar' : 'en' },
+  settings: { sound: true, music: true, vibration: true, quality: 'auto', difficulty: 'normal', lang: (typeof navigator !== 'undefined' && /^ar/i.test(navigator.language || '')) ? 'ar' : 'en' },
   daily: { lastDate: '', streak: 0, best: 0 },
   missions: { date: '', list: [] },
   seenTutorial: false,

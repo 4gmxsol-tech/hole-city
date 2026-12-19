@@ -4,16 +4,16 @@
    ========================================================================== */
 
 import * as THREE from 'three';
-import { Assets } from './assets.js?v=101';
-import { City, PALETTES } from './city.js?v=101';
-import { Hole } from './hole.js?v=101';
-import { createRival, updateRival, updateRivalStolen } from './rival.js?v=101';
-import { buildStreetHazards, updateStreetHazards } from './street-hazards.js?v=101';
-import { Levels, TIERS, tierFor, tierIndex } from './levels.js?v=101';
-import { UI } from './ui.js?v=101';
-import { AudioEngine, vibrate } from './audio.js?v=101';
-import { Save } from './save.js?v=101';
-import { PowerUps, POWERUPS } from './powerups.js?v=101';
+import { Assets } from './assets.js?v=102';
+import { City, PALETTES } from './city.js?v=102';
+import { Hole } from './hole.js?v=102';
+import { createRival, updateRival, updateRivalStolen } from './rival.js?v=102';
+import { buildStreetHazards, updateStreetHazards } from './street-hazards.js?v=102';
+import { Levels, TIERS, tierFor, tierIndex } from './levels.js?v=102';
+import { UI } from './ui.js?v=102';
+import { AudioEngine, vibrate } from './audio.js?v=102';
+import { Save } from './save.js?v=102';
+import { PowerUps, POWERUPS } from './powerups.js?v=102';
 
 const START_RADIUS = 0.65;
 const RECOIL_INPUT = { x: 0, y: 0 };
@@ -684,7 +684,11 @@ class Game {
     };
     this.barrierCount = this.city.buildBarriers(this.hole, (this.level.hazards && this.level.hazards.barricades) || 8);
 
-    this.timeLeft = this.isEndless ? 0 : (this.level.time || 70) + this.save.upgradeValue('extraTime');
+    // Difficulty is the player's own dial: it stretches or squeezes the clock, and
+    // nothing else, so the level he liked is still the level he liked.
+    const DIFF_TIME = { easy: 1.18, normal: 1, hard: 0.84 };
+    const diffMul = DIFF_TIME[this.save.settings.difficulty] || 1;
+    this.timeLeft = this.isEndless ? 0 : Math.round(((this.level.time || 70) + this.save.upgradeValue('extraTime')) * diffMul);
     this.levelTime = this.timeLeft;
     this.score = 0;
     this.coinsEarned = 0;
@@ -1809,6 +1813,9 @@ class Game {
       const order = ['auto', 'high', 'low'];
       s.quality = order[(order.indexOf(s.quality) + 1) % order.length];
       this.applyQuality();
+    } else if (kind === 'difficulty') {
+      const order = ['easy', 'normal', 'hard'];
+      s.difficulty = order[(order.indexOf(s.difficulty || 'normal') + 1) % order.length];
     } else if (kind === 'lang') {
       s.lang = s.lang === 'ar' ? 'en' : 'ar';
       this.ui.setLang(s.lang);
@@ -1909,6 +1916,16 @@ game.debug = {
           const d = Math.hypot(b.x - h.x, b.z - h.z) || 1;
           if (d < 5.5) { ax -= ((b.x - h.x) / d) * 10; az -= ((b.z - h.z) / d) * 10; }
         }
+      }
+      // Jitter turns the autopilot from one perfect line into a spread of plausible
+      // player runs, which is what a difficulty distribution needs.
+      if (opts.jitter) {
+        const a = (Math.random() * 2 - 1) * opts.jitter;
+        const ca = Math.cos(a), sa = Math.sin(a);
+        const nx = ax * ca - az * sa;
+        const nz = ax * sa + az * ca;
+        ax = nx; az = nz;
+        if (Math.random() < 0.08) { ax *= 0.15; az *= 0.15; }   // a beat of hesitation
       }
       const m = Math.hypot(ax, az) || 1;
       game.input.x = ax / m;
