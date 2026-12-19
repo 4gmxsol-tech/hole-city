@@ -1632,6 +1632,48 @@
         ],
         "color": "#e0663d"
       }
+    },
+    {
+      "id": "hospital",
+      "procedural": "hospital",
+      "category": "building",
+      "sizeClass": 5,
+      "footprint": 7.4,
+      "points": 330,
+      "coins": 48,
+      "rotY": 0,
+      "swallowable": true,
+      "color": "#eef2f5",
+      "fallback": {
+        "shape": "box",
+        "size": [
+          7.4,
+          9,
+          5.6
+        ],
+        "color": "#eef2f5"
+      }
+    },
+    {
+      "id": "ambulance",
+      "procedural": "ambulance",
+      "category": "prop",
+      "sizeClass": 3,
+      "footprint": 3.4,
+      "points": 62,
+      "coins": 6,
+      "rotY": 0,
+      "swallowable": true,
+      "color": "#f2f6f8",
+      "fallback": {
+        "shape": "box",
+        "size": [
+          3.4,
+          2.1,
+          1.8
+        ],
+        "color": "#f2f6f8"
+      }
     }
   ]
 }

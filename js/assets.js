@@ -368,6 +368,68 @@ export class Assets {
         g.userData.height = 1.6;
         break;
       }
+      case 'hospital': {
+        // A hospital, judged from the play camera: a wide white slab with a glass
+        // band, a red helipad circle on the roof with a white H on it, a canopy over
+        // the ambulance bay and a red-and-white striped sign pylon. The roof H is the
+        // cue - it is the only marking in the game that reads from directly above.
+        const white = new THREE.MeshStandardMaterial({ color: '#eef2f5', roughness: 0.85, flatShading: true });
+        const glass = new THREE.MeshStandardMaterial({ color: '#5f93a8', roughness: 0.35, metalness: 0.25, flatShading: true });
+        const padRed = new THREE.MeshStandardMaterial({ color: '#b8352f', roughness: 0.8, flatShading: true });
+        const padWhite = new THREE.MeshStandardMaterial({ color: '#f7fbfd', roughness: 0.8 });
+        const steel = new THREE.MeshStandardMaterial({ color: '#9aa3ad', roughness: 0.7, metalness: 0.3, flatShading: true });
+        const block = new THREE.Mesh(new THREE.BoxGeometry(7.0, 7.6, 5.2), white);
+        block.position.y = 3.8; block.castShadow = true; block.receiveShadow = true; g.add(block);
+        const band = new THREE.Mesh(new THREE.BoxGeometry(7.06, 1.3, 5.26), glass);
+        band.position.y = 5.3; g.add(band);
+        const band2 = new THREE.Mesh(new THREE.BoxGeometry(7.06, 0.9, 5.26), glass);
+        band2.position.y = 2.6; g.add(band2);
+        const pad = new THREE.Mesh(new THREE.CylinderGeometry(2.3, 2.3, 0.28, 22), padRed);
+        pad.position.y = 7.75; pad.receiveShadow = true; g.add(pad);
+        for (const sx of [-0.6, 0.6]) {
+          const bar = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.14, 1.9), padWhite);
+          bar.position.set(sx, 7.94, 0); g.add(bar);
+        }
+        const cross = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.14, 0.42), padWhite);
+        cross.position.set(0, 7.94, 0); g.add(cross);
+        const canopy = new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.42, 2.8), white);
+        canopy.position.set(0, 3.9, 3.6); canopy.castShadow = true; g.add(canopy);
+        for (const sx of [-1.9, 1.9]) {
+          const col = new THREE.Mesh(new THREE.BoxGeometry(0.34, 3.7, 0.34), steel);
+          col.position.set(sx, 1.85, 4.8); g.add(col);
+        }
+        const bay = new THREE.Mesh(new THREE.BoxGeometry(3.2, 2.6, 0.3), glass);
+        bay.position.set(0, 1.6, 2.62); g.add(bay);
+        const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 6.2, 8), steel);
+        pole.position.set(-4.1, 3.1, 2.6); g.add(pole);
+        for (let k = 0; k < 3; k++) {
+          const stripe = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.62, 0.2), k % 2 ? padWhite : padRed);
+          stripe.position.set(-4.1, 4.6 + k * 0.64, 2.6); g.add(stripe);
+        }
+        const stair = new THREE.Mesh(new THREE.BoxGeometry(2.0, 1.0, 1.8), steel);
+        stair.position.set(2.2, 8.1, -1.4); stair.castShadow = true; g.add(stair);
+        g.userData.height = 9.0;
+        break;
+      }
+      case 'ambulance': {
+        const white = new THREE.MeshStandardMaterial({ color: '#f2f6f8', roughness: 0.75, flatShading: true });
+        const red = new THREE.MeshStandardMaterial({ color: '#c33a33', roughness: 0.7, flatShading: true });
+        const dark = new THREE.MeshStandardMaterial({ color: '#2b2e36', roughness: 0.95, flatShading: true });
+        const body = new THREE.Mesh(new THREE.BoxGeometry(3.4, 1.5, 1.7), white);
+        body.position.y = 1.0; body.castShadow = true; g.add(body);
+        const stripe = new THREE.Mesh(new THREE.BoxGeometry(3.42, 0.42, 1.72), red);
+        stripe.position.y = 0.95; g.add(stripe);
+        const cab = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.9, 1.6), white);
+        cab.position.set(1.55, 1.0, 0); cab.castShadow = true; g.add(cab);
+        const light = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.22, 0.9), red);
+        light.position.set(0.4, 1.86, 0); g.add(light);
+        for (const sx of [-1.1, 1.3]) for (const sz of [-0.82, 0.82]) {
+          const wheel = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.3, 10), dark);
+          wheel.rotation.x = Math.PI / 2; wheel.position.set(sx, 0.42, sz); g.add(wheel);
+        }
+        g.userData.height = 2.1;
+        break;
+      }
       case 'stadium': {
         // A bowl: a green pitch in the middle, a raised ring of stands around it,
         // and four floodlight pylons at the corners. From above it is the only

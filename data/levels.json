@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "handTunedCount": 10,
+  "handTunedCount": 51,
   "levels": [
     {
       "id": 1,
@@ -1826,6 +1826,79 @@
         "police": 3,
         "barricades": 10,
         "street": "skimmer"
+      }
+    },
+    {
+      "id": 50,
+      "name": "Emergency Room",
+      "nameAr": "قسم الطوارئ",
+      "district": "hospital",
+      "seed": 5050,
+      "time": 52,
+      "city": {
+        "blocksX": 4,
+        "blocksZ": 4,
+        "block": 24,
+        "road": 10,
+        "buildings": 0.45,
+        "props": 1.3,
+        "parked": 4,
+        "traffic": 2,
+        "palette": "hospital",
+        "parkBlocks": 0.12
+      },
+      "goal": {
+        "type": "objects",
+        "count": 150,
+        "icon": "dot",
+        "label": "Objects"
+      },
+      "powerups": [
+        "magnet",
+        "speed",
+        "freeze"
+      ],
+      "hazards": {
+        "police": 2,
+        "barricades": 9,
+        "street": "clock"
+      }
+    },
+    {
+      "id": 51,
+      "name": "The Hospital",
+      "nameAr": "المستشفى",
+      "district": "hospital",
+      "seed": 5151,
+      "time": 62,
+      "city": {
+        "blocksX": 5,
+        "blocksZ": 5,
+        "block": 22,
+        "road": 9,
+        "buildings": 0.5,
+        "props": 1.35,
+        "parked": 4,
+        "traffic": 2,
+        "palette": "hospital",
+        "parkBlocks": 0.1
+      },
+      "goal": {
+        "type": "landmark",
+        "count": 0,
+        "icon": "tower",
+        "label": "The hospital"
+      },
+      "powerups": [
+        "magnet",
+        "speed",
+        "freeze",
+        "compass"
+      ],
+      "hazards": {
+        "police": 3,
+        "barricades": 10,
+        "street": "gate"
       }
     }
   ],
