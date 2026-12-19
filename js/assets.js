@@ -7,7 +7,7 @@
 
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { fetchJson } from './net.js?v=97';
+import { fetchJson } from './net.js?v=98';
 
 const FALLBACK_COLORS = ['#e2725f', '#5f86d9', '#63bf8a', '#d9a95f', '#a97fd9', '#5fb8c8'];
 
@@ -32,6 +32,11 @@ export class Assets {
     await Promise.all(this.entries.map(async (entry) => {
       // a retry after a failed boot only fetches what is still missing
       if (this.templates.has(entry.id)) { done++; if (onProgress) onProgress(done / total); return; }
+      if (entry.procedural) {
+        this.templates.set(entry.id, this.buildProcedural(entry));
+        done++; if (onProgress) onProgress(done / total);
+        return;
+      }
       try {
         const gltf = await this.loader.loadAsync(entry.file);
         this.templates.set(entry.id, this.prepare(gltf.scene, entry));
@@ -96,6 +101,85 @@ export class Assets {
     root.add(inner);
     root.userData.height = box.max.y - box.min.y;
     return root;
+  }
+
+  /**
+   * Small street props built from primitives instead of a model file. A crate or
+   * a hydrant is three boxes and a cylinder; shipping a 100 KB mesh for it would
+   * spend the size budget on something a phone cannot even resolve on screen.
+   */
+  buildProcedural(entry) {
+    const g = new THREE.Group();
+    g.name = entry.id;
+    const c = entry.color || '#c98a4b';
+    const mat = () => new THREE.MeshStandardMaterial({ color: c, roughness: 0.8, metalness: 0.05, flatShading: true });
+    const add = (geo, x, y, z, extra) => {
+      const m = new THREE.Mesh(geo, mat());
+      m.position.set(x, y, z);
+      if (extra) extra(m);
+      m.castShadow = entry.sizeClass >= 2;
+      g.add(m);
+      return m;
+    };
+    switch (entry.procedural) {
+      case 'crate': {
+        add(new THREE.BoxGeometry(1.0, 0.8, 1.0), 0, 0.4, 0);
+        add(new THREE.BoxGeometry(1.04, 0.1, 1.04), 0, 0.62, 0);
+        add(new THREE.BoxGeometry(1.04, 0.1, 1.04), 0, 0.2, 0);
+        g.userData.height = 0.8;
+        break;
+      }
+      case 'barrel': {
+        add(new THREE.CylinderGeometry(0.42, 0.42, 1.0, 10), 0, 0.5, 0);
+        add(new THREE.CylinderGeometry(0.45, 0.45, 0.08, 10), 0, 0.72, 0);
+        add(new THREE.CylinderGeometry(0.45, 0.45, 0.08, 10), 0, 0.26, 0);
+        g.userData.height = 1.0;
+        break;
+      }
+      case 'buoy': {
+        add(new THREE.CylinderGeometry(0.36, 0.3, 0.7, 10), 0, 0.35, 0);
+        add(new THREE.SphereGeometry(0.3, 10, 8), 0, 0.78, 0);
+        add(new THREE.ConeGeometry(0.12, 0.28, 8), 0, 1.06, 0);
+        g.userData.height = 1.2;
+        break;
+      }
+      case 'mailbox': {
+        add(new THREE.CylinderGeometry(0.07, 0.07, 0.75, 8), 0, 0.37, 0);
+        add(new THREE.BoxGeometry(0.55, 0.34, 0.4), 0, 0.9, 0);
+        g.userData.height = 1.07;
+        break;
+      }
+      case 'hydrant': {
+        add(new THREE.CylinderGeometry(0.19, 0.22, 0.62, 10), 0, 0.31, 0);
+        add(new THREE.SphereGeometry(0.19, 10, 8), 0, 0.66, 0);
+        add(new THREE.CylinderGeometry(0.07, 0.07, 0.42, 8), 0, 0.5, 0, (m) => { m.rotation.z = Math.PI / 2; });
+        g.userData.height = 0.8;
+        break;
+      }
+      case 'trashbag': {
+        add(new THREE.SphereGeometry(0.4, 10, 8), 0, 0.32, 0, (m) => { m.scale.set(1, 0.8, 1); });
+        add(new THREE.ConeGeometry(0.14, 0.2, 6), 0, 0.66, 0);
+        g.userData.height = 0.75;
+        break;
+      }
+      case 'parasol': {
+        add(new THREE.CylinderGeometry(0.05, 0.05, 1.6, 6), 0, 0.8, 0);
+        add(new THREE.ConeGeometry(1.1, 0.45, 8), 0, 1.7, 0);
+        g.userData.height = 1.95;
+        break;
+      }
+      case 'container': {
+        add(new THREE.BoxGeometry(2.4, 1.1, 1.0), 0, 0.55, 0);
+        add(new THREE.BoxGeometry(2.44, 0.08, 1.04), 0, 1.02, 0);
+        g.userData.height = 1.1;
+        break;
+      }
+      default:
+        add(new THREE.BoxGeometry(0.9, 0.9, 0.9), 0, 0.45, 0);
+        g.userData.height = 0.9;
+    }
+    g.userData.procedural = true;
+    return g;
   }
 
   fallbackMesh(entry, index = 0) {

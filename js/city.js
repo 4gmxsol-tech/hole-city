@@ -56,6 +56,34 @@ const BUILDING_POOLS = {
 };
 
 const PROP_POOL = ['cone', 'cone', 'cone', 'sign_stop', 'rock_small', 'bush', 'flower', 'flower', 'bench', 'planter', 'lamp', 'dumpster', 'traffic_light', 'barrier', 'tree_small', 'tree_pine', 'bush_large'];
+
+// Street furniture is what makes a place look like itself, but the small litter
+// underneath it is load-bearing: cones and flowers are the only food a fresh hole
+// can eat, and every district has to keep the same share of them or its early
+// growth stalls and its goals stop being reachable. So the small food is shared
+// and identical everywhere, and only the size-2 furniture varies by district.
+const SMALL_FOOD = {
+  suburb: ['mailbox', 'flower', 'flower', 'flower', 'bush', 'bush', 'rock_small', 'cone'],
+  downtown: ['hydrant', 'hydrant', 'trashbag', 'trashbag', 'cone', 'cone', 'sign_stop', 'rock_small'],
+  sunset: ['flower', 'flower', 'bush', 'rock_small', 'cone', 'sign_stop', 'mailbox', 'flower'],
+  night: ['trashbag', 'trashbag', 'trashbag', 'hydrant', 'cone', 'cone', 'sign_stop', 'rock_small'],
+  harbor: ['crate', 'crate', 'crate', 'barrel', 'barrel', 'barrel', 'buoy', 'buoy']
+};
+const SMALL_FOOD_SHARE = 0.47;   // matches the old shared pool: 8 of 17 entries
+// Every place can still put down any piece of street furniture, so the size-2 mix
+// keeps the same shape everywhere; the district only decides what it is fond of.
+// A list that dropped whole types changed which things a growing hole could eat
+// and quietly broke two levels, so the base list stays complete.
+const FURNITURE_BASE = ['bench', 'planter', 'lamp', 'dumpster', 'traffic_light', 'barrier', 'tree_small', 'tree_pine', 'bush_large'];
+const FURNITURE_FAVOURITES = {
+  suburb: ['planter', 'tree_pine', 'tree_small', 'bench'],
+  downtown: ['planter', 'lamp', 'bench', 'traffic_light'],
+  sunset: ['bench', 'planter', 'lamp', 'tree_pine', 'parasol'],
+  night: ['lamp', 'traffic_light', 'dumpster', 'barrier'],
+  harbor: ['barrier', 'dumpster', 'planter', 'traffic_light', 'container']
+};
+const DISTRICT_FURNITURE = {};
+for (const [k, favs] of Object.entries(FURNITURE_FAVOURITES)) DISTRICT_FURNITURE[k] = FURNITURE_BASE.concat(favs);
 const PARK_POOL = ['tree_pine', 'tree_large', 'tree_small', 'bush_large', 'bush', 'bench', 'flower', 'rock_small'];
 const CAR_POOL = ['car_sedan', 'car_hatch', 'car_taxi', 'car_suv', 'car_van', 'car_sedan', 'car_hatch'];
 const BIG_CAR_POOL = ['truck', 'delivery', 'garbage_truck'];
@@ -406,9 +434,18 @@ export class City {
             let x, z;
             if (rng() < 0.5) { x = cx + sx * inset; z = cz + along; }
             else { x = cx + along; z = cz + sz * inset; }
-            const id = park
-              ? PARK_POOL[Math.floor(rng() * PARK_POOL.length)]
-              : PROP_POOL[Math.floor(rng() * PROP_POOL.length)];
+            // one draw, split by share, so the seeded stream is unchanged by the split
+            const d = rng();
+            let id;
+            if (park) {
+              id = PARK_POOL[Math.floor(d * PARK_POOL.length)];
+            } else if (d < SMALL_FOOD_SHARE) {
+              const small = SMALL_FOOD[district] || SMALL_FOOD.suburb;
+              id = small[Math.floor((d / SMALL_FOOD_SHARE) * small.length)];
+            } else {
+              const furn = DISTRICT_FURNITURE[district] || DISTRICT_FURNITURE.suburb;
+              id = furn[Math.floor(((d - SMALL_FOOD_SHARE) / (1 - SMALL_FOOD_SHARE)) * furn.length)];
+            }
             const entry = this.assets.get(id);
             if (!entry) continue;
             if (!park && this.nearBuilding(x, z, 3.2)) continue;

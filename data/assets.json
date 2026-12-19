@@ -813,6 +813,174 @@
           3.6
         ]
       }
+    },
+    {
+      "id": "crate",
+      "procedural": "crate",
+      "category": "prop",
+      "sizeClass": 1,
+      "footprint": 1.0,
+      "points": 7,
+      "coins": 0,
+      "rotY": 0,
+      "swallowable": true,
+      "color": "#c98a4b",
+      "fallback": {
+        "shape": "box",
+        "size": [
+          1.0,
+          0.8,
+          1.0
+        ],
+        "color": "#c98a4b"
+      }
+    },
+    {
+      "id": "barrel",
+      "procedural": "barrel",
+      "category": "prop",
+      "sizeClass": 1,
+      "footprint": 0.9,
+      "points": 6,
+      "coins": 0,
+      "rotY": 0,
+      "swallowable": true,
+      "color": "#3f6f8f",
+      "fallback": {
+        "shape": "cylinder",
+        "size": [
+          0.9,
+          1.0,
+          0.9
+        ],
+        "color": "#3f6f8f"
+      }
+    },
+    {
+      "id": "buoy",
+      "procedural": "buoy",
+      "category": "prop",
+      "sizeClass": 1,
+      "footprint": 0.8,
+      "points": 6,
+      "coins": 0,
+      "rotY": 0,
+      "swallowable": true,
+      "color": "#e0574c",
+      "fallback": {
+        "shape": "cylinder",
+        "size": [
+          0.8,
+          1.2,
+          0.8
+        ],
+        "color": "#e0574c"
+      }
+    },
+    {
+      "id": "mailbox",
+      "procedural": "mailbox",
+      "category": "prop",
+      "sizeClass": 1,
+      "footprint": 0.6,
+      "points": 5,
+      "coins": 0,
+      "rotY": 0,
+      "swallowable": true,
+      "color": "#2f6fb0",
+      "fallback": {
+        "shape": "box",
+        "size": [
+          0.6,
+          1.0,
+          0.4
+        ],
+        "color": "#2f6fb0"
+      }
+    },
+    {
+      "id": "hydrant",
+      "procedural": "hydrant",
+      "category": "prop",
+      "sizeClass": 1,
+      "footprint": 0.5,
+      "points": 5,
+      "coins": 0,
+      "rotY": 0,
+      "swallowable": true,
+      "color": "#d64b3f",
+      "fallback": {
+        "shape": "cylinder",
+        "size": [
+          0.5,
+          0.8,
+          0.5
+        ],
+        "color": "#d64b3f"
+      }
+    },
+    {
+      "id": "trashbag",
+      "procedural": "trashbag",
+      "category": "prop",
+      "sizeClass": 1,
+      "footprint": 0.8,
+      "points": 5,
+      "coins": 0,
+      "rotY": 0,
+      "swallowable": true,
+      "color": "#3b4046",
+      "fallback": {
+        "shape": "box",
+        "size": [
+          0.8,
+          0.7,
+          0.8
+        ],
+        "color": "#3b4046"
+      }
+    },
+    {
+      "id": "parasol",
+      "procedural": "parasol",
+      "category": "prop",
+      "sizeClass": 2,
+      "footprint": 2.2,
+      "points": 12,
+      "coins": 0,
+      "rotY": 0,
+      "swallowable": true,
+      "color": "#ff7a59",
+      "fallback": {
+        "shape": "cone",
+        "size": [
+          2.2,
+          1.9,
+          2.2
+        ],
+        "color": "#ff7a59"
+      }
+    },
+    {
+      "id": "container",
+      "procedural": "container",
+      "category": "prop",
+      "sizeClass": 2,
+      "footprint": 2.4,
+      "points": 12,
+      "coins": 0,
+      "rotY": 0,
+      "swallowable": true,
+      "color": "#4a8f6f",
+      "fallback": {
+        "shape": "box",
+        "size": [
+          2.4,
+          1.1,
+          1.0
+        ],
+        "color": "#4a8f6f"
+      }
     }
   ]
 }

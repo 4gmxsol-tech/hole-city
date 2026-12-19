@@ -58,6 +58,8 @@ function inlineGlbTextures(buf, dir) {
   const assets = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/assets.json'), 'utf8'));
   let inlined = 0, missing = 0;
   for (const e of assets.assets) {
+    // procedural props have no model file: they are built from primitives at load
+    if (!e.file) { continue; }
     const p = path.join(ROOT, e.file);
     if (fs.existsSync(p)) {
       let b = fs.readFileSync(p);
