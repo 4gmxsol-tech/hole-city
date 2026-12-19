@@ -525,7 +525,7 @@
         "parked": 5,
         "traffic": 3,
         "palette": "site",
-        "parkBlocks": 0.45
+        "parkBlocks": 0.12
       },
       "goal": {
         "type": "objects",
@@ -925,11 +925,11 @@
         "parked": 7,
         "traffic": 5,
         "palette": "depot",
-        "parkBlocks": 0.45
+        "parkBlocks": 0.12
       },
       "goal": {
         "type": "objects",
-        "count": 132,
+        "count": 148,
         "icon": "dot",
         "label": "Objects"
       },
