@@ -393,6 +393,21 @@ export class City {
     // --- buildings ---------------------------------------------------------
     const pool = BUILDING_POOLS[district] || BUILDING_POOLS.suburb;
     let buildingIndex = 0;
+    // One signature building per place, on the block farthest from the start so a
+    // player meets it as they work up the map. It takes the place of a corner
+    // building rather than being added on top, so counts and goals do not move.
+    const LANDMARKS = { harbor: 'crane', sunset: 'lighthouse', downtown: 'clocktower', night: 'neonsign' };
+    const landmarkEntry = this.assets.get(LANDMARKS[district]);
+    let lmX = -1, lmZ = -1, lmBest = -1, lmSlot = null;
+    if (landmarkEntry) {
+      for (let i = 0; i < nx; i++) {
+        for (let j = 0; j < nz; j++) {
+          if (isPark(i, j)) continue;
+          const d = Math.hypot(blockX[i] - startX, blockZ[j] - startZ);
+          if (d > lmBest) { lmBest = d; lmX = i; lmZ = j; }
+        }
+      }
+    }
     for (let i = 0; i < nx; i++) {
       for (let j = 0; j < nz; j++) {
         if (isPark(i, j)) continue;
@@ -414,10 +429,23 @@ export class City {
           if (obj) {
             obj.isBuilding = true;
             this.decorateBuilding(obj, entry, rng);
+            if (landmarkEntry && i === lmX && j === lmZ && c === 0) lmSlot = { x, z, rot, obj };
             buildingIndex++;
           }
         }
       }
+    }
+
+    // Swap the chosen corner for the landmark after the city is laid out, so the
+    // seeded stream and every object count stay exactly as they were. Building it
+    // inside the loop changed how the rest of the city fell out and stalled levels.
+    if (landmarkEntry && lmSlot && lmSlot.obj) {
+      const dead = lmSlot.obj;
+      const di = this.objects.indexOf(dead);
+      if (di >= 0) this.objects.splice(di, 1);
+      if (dead.group && dead.group.parent) dead.group.parent.remove(dead.group);
+      const lobj = this.addObject(landmarkEntry, lmSlot.x, lmSlot.z, lmSlot.rot, { static: true });
+      if (lobj) { lobj.isBuilding = true; lobj.isLandmark = true; this.landmark = lobj; }
     }
 
     // --- props -------------------------------------------------------------
@@ -618,7 +646,7 @@ export class City {
   addObject(entry, x, z, rotY = 0, opts = {}) {
     const group = this.assets.create(entry, this.objects.length);
     const baseY = opts.y !== undefined ? opts.y : 0.17;
-    if ((entry.category === 'building' || entry.category === 'house') && !group.userData.fallback) {
+    if ((entry.category === 'building' || entry.category === 'house') && !group.userData.fallback && !group.userData.procedural) {
       const tint = new THREE.Color().setHSL(BUILDING_HUES[Math.floor(Math.random() * BUILDING_HUES.length)], 0.8, 0.76);
       group.traverse((n) => {
         if (!n.isMesh) return;

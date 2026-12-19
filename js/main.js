@@ -4,16 +4,16 @@
    ========================================================================== */
 
 import * as THREE from 'three';
-import { Assets } from './assets.js?v=98';
-import { City, PALETTES } from './city.js?v=98';
-import { Hole } from './hole.js?v=98';
-import { createRival, updateRival, updateRivalStolen } from './rival.js?v=98';
-import { buildStreetHazards, updateStreetHazards } from './street-hazards.js?v=98';
-import { Levels, TIERS, tierFor, tierIndex } from './levels.js?v=98';
-import { UI } from './ui.js?v=98';
-import { AudioEngine, vibrate } from './audio.js?v=98';
-import { Save } from './save.js?v=98';
-import { PowerUps, POWERUPS } from './powerups.js?v=98';
+import { Assets } from './assets.js?v=99';
+import { City, PALETTES } from './city.js?v=99';
+import { Hole } from './hole.js?v=99';
+import { createRival, updateRival, updateRivalStolen } from './rival.js?v=99';
+import { buildStreetHazards, updateStreetHazards } from './street-hazards.js?v=99';
+import { Levels, TIERS, tierFor, tierIndex } from './levels.js?v=99';
+import { UI } from './ui.js?v=99';
+import { AudioEngine, vibrate } from './audio.js?v=99';
+import { Save } from './save.js?v=99';
+import { PowerUps, POWERUPS } from './powerups.js?v=99';
 
 const START_RADIUS = 0.65;
 const RECOIL_INPUT = { x: 0, y: 0 };
@@ -1251,6 +1251,14 @@ class Game {
       this.shake = Math.max(this.shake, 1);
       this.hole.thump(0.14);
       this.camKick = 4.2;
+      if (o.isLandmark) {
+        // the landmark is the payoff of a place: say its name, pay it big, shake harder
+        this.shake = 1.4;
+        this.camKick = 6.0;
+        this.effects.burst(new THREE.Vector3(o.x, 3.0, o.z), '#ffd54a', 60, 11, 11, 1.2);
+        this.ui.toast(this.ui.t(`landmark_${o.id}`), 2400);
+        vibrate([30, 40, 90], this.save.settings.vibration);
+      }
       vibrate(60, this.save.settings.vibration);
       this.ui.floatAt(this.ui.t('building'), scr ? scr.x : innerWidth / 2, (scr ? scr.y : innerHeight / 2) - 60, 'gold big');
     } else if (o.sizeClass >= 3) {

@@ -981,6 +981,90 @@
         ],
         "color": "#4a8f6f"
       }
+    },
+    {
+      "id": "crane",
+      "procedural": "crane",
+      "category": "building",
+      "sizeClass": 5,
+      "footprint": 5.0,
+      "points": 260,
+      "coins": 40,
+      "rotY": 0,
+      "swallowable": true,
+      "color": "#e0a63a",
+      "fallback": {
+        "shape": "box",
+        "size": [
+          5,
+          10,
+          5
+        ],
+        "color": "#e0a63a"
+      }
+    },
+    {
+      "id": "lighthouse",
+      "procedural": "lighthouse",
+      "category": "building",
+      "sizeClass": 5,
+      "footprint": 5.0,
+      "points": 260,
+      "coins": 40,
+      "rotY": 0,
+      "swallowable": true,
+      "color": "#f4f1e8",
+      "fallback": {
+        "shape": "cylinder",
+        "size": [
+          5,
+          10,
+          5
+        ],
+        "color": "#f4f1e8"
+      }
+    },
+    {
+      "id": "clocktower",
+      "procedural": "clocktower",
+      "category": "building",
+      "sizeClass": 5,
+      "footprint": 4.6,
+      "points": 260,
+      "coins": 40,
+      "rotY": 0,
+      "swallowable": true,
+      "color": "#c9b79a",
+      "fallback": {
+        "shape": "box",
+        "size": [
+          4.6,
+          11,
+          4.6
+        ],
+        "color": "#c9b79a"
+      }
+    },
+    {
+      "id": "neonsign",
+      "procedural": "neonsign",
+      "category": "building",
+      "sizeClass": 5,
+      "footprint": 4.4,
+      "points": 260,
+      "coins": 40,
+      "rotY": 0,
+      "swallowable": true,
+      "color": "#ff3fa4",
+      "fallback": {
+        "shape": "box",
+        "size": [
+          4.4,
+          9,
+          4.4
+        ],
+        "color": "#ff3fa4"
+      }
     }
   ]
 }

@@ -30,6 +30,7 @@ const TEXT = {
     soClose: 'So close!', youAte: 'You ate', retry: 'Retry', qualityDropped: 'Graphics lowered to keep the game smooth', replayPay: 'Replay: a quarter of the coins', needCoins: 'You need {n} coins for that', alreadyDoubled: 'Already doubled', extraTime: '+10 seconds · {n} coins',
     settings: 'Settings', sound: 'Sound', music: 'Music', vibration: 'Vibration',
     quality: 'Graphics', language: 'Language', reset: 'Reset progress', done: 'Done',
+    landmark_crane: 'Port crane!', landmark_lighthouse: 'Lighthouse!', landmark_clocktower: 'Clock tower!', landmark_neonsign: 'Neon sign!',
     dragToMove: 'Drag to move', introEat: 'Eat the cones', introCars: 'You grew: now eat a car', dayStreak: 'day streak', playDaily: "Play today's city",
     close: 'Close', resetConfirm: 'Reset all progress? This clears every level and coin.', back: 'Back',
     nice: 'Nice', tip1: 'Swallow everything smaller than you.', tip2: 'Chain swallows for combo points.',
@@ -73,6 +74,7 @@ const TEXT = {
     soClose: 'قريب جداً!', youAte: 'أكلت', retry: 'حاول مرة أخرى', qualityDropped: 'خفّضنا الرسومات ليبقى اللعب سلساً', replayPay: 'إعادة: ربع العملات فقط', needCoins: 'تحتاج {n} عملة لذلك', alreadyDoubled: 'تمت المضاعفة', extraTime: '+10 ثوانٍ · {n} عملة',
     settings: 'الإعدادات', sound: 'الصوت', music: 'الموسيقى', vibration: 'الاهتزاز',
     quality: 'الرسومات', language: 'اللغة', reset: 'مسح التقدم', done: 'تم',
+    landmark_crane: 'رافعة الميناء!', landmark_lighthouse: 'المنارة!', landmark_clocktower: 'برج الساعة!', landmark_neonsign: 'لوحة النيون!',
     dragToMove: 'اسحب للتحرك', introEat: 'كل الأقماع', introCars: 'كبرت: كل عربية الآن', dayStreak: 'يوم متتالي', playDaily: 'العب مدينة اليوم',
     close: 'إغلاق', resetConfirm: 'أتصفّر كل التقدّم؟ سيُمحى كل مستوى وكل عملة.', back: 'رجوع',
     nice: 'تمام', tip1: 'ابلع كل شيء أصغر منك.', tip2: 'سلسل البلع لتحصل على كومبو.',
@@ -128,8 +130,8 @@ const AR_NAMES = {
   }
 };
 
-import { UPGRADES, SKINS, ACHIEVEMENTS } from './save.js?v=98';
-import { POWERUPS } from './powerups.js?v=98';
+import { UPGRADES, SKINS, ACHIEVEMENTS } from './save.js?v=99';
+import { POWERUPS } from './powerups.js?v=99';
 
 // Inline SVG icons: no emoji fonts, no image files, crisp at every size.
 const SVG = {

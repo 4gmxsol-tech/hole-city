@@ -7,7 +7,7 @@
 
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { fetchJson } from './net.js?v=98';
+import { fetchJson } from './net.js?v=99';
 
 const FALLBACK_COLORS = ['#e2725f', '#5f86d9', '#63bf8a', '#d9a95f', '#a97fd9', '#5fb8c8'];
 
@@ -166,6 +166,56 @@ export class Assets {
         add(new THREE.CylinderGeometry(0.05, 0.05, 1.6, 6), 0, 0.8, 0);
         add(new THREE.ConeGeometry(1.1, 0.45, 8), 0, 1.7, 0);
         g.userData.height = 1.95;
+        break;
+      }
+      case 'crane': {
+        const steel = '#c8d0d8';
+        const paint = new THREE.MeshStandardMaterial({ color: c, roughness: 0.7, metalness: 0.15, flatShading: true });
+        const beam = (w, h, d, x, y, z) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), paint); m.position.set(x, y, z); m.castShadow = true; g.add(m); return m; };
+        beam(3.0, 0.5, 3.0, 0, 0.25, 0);              // base pad
+        beam(1.1, 9.0, 1.1, 0, 4.9, 0);               // tower
+        beam(0.7, 8.0, 0.7, 0.9, 4.9, 0);             // second leg
+        beam(8.6, 0.6, 0.9, 2.2, 9.4, 0);             // jib
+        beam(2.4, 0.8, 1.2, -2.2, 9.4, 0);            // counterweight
+        const cable = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 4.6, 5), paint);
+        cable.position.set(5.6, 6.9, 0); cable.castShadow = true; g.add(cable);
+        const hook = new THREE.Mesh(new THREE.BoxGeometry(1.2, 1.0, 1.2), new THREE.MeshStandardMaterial({ color: steel, roughness: 0.8, flatShading: true }));
+        hook.position.set(5.6, 4.3, 0); hook.castShadow = true; g.add(hook);
+        g.userData.height = 9.8;
+        break;
+      }
+      case 'lighthouse': {
+        const white = new THREE.MeshStandardMaterial({ color: '#f4f1e8', roughness: 0.9, flatShading: true });
+        const red = new THREE.MeshStandardMaterial({ color: '#d64b3f', roughness: 0.9, flatShading: true });
+        const base = new THREE.Mesh(new THREE.CylinderGeometry(2.4, 2.9, 0.8, 12), white); base.position.y = 0.4; g.add(base);
+        const tower = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 2.0, 7.0, 12), white); tower.position.y = 4.3; tower.castShadow = true; g.add(tower);
+        const band = new THREE.Mesh(new THREE.CylinderGeometry(1.45, 1.6, 1.2, 12), red); band.position.y = 5.2; g.add(band);
+        const lamp = new THREE.Mesh(new THREE.CylinderGeometry(1.0, 1.0, 1.4, 10), new THREE.MeshStandardMaterial({ color: '#ffe9a8', emissive: '#ffd24a', emissiveIntensity: 1.4, roughness: 0.5 }));
+        lamp.position.y = 8.5; g.add(lamp);
+        const cap = new THREE.Mesh(new THREE.ConeGeometry(1.3, 1.2, 12), red); cap.position.y = 9.8; g.add(cap);
+        g.userData.height = 10.4;
+        break;
+      }
+      case 'clocktower': {
+        const stone = new THREE.MeshStandardMaterial({ color: c, roughness: 0.95, flatShading: true });
+        const dark = new THREE.MeshStandardMaterial({ color: '#3b3f4a', roughness: 0.8, flatShading: true });
+        const body = new THREE.Mesh(new THREE.BoxGeometry(3.6, 9.0, 3.6), stone); body.position.y = 4.5; body.castShadow = true; g.add(body);
+        const face = new THREE.Mesh(new THREE.CylinderGeometry(1.3, 1.3, 0.3, 14), new THREE.MeshStandardMaterial({ color: '#f7f3e6', roughness: 0.6 }));
+        face.rotation.x = Math.PI / 2; face.position.set(0, 7.6, 1.85); g.add(face);
+        const hand = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.9, 0.1), dark); hand.position.set(0, 7.85, 2.0); g.add(hand);
+        const roof = new THREE.Mesh(new THREE.ConeGeometry(2.7, 2.4, 4), new THREE.MeshStandardMaterial({ color: '#4f7f6a', roughness: 0.9, flatShading: true }));
+        roof.position.y = 10.2; roof.rotation.y = Math.PI / 4; g.add(roof);
+        g.userData.height = 11.4;
+        break;
+      }
+      case 'neonsign': {
+        const frame = new THREE.Mesh(new THREE.BoxGeometry(0.8, 7.0, 0.8), new THREE.MeshStandardMaterial({ color: '#2a2f3a', roughness: 0.8, flatShading: true }));
+        frame.position.y = 3.5; frame.castShadow = true; g.add(frame);
+        const panel = new THREE.Mesh(new THREE.BoxGeometry(4.6, 2.4, 0.4), new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: 1.6, roughness: 0.4 }));
+        panel.position.set(1.6, 7.6, 0); panel.castShadow = true; g.add(panel);
+        const bar = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.35, 0.35), new THREE.MeshStandardMaterial({ color: '#ffe9a8', emissive: '#ffd24a', emissiveIntensity: 1.8 }));
+        bar.position.set(1.6, 6.2, 0); g.add(bar);
+        g.userData.height = 8.8;
         break;
       }
       case 'container': {
