@@ -31,6 +31,9 @@ const TEXT = {
     settings: 'Settings', sound: 'Sound', music: 'Music', vibration: 'Vibration',
     quality: 'Graphics', language: 'Language', reset: 'Reset progress', done: 'Done',
     landmark_crane: 'Port crane!', landmark_lighthouse: 'Lighthouse!', landmark_clocktower: 'Clock tower!', landmark_neonsign: 'Neon sign!',
+    place_suburb: 'The Suburbs', place_downtown: 'Downtown', place_park: 'The Park', place_sunset: 'Sunset Strip', place_night: 'Neon Quarter', place_harbor: 'The Harbour',
+    placeSub_suburb: 'Houses and gardens', placeSub_downtown: 'Tall blocks, tight streets', placeSub_park: 'Trees and open grass',
+    placeSub_sunset: 'Beach lights and parasols', placeSub_night: 'Neon and night traffic', placeSub_harbor: 'Cranes and containers',
     dragToMove: 'Drag to move', introEat: 'Eat the cones', introCars: 'You grew: now eat a car', dayStreak: 'day streak', playDaily: "Play today's city",
     close: 'Close', resetConfirm: 'Reset all progress? This clears every level and coin.', back: 'Back',
     nice: 'Nice', tip1: 'Swallow everything smaller than you.', tip2: 'Chain swallows for combo points.',
@@ -75,6 +78,9 @@ const TEXT = {
     settings: 'الإعدادات', sound: 'الصوت', music: 'الموسيقى', vibration: 'الاهتزاز',
     quality: 'الرسومات', language: 'اللغة', reset: 'مسح التقدم', done: 'تم',
     landmark_crane: 'رافعة الميناء!', landmark_lighthouse: 'المنارة!', landmark_clocktower: 'برج الساعة!', landmark_neonsign: 'لوحة النيون!',
+    place_suburb: 'الضواحي', place_downtown: 'وسط المدينة', place_park: 'الحديقة', place_sunset: 'شريط الغروب', place_night: 'حي النيون', place_harbor: 'الميناء',
+    placeSub_suburb: 'بيوت وحدائق', placeSub_downtown: 'أبراج وشوارع ضيقة', placeSub_park: 'أشجار ومساحات خضراء',
+    placeSub_sunset: 'أنوار الشاطئ والمظلات', placeSub_night: 'نيون وحركة ليلية', placeSub_harbor: 'رافعات وحاويات',
     dragToMove: 'اسحب للتحرك', introEat: 'كل الأقماع', introCars: 'كبرت: كل عربية الآن', dayStreak: 'يوم متتالي', playDaily: 'العب مدينة اليوم',
     close: 'إغلاق', resetConfirm: 'أتصفّر كل التقدّم؟ سيُمحى كل مستوى وكل عملة.', back: 'رجوع',
     nice: 'تمام', tip1: 'ابلع كل شيء أصغر منك.', tip2: 'سلسل البلع لتحصل على كومبو.',
@@ -130,8 +136,8 @@ const AR_NAMES = {
   }
 };
 
-import { UPGRADES, SKINS, ACHIEVEMENTS } from './save.js?v=100';
-import { POWERUPS } from './powerups.js?v=100';
+import { UPGRADES, SKINS, ACHIEVEMENTS } from './save.js?v=101';
+import { POWERUPS } from './powerups.js?v=101';
 
 // Inline SVG icons: no emoji fonts, no image files, crisp at every size.
 const SVG = {

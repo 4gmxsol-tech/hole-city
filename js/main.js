@@ -4,16 +4,16 @@
    ========================================================================== */
 
 import * as THREE from 'three';
-import { Assets } from './assets.js?v=100';
-import { City, PALETTES } from './city.js?v=100';
-import { Hole } from './hole.js?v=100';
-import { createRival, updateRival, updateRivalStolen } from './rival.js?v=100';
-import { buildStreetHazards, updateStreetHazards } from './street-hazards.js?v=100';
-import { Levels, TIERS, tierFor, tierIndex } from './levels.js?v=100';
-import { UI } from './ui.js?v=100';
-import { AudioEngine, vibrate } from './audio.js?v=100';
-import { Save } from './save.js?v=100';
-import { PowerUps, POWERUPS } from './powerups.js?v=100';
+import { Assets } from './assets.js?v=101';
+import { City, PALETTES } from './city.js?v=101';
+import { Hole } from './hole.js?v=101';
+import { createRival, updateRival, updateRivalStolen } from './rival.js?v=101';
+import { buildStreetHazards, updateStreetHazards } from './street-hazards.js?v=101';
+import { Levels, TIERS, tierFor, tierIndex } from './levels.js?v=101';
+import { UI } from './ui.js?v=101';
+import { AudioEngine, vibrate } from './audio.js?v=101';
+import { Save } from './save.js?v=101';
+import { PowerUps, POWERUPS } from './powerups.js?v=101';
 
 const START_RADIUS = 0.65;
 const RECOIL_INPUT = { x: 0, y: 0 };
@@ -728,7 +728,8 @@ class Game {
         const name = this.ui.name('powerup', first, def.name);
         const help = this.ui.name('powerupHelp', first, def.desc);
         this.ui.toast(`${this.ui.t('newPowerup')} ${name} · ${help}`, 3400);
-      }, 1400);
+        // late enough that the arrival line has been read before it is replaced
+      }, 2600);
     }
     this.powerupActive = {};
     this.tutorialDone = this.save.data.seenTutorial || !this.level.tutorial;
@@ -740,6 +741,9 @@ class Game {
 
     this.ui.clearFx();
     this.ui.show('hud');
+    // the place announces itself as the level opens
+    const placeKey = `place_${this.level.district || 'suburb'}`;
+    this.ui.toast(`${this.ui.t(placeKey)} · ${this.ui.t(`placeSub_${this.level.district || 'suburb'}`)}`, 2200);
     this.updateHUD(true);
     this.refreshPowerups(true);
     this.state = 'playing';
