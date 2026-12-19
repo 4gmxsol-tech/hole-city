@@ -3,7 +3,7 @@
    endless generator and the daily challenge.
    ========================================================================== */
 
-import { fetchJson } from './net.js?v=110';
+import { fetchJson } from './net.js?v=113';
 
 export function mulberry32(seed) {
   let a = seed >>> 0;
@@ -102,6 +102,11 @@ export class Levels {
     const step = (n - 1) % 10;
 
     let time = Math.max(36, Math.min(90, Math.round(70 - d * 4.4 + (breather ? 7 : 0))));
+    // A generated map is smaller than a hand-built one of the same number, and the
+    // old clock assumed otherwise: the tail was handing out a free minute. Measured
+    // against the hand-built run, the first generated ten need about eight fewer
+    // seconds to sit at the same win rate.
+    if (n >= 31) time = Math.max(34, time - 8);
     const size = Math.min(6, 3 + Math.floor(d / 2));
 
     // goals are set as a share of what the city actually contains, and the clamp in

@@ -4,16 +4,16 @@
    ========================================================================== */
 
 import * as THREE from 'three';
-import { Assets } from './assets.js?v=110';
-import { City, PALETTES } from './city.js?v=110';
-import { Hole } from './hole.js?v=110';
-import { createRival, updateRival, updateRivalStolen } from './rival.js?v=110';
-import { buildStreetHazards, updateStreetHazards } from './street-hazards.js?v=110';
-import { Levels, TIERS, tierFor, tierIndex } from './levels.js?v=110';
-import { UI } from './ui.js?v=110';
-import { AudioEngine, vibrate } from './audio.js?v=110';
-import { Save } from './save.js?v=110';
-import { PowerUps, POWERUPS } from './powerups.js?v=110';
+import { Assets } from './assets.js?v=113';
+import { City, PALETTES } from './city.js?v=113';
+import { Hole } from './hole.js?v=113';
+import { createRival, updateRival, updateRivalStolen } from './rival.js?v=113';
+import { buildStreetHazards, updateStreetHazards } from './street-hazards.js?v=113';
+import { Levels, TIERS, tierFor, tierIndex } from './levels.js?v=113';
+import { UI } from './ui.js?v=113';
+import { AudioEngine, vibrate } from './audio.js?v=113';
+import { Save } from './save.js?v=113';
+import { PowerUps, POWERUPS } from './powerups.js?v=113';
 
 const START_RADIUS = 0.65;
 const RECOIL_INPUT = { x: 0, y: 0 };
@@ -1499,7 +1499,9 @@ class Game {
     } else if (this.level.goal.type === 'size') {
       const target = TIERS[this.level.goal.tier]?.min ?? 3;
       if (this.hole.radius >= target) this.goalMet = true;
-    } else if (!this.goalMet) {
+    } else if (!this.goalMet && (this.level.goal.count || 0) > 0) {
+      // a place goal carries no count of its own; without this guard its 0 beat
+      // a 0 score and handed out the level on the first frame
       const g = this.level.goal;
       const val = g.type === 'objects' ? this.swallowed
         : g.type === 'cars' ? this.carsSwallowed

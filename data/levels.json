@@ -754,7 +754,7 @@
       "name": "Old Quarter",
       "district": "downtown",
       "seed": 23517,
-      "time": 47,
+      "time": 49,
       "city": {
         "blocksX": 5,
         "blocksZ": 5,
@@ -794,7 +794,7 @@
       "name": "Sunset Strip",
       "district": "sunset",
       "seed": 24494,
-      "time": 46,
+      "time": 48,
       "city": {
         "blocksX": 5,
         "blocksZ": 5,
@@ -834,7 +834,7 @@
       "name": "Docklands",
       "district": "night",
       "seed": 25471,
-      "time": 45,
+      "time": 47,
       "city": {
         "blocksX": 5,
         "blocksZ": 5,
@@ -874,7 +874,7 @@
       "name": "Inner City",
       "district": "harbor",
       "seed": 26448,
-      "time": 45,
+      "time": 47,
       "city": {
         "blocksX": 5,
         "blocksZ": 5,
@@ -914,7 +914,7 @@
       "name": "Steel Canyon",
       "district": "park",
       "seed": 27425,
-      "time": 43,
+      "time": 45,
       "city": {
         "blocksX": 6,
         "blocksZ": 6,
@@ -954,7 +954,7 @@
       "name": "Midnight Run",
       "district": "downtown",
       "seed": 28402,
-      "time": 42,
+      "time": 44,
       "city": {
         "blocksX": 6,
         "blocksZ": 6,
@@ -994,7 +994,7 @@
       "name": "Waterfront",
       "district": "sunset",
       "seed": 29379,
-      "time": 42,
+      "time": 44,
       "city": {
         "blocksX": 6,
         "blocksZ": 6,
@@ -1034,7 +1034,7 @@
       "name": "Tower Block",
       "district": "night",
       "seed": 30356,
-      "time": 42,
+      "time": 44,
       "city": {
         "blocksX": 6,
         "blocksZ": 6,
@@ -1074,7 +1074,7 @@
       "name": "Final Grid",
       "district": "harbor",
       "seed": 31333,
-      "time": 40,
+      "time": 42,
       "city": {
         "blocksX": 6,
         "blocksZ": 6,
@@ -1114,7 +1114,7 @@
       "name": "City Eater II",
       "district": "park",
       "seed": 32310,
-      "time": 40,
+      "time": 42,
       "city": {
         "blocksX": 6,
         "blocksZ": 6,
