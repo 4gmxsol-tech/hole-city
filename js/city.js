@@ -507,7 +507,10 @@ export class City {
       const di = this.objects.indexOf(dead);
       if (di >= 0) this.objects.splice(di, 1);
       if (dead.group && dead.group.parent) dead.group.parent.remove(dead.group);
-      const lobj = this.addObject(landmarkEntry, lmSlot.x, lmSlot.z, lmSlot.rot, { static: true });
+      // The wheel only reads as a wheel if its disc faces the camera, so it is
+      // turned to the camera azimuth instead of the block's own rotation.
+      const lmRot = landmarkEntry.id === 'ferriswheel' ? Math.atan2(0.58, 0.84) : lmSlot.rot;
+      const lobj = this.addObject(landmarkEntry, lmSlot.x, lmSlot.z, lmRot, { static: true });
       if (lobj) { lobj.isBuilding = true; lobj.isLandmark = true; this.landmark = lobj; }
     }
 

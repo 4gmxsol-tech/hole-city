@@ -7,7 +7,7 @@
 
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { fetchJson } from './net.js?v=119';
+import { fetchJson } from './net.js?v=120';
 
 const FALLBACK_COLORS = ['#e2725f', '#5f86d9', '#63bf8a', '#d9a95f', '#a97fd9', '#5fb8c8'];
 
@@ -228,56 +228,43 @@ export class Assets {
         break;
       }
       case 'ferriswheel': {
-        // A big wheel seen from above is an ellipse of cabins on a white disc, with
-        // two A-frames under it. Nothing else in the game has that silhouette.
-        const frame = new THREE.MeshStandardMaterial({ color: '#e9eef5', roughness: 0.55, metalness: 0.2, flatShading: true });
-        const trim = new THREE.MeshStandardMaterial({ color: c, roughness: 0.6, flatShading: true });
-        for (const sz of [-1.6, 1.6]) {
+        // From the gameplay camera a wheel is an ellipse, so the rim has to be a
+        // thick bright ring and the cabins have to sit on that ring like beads.
+        // The city turns it to face the camera; see the landmark placement.
+        const frame = new THREE.MeshStandardMaterial({ color: '#f7fafc', roughness: 0.45, metalness: 0.15, flatShading: true });
+        const rimMat = new THREE.MeshStandardMaterial({
+          color: '#ffffff', emissive: '#dfe9f2', emissiveIntensity: 0.35, roughness: 0.4, flatShading: true
+        });
+        const accent = new THREE.MeshStandardMaterial({ color: c, roughness: 0.5, flatShading: true });
+        for (const sz of [-1.7, 1.7]) {
           for (const sx of [-1, 1]) {
-            const leg = new THREE.Mesh(new THREE.BoxGeometry(0.42, 9.0, 0.42), frame);
+            const leg = new THREE.Mesh(new THREE.BoxGeometry(0.46, 9.0, 0.46), frame);
             leg.position.set(sx * 1.9, 4.3, sz);
             leg.rotation.z = sx * 0.28;
             leg.castShadow = true; g.add(leg);
           }
         }
-        const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.5, 3.8, 8), frame);
-        hub.rotation.x = Math.PI / 2; hub.position.y = 9.0; g.add(hub);
-        const ring = new THREE.Mesh(new THREE.TorusGeometry(4.4, 0.22, 6, 26), frame);
-        ring.position.y = 9.0; ring.castShadow = true; g.add(ring);
-        const ring2 = new THREE.Mesh(new THREE.TorusGeometry(3.1, 0.14, 5, 22), trim);
-        ring2.position.y = 9.0; g.add(ring2);
+        const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.62, 4.0, 10), accent);
+        hub.rotation.x = Math.PI / 2; hub.position.y = 9.2; g.add(hub);
+        // the rim: thick, white, and doubled so it survives the distance
+        const rim = new THREE.Mesh(new THREE.TorusGeometry(4.5, 0.42, 8, 32), rimMat);
+        rim.position.y = 9.2; rim.castShadow = true; g.add(rim);
+        const rim2 = new THREE.Mesh(new THREE.TorusGeometry(3.05, 0.2, 6, 26), accent);
+        rim2.position.y = 9.2; g.add(rim2);
         const cabinColors = ['#ef5b5b', '#ffb23d', '#3fb6a8', '#4f8fe0', '#a06bdc', '#63c76a', '#ef6fa8', '#e8c34a'];
         for (let k = 0; k < 10; k++) {
           const a2 = (k / 10) * Math.PI * 2;
-          const spoke = new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.1, 0.1), frame);
-          spoke.position.set(Math.cos(a2) * 2.2, 9.0 + Math.sin(a2) * 2.2, 0);
+          const spoke = new THREE.Mesh(new THREE.BoxGeometry(4.5, 0.17, 0.17), frame);
+          spoke.position.set(Math.cos(a2) * 2.25, 9.2 + Math.sin(a2) * 2.25, 0);
           spoke.rotation.z = a2; g.add(spoke);
-          const cab = new THREE.Mesh(new THREE.BoxGeometry(1.15, 1.0, 1.0),
-            new THREE.MeshStandardMaterial({ color: cabinColors[k % cabinColors.length], roughness: 0.6, flatShading: true }));
-          cab.position.set(Math.cos(a2) * 4.4, 9.0 + Math.sin(a2) * 4.4, 0);
+          const cab = new THREE.Mesh(new THREE.BoxGeometry(1.4, 1.15, 1.15),
+            new THREE.MeshStandardMaterial({ color: cabinColors[k % cabinColors.length], roughness: 0.55, flatShading: true }));
+          cab.position.set(Math.cos(a2) * 4.9, 9.2 + Math.sin(a2) * 4.9, 0);
           cab.castShadow = true; g.add(cab);
         }
-        const base = new THREE.Mesh(new THREE.BoxGeometry(4.6, 0.5, 4.4), trim);
+        const base = new THREE.Mesh(new THREE.BoxGeometry(4.8, 0.5, 4.6), accent);
         base.position.y = 0.25; base.castShadow = true; g.add(base);
-        g.userData.height = 14.2;
-        break;
-      }
-      case 'stall': {
-        const body = new THREE.Mesh(new THREE.BoxGeometry(3.2, 1.5, 2.2),
-          new THREE.MeshStandardMaterial({ color: '#f4e9d2', roughness: 0.9, flatShading: true }));
-        body.position.y = 0.9; body.castShadow = true; g.add(body);
-        const roof = new THREE.Mesh(new THREE.BoxGeometry(3.7, 0.28, 2.6),
-          new THREE.MeshStandardMaterial({ color: c, roughness: 0.7, flatShading: true }));
-        roof.position.y = 2.1; roof.rotation.z = 0.06; g.add(roof);
-        for (const sx of [-1.5, 1.5]) {
-          const post = new THREE.Mesh(new THREE.BoxGeometry(0.16, 1.5, 0.16),
-            new THREE.MeshStandardMaterial({ color: '#c9b79a', roughness: 0.9 }));
-          post.position.set(sx, 1.6, 1.05); g.add(post);
-        }
-        const sign = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.55, 0.12),
-          new THREE.MeshStandardMaterial({ color: '#ffd766', emissive: '#ffd766', emissiveIntensity: 0.25, roughness: 0.6 }));
-        sign.position.set(0, 2.5, 0); g.add(sign);
-        g.userData.height = 2.7;
+        g.userData.height = 14.6;
         break;
       }
       case 'snowman': {
