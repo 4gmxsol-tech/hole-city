@@ -4,16 +4,16 @@
    ========================================================================== */
 
 import * as THREE from 'three';
-import { Assets } from './assets.js?v=96';
-import { City, PALETTES } from './city.js?v=96';
-import { Hole } from './hole.js?v=96';
-import { createRival, updateRival, updateRivalStolen } from './rival.js?v=96';
-import { buildStreetHazards, updateStreetHazards } from './street-hazards.js?v=96';
-import { Levels, TIERS, tierFor, tierIndex } from './levels.js?v=96';
-import { UI } from './ui.js?v=96';
-import { AudioEngine, vibrate } from './audio.js?v=96';
-import { Save } from './save.js?v=96';
-import { PowerUps, POWERUPS } from './powerups.js?v=96';
+import { Assets } from './assets.js?v=97';
+import { City, PALETTES } from './city.js?v=97';
+import { Hole } from './hole.js?v=97';
+import { createRival, updateRival, updateRivalStolen } from './rival.js?v=97';
+import { buildStreetHazards, updateStreetHazards } from './street-hazards.js?v=97';
+import { Levels, TIERS, tierFor, tierIndex } from './levels.js?v=97';
+import { UI } from './ui.js?v=97';
+import { AudioEngine, vibrate } from './audio.js?v=97';
+import { Save } from './save.js?v=97';
+import { PowerUps, POWERUPS } from './powerups.js?v=97';
 
 const START_RADIUS = 0.65;
 const RECOIL_INPUT = { x: 0, y: 0 };
@@ -471,6 +471,36 @@ class Game {
     this.save.save();
   }
 
+
+  /**
+   * Android hardware back: one level up instead of dropping him out of the
+   * installed app mid-level. A sentinel entry is kept on the history stack so
+   * the first back press is ours to handle; when there is nothing to close the
+   * sentinel is left consumed and the next press leaves the app, as it should.
+   */
+  installBackHandler() {
+    try { history.pushState({ hcBack: 1 }, ''); } catch (err) { return; }
+    window.addEventListener('popstate', () => {
+      if (this.goUpOneLevel()) {
+        try { history.pushState({ hcBack: 1 }, ''); } catch (err) { /* ignore */ }
+      }
+    });
+  }
+
+  goUpOneLevel() {
+    const screen = this.ui.current;
+    const MENUS = ['map', 'missions', 'skins', 'upgrades', 'daily', 'achievements', 'settings'];
+    if (MENUS.includes(screen)) {
+      if (this.state === 'paused') this.ui.show('pause');
+      else this.ui.show('home');
+      return true;
+    }
+    if (this.state === 'paused') { this.resume(); return true; }
+    if (this.state === 'playing') { this.pause(); return true; }
+    if (this.state === 'win' || this.state === 'lose') { this.quitToHome(); return true; }
+    return false;
+  }
+
   registerWorker() {
     if (!('serviceWorker' in navigator)) return;
     // A single-file build runs from file:// (or a blob) and has nothing to cache.
@@ -568,6 +598,7 @@ class Game {
     this.renderer.setAnimationLoop(() => this.frame());
     this.ready = true;
     this.registerWorker();
+    this.installBackHandler();
   }
 
   applyQuality(force) {
