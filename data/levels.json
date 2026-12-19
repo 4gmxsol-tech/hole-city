@@ -1395,6 +1395,77 @@
         "barricades": 11,
         "street": "clock"
       }
+    },
+    {
+      "id": 38,
+      "name": "Opening Night",
+      "nameAr": "ليلة الافتتاح",
+      "district": "fair",
+      "seed": 3838,
+      "time": 52,
+      "city": {
+        "blocksX": 4,
+        "blocksZ": 4,
+        "block": 24,
+        "road": 10,
+        "buildings": 0.45,
+        "props": 1.3,
+        "parked": 4,
+        "traffic": 2,
+        "palette": "fair"
+      },
+      "goal": {
+        "type": "objects",
+        "count": 145,
+        "icon": "dot",
+        "label": "Objects"
+      },
+      "powerups": [
+        "magnet",
+        "speed",
+        "compass"
+      ],
+      "hazards": {
+        "police": 2,
+        "barricades": 9,
+        "street": "skimmer"
+      }
+    },
+    {
+      "id": 39,
+      "name": "Big Wheel",
+      "nameAr": "العجلة الكبيرة",
+      "district": "fair",
+      "seed": 3939,
+      "time": 60,
+      "city": {
+        "blocksX": 5,
+        "blocksZ": 5,
+        "block": 22,
+        "road": 9,
+        "buildings": 0.5,
+        "props": 1.35,
+        "parked": 5,
+        "traffic": 2,
+        "palette": "fair"
+      },
+      "goal": {
+        "type": "landmark",
+        "count": 0,
+        "icon": "tower",
+        "label": "The big wheel"
+      },
+      "powerups": [
+        "magnet",
+        "speed",
+        "freeze",
+        "compass"
+      ],
+      "hazards": {
+        "police": 3,
+        "barricades": 11,
+        "street": "drag"
+      }
     }
   ],
   "generator": {

@@ -3,7 +3,7 @@
    endless generator and the daily challenge.
    ========================================================================== */
 
-import { fetchJson } from './net.js?v=118';
+import { fetchJson } from './net.js?v=119';
 
 export function mulberry32(seed) {
   let a = seed >>> 0;
@@ -36,8 +36,8 @@ const CHAPTERS = [
   { name: 'Quiet Streets', districts: ['suburb', 'park'] },
   { name: 'Downtown', districts: ['downtown', 'sunset'] },
   { name: 'Night Shift', districts: ['night', 'harbor'] },
-  { name: 'Gridlock', districts: ['downtown', 'night', 'harbor', 'airport', 'site', 'snow'] },
-  { name: 'City Eater', districts: ['sunset', 'night', 'harbor', 'downtown', 'airport', 'site', 'snow'] }
+  { name: 'Gridlock', districts: ['downtown', 'night', 'harbor', 'airport', 'site', 'snow', 'fair'] },
+  { name: 'City Eater', districts: ['sunset', 'night', 'harbor', 'downtown', 'airport', 'site', 'snow', 'fair'] }
 ];
 
 /* Street hazard for a generated level. Levels 1-5 stay clear so the hand-tuned
