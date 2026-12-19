@@ -7,7 +7,7 @@
 
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { fetchJson } from './net.js?v=130';
+import { fetchJson } from './net.js?v=131';
 
 const FALLBACK_COLORS = ['#e2725f', '#5f86d9', '#63bf8a', '#d9a95f', '#a97fd9', '#5fb8c8'];
 
@@ -227,6 +227,53 @@ export class Assets {
         g.userData.height = 18.0;
         break;
       }
+      case 'coolingtower': {
+        // A hyperboloid approximated with two stacked drums: narrow at the foot,
+        // swelling in the middle, open at the top with a lip. From above it is a
+        // big pale ring, which is the shape that says power station.
+        const shell = new THREE.MeshStandardMaterial({ color: c, roughness: 0.92, flatShading: true });
+        const dark = new THREE.MeshStandardMaterial({ color: '#8d959e', roughness: 0.9, flatShading: true });
+        const lower = new THREE.Mesh(new THREE.CylinderGeometry(3.1, 2.4, 6.2, 18, 1, true), shell);
+        lower.position.y = 3.1; lower.castShadow = true; g.add(lower);
+        const upper = new THREE.Mesh(new THREE.CylinderGeometry(3.5, 3.1, 6.4, 18, 1, true), shell);
+        upper.position.y = 9.4; upper.castShadow = true; g.add(upper);
+        const lip = new THREE.Mesh(new THREE.TorusGeometry(3.45, 0.28, 6, 20), dark);
+        lip.rotation.x = Math.PI / 2; lip.position.y = 12.7; g.add(lip);
+        const foot = new THREE.Mesh(new THREE.CylinderGeometry(2.5, 2.7, 0.5, 18), dark);
+        foot.position.y = 0.25; g.add(foot);
+        for (let k = 0; k < 8; k++) {
+          const a2 = (k / 8) * Math.PI * 2;
+          const rib = new THREE.Mesh(new THREE.BoxGeometry(0.22, 11.6, 0.22), dark);
+          rib.position.set(Math.cos(a2) * 3.15, 6.4, Math.sin(a2) * 3.15);
+          rib.rotation.y = -a2; g.add(rib);
+        }
+        g.userData.height = 13.0;
+        break;
+      }
+      case 'pipe': {
+        const steel = new THREE.MeshStandardMaterial({ color: c, roughness: 0.7, metalness: 0.3, flatShading: true });
+        const run = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.5, 4.8, 10), steel);
+        run.rotation.z = Math.PI / 2; run.position.y = 0.9; run.castShadow = true; g.add(run);
+        for (const sx of [-1.9, 1.9]) {
+          const saddle = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.9, 1.1),
+            new THREE.MeshStandardMaterial({ color: '#6d727c', roughness: 0.85 }));
+          saddle.position.set(sx, 0.45, 0); g.add(saddle);
+        }
+        const valve = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 1.2, 8),
+          new THREE.MeshStandardMaterial({ color: '#c9553f', roughness: 0.8 }));
+        valve.position.set(1.1, 1.5, 0); g.add(valve);
+        g.userData.height = 1.6;
+        break;
+      }
+      case 'coalpile': {
+        const coal = new THREE.MeshStandardMaterial({ color: c, roughness: 1, flatShading: true });
+        const pile = new THREE.Mesh(new THREE.ConeGeometry(1.6, 1.6, 9), coal);
+        pile.position.y = 0.8; pile.castShadow = true; g.add(pile);
+        const lump = new THREE.Mesh(new THREE.ConeGeometry(0.9, 1.0, 7), coal);
+        lump.position.set(1.1, 0.5, 0.6); g.add(lump);
+        g.userData.height = 1.6;
+        break;
+      }
       case 'stadium': {
         // A bowl: a green pitch in the middle, a raised ring of stands around it,
         // and four floodlight pylons at the corners. From above it is the only
@@ -242,21 +289,38 @@ export class Assets {
         circle.rotation.x = -Math.PI / 2; circle.position.y = 0.23; g.add(circle);
         const halfway = new THREE.Mesh(new THREE.PlaneGeometry(11.0, 0.16), lineMat);
         halfway.rotation.x = -Math.PI / 2; halfway.position.y = 0.23; g.add(halfway);
-        for (let k = 0; k < 18; k++) {
-          const a2 = (k / 18) * Math.PI * 2;
-          const block = new THREE.Mesh(new THREE.BoxGeometry(2.6, 2.1, 1.5), k % 2 ? seatMat : standMat);
+        // A ring, not a cog: the blocks overlap so the bowl is continuous, with two
+        // gaps left opposite each other for the tunnels.
+        for (let k = 0; k < 26; k++) {
+          if (k === 0 || k === 13) continue;
+          const a2 = (k / 26) * Math.PI * 2;
+          const block = new THREE.Mesh(new THREE.BoxGeometry(1.95, 2.1, 1.6), k % 2 ? seatMat : standMat);
           block.position.set(Math.cos(a2) * 6.6, 1.05, Math.sin(a2) * 6.6);
-          block.rotation.y = -a2;
+          block.rotation.y = -a2 + Math.PI / 2;
           block.castShadow = true; g.add(block);
         }
         const rim = new THREE.Mesh(new THREE.TorusGeometry(6.7, 0.5, 6, 30), standMat);
         rim.rotation.x = Math.PI / 2; rim.position.y = 2.2; g.add(rim);
+        // A pylon is a lattice tower with a bank of lamps on its head, not a lamp
+        // post: four legs, cross braces, and a wide head that catches the eye.
+        const lampMat = new THREE.MeshStandardMaterial({ color: '#fff8d8', emissive: '#fff6c8', emissiveIntensity: 1.1 });
         for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
-          const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.22, 9.5, 6), standMat);
-          mast.position.set(sx * 7.4, 4.75, sz * 7.4); mast.castShadow = true; g.add(mast);
-          const bank = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.9, 0.3),
-            new THREE.MeshStandardMaterial({ color: '#fff8d8', emissive: '#fff2b8', emissiveIntensity: 0.9 }));
-          bank.position.set(sx * 7.4, 9.6, sz * 7.4); bank.rotation.y = Math.atan2(-sx, -sz); g.add(bank);
+          const px = sx * 7.6, pz = sz * 7.6;
+          for (const [ox, oz] of [[-0.55, -0.55], [0.55, -0.55], [-0.55, 0.55], [0.55, 0.55]]) {
+            const leg = new THREE.Mesh(new THREE.BoxGeometry(0.16, 11.0, 0.16), standMat);
+            leg.position.set(px + ox, 5.5, pz + oz);
+            leg.castShadow = true; g.add(leg);
+          }
+          for (let b = 1; b <= 4; b++) {
+            const brace = new THREE.Mesh(new THREE.BoxGeometry(1.35, 0.12, 0.12), standMat);
+            brace.position.set(px, b * 2.2, pz - 0.55); g.add(brace);
+            const brace2 = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.12, 1.35), standMat);
+            brace2.position.set(px - 0.55, b * 2.2, pz); g.add(brace2);
+          }
+          const head = new THREE.Mesh(new THREE.BoxGeometry(2.6, 1.5, 0.4), standMat);
+          head.position.set(px, 11.6, pz); head.rotation.y = Math.atan2(-sx, -sz); g.add(head);
+          const bank = new THREE.Mesh(new THREE.BoxGeometry(2.3, 1.1, 0.16), lampMat);
+          bank.position.set(px - sx * 0.22, 11.6, pz - sz * 0.22); bank.rotation.y = Math.atan2(-sx, -sz); g.add(bank);
         }
         g.userData.height = 10.4;
         break;

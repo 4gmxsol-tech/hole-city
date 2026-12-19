@@ -1681,6 +1681,79 @@
         "barricades": 10,
         "street": "clock"
       }
+    },
+    {
+      "id": 46,
+      "name": "The Works",
+      "nameAr": "المعمل",
+      "district": "plant",
+      "seed": 4646,
+      "time": 54,
+      "city": {
+        "blocksX": 4,
+        "blocksZ": 4,
+        "block": 24,
+        "road": 10,
+        "buildings": 0.5,
+        "props": 1.25,
+        "parked": 4,
+        "traffic": 2,
+        "palette": "plant",
+        "parkBlocks": 0.1
+      },
+      "goal": {
+        "type": "objects",
+        "count": 90,
+        "icon": "dot",
+        "label": "Objects"
+      },
+      "powerups": [
+        "magnet",
+        "speed",
+        "freeze"
+      ],
+      "hazards": {
+        "police": 2,
+        "barricades": 9,
+        "street": "press"
+      }
+    },
+    {
+      "id": 47,
+      "name": "Cooling Towers",
+      "nameAr": "أبراج التبريد",
+      "district": "plant",
+      "seed": 4747,
+      "time": 64,
+      "city": {
+        "blocksX": 5,
+        "blocksZ": 5,
+        "block": 22,
+        "road": 9,
+        "buildings": 0.5,
+        "props": 1.3,
+        "parked": 4,
+        "traffic": 2,
+        "palette": "plant",
+        "parkBlocks": 0.1
+      },
+      "goal": {
+        "type": "landmark",
+        "count": 0,
+        "icon": "tower",
+        "label": "The cooling tower"
+      },
+      "powerups": [
+        "magnet",
+        "speed",
+        "freeze",
+        "compass"
+      ],
+      "hazards": {
+        "police": 3,
+        "barricades": 10,
+        "street": "snatcher"
+      }
     }
   ],
   "generator": {
