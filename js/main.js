@@ -4,16 +4,16 @@
    ========================================================================== */
 
 import * as THREE from 'three';
-import { Assets } from './assets.js?v=104';
-import { City, PALETTES } from './city.js?v=104';
-import { Hole } from './hole.js?v=104';
-import { createRival, updateRival, updateRivalStolen } from './rival.js?v=104';
-import { buildStreetHazards, updateStreetHazards } from './street-hazards.js?v=104';
-import { Levels, TIERS, tierFor, tierIndex } from './levels.js?v=104';
-import { UI } from './ui.js?v=104';
-import { AudioEngine, vibrate } from './audio.js?v=104';
-import { Save } from './save.js?v=104';
-import { PowerUps, POWERUPS } from './powerups.js?v=104';
+import { Assets } from './assets.js?v=105';
+import { City, PALETTES } from './city.js?v=105';
+import { Hole } from './hole.js?v=105';
+import { createRival, updateRival, updateRivalStolen } from './rival.js?v=105';
+import { buildStreetHazards, updateStreetHazards } from './street-hazards.js?v=105';
+import { Levels, TIERS, tierFor, tierIndex } from './levels.js?v=105';
+import { UI } from './ui.js?v=105';
+import { AudioEngine, vibrate } from './audio.js?v=105';
+import { Save } from './save.js?v=105';
+import { PowerUps, POWERUPS } from './powerups.js?v=105';
 
 const START_RADIUS = 0.65;
 const RECOIL_INPUT = { x: 0, y: 0 };
@@ -693,10 +693,13 @@ class Game {
     const DIFF_TIME = { easy: 1.18, normal: 1, hard: 0.9 };
     const diffMul = DIFF_TIME[this.save.settings.difficulty] || 1;
     this.timeLeft = this.isEndless ? 0 : Math.round(((this.level.time || 70) + this.save.upgradeValue('extraTime')) * diffMul);
-    // Hard asks for more than the level was tuned for: the goal is a bigger share
-    // of what the map can actually supply, so there is no comfortable margin.
-    if (this.hardMode && this.level.goal && typeof this.level.goal.count === 'number' && this.level.goal.type !== 'endless') {
-      this.level.goal.count = Math.max(1, Math.ceil(this.level.goal.count * 1.0));
+    // The goal scales with the chosen difficulty, and only the goal: the level, the
+    // map and the hazards stay exactly as they were tuned. Normal is the reference
+    // point at 1.0; Easy asks for less, Hard for more, and each was measured.
+    const DIFF_GOAL = { easy: 0.9, normal: 1.03, hard: 1.0 };
+    const goalMul = DIFF_GOAL[this.save.settings.difficulty] || 1;
+    if (this.level.goal && typeof this.level.goal.count === 'number' && this.level.goal.type !== 'endless') {
+      this.level.goal.count = Math.max(1, Math.ceil(this.level.goal.count * goalMul));
     }
     this.levelTime = this.timeLeft;
     this.score = 0;
