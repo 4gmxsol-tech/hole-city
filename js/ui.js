@@ -346,6 +346,18 @@ export class UI {
     if (fill) fill.style.height = Math.round(6 + Math.min(1, Math.max(0, progress)) * 94) + '%';
   }
 
+  /** The size pill flashes when the hole crosses into a bigger class. */
+  sizeUp(tierName) {
+    const label = document.getElementById('size-label');
+    if (!label) return;
+    label.textContent = this.name('tier', tierName, tierName);
+    label.classList.remove('grew');
+    void label.offsetWidth;
+    label.classList.add('grew');
+    clearTimeout(this._sizeUpTimer);
+    this._sizeUpTimer = setTimeout(() => label.classList.remove('grew'), 700);
+  }
+
   /** The goal pill pulses gold in the last 15 seconds of a level. */
   setFinalPush(on) {
     const wrap = document.querySelector('.goal-wrap');

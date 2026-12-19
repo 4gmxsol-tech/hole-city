@@ -173,6 +173,15 @@ export class AudioEngine {
     this.noise({ dur: 0.16, gain: 0.1 * duck, freq: 700, to: 220 });
   }
 
+  /** The hole crossed into a bigger size class. Rising, and brighter each tier, so
+      growing is a sound the player learns to want rather than just a number. */
+  sizeUp(tierIdx = 1) {
+    const base = 392 * Math.pow(1.12, Math.min(4, Math.max(0, tierIdx - 1)));
+    [1, 1.25, 1.5, 2].forEach((m, i) =>
+      this.tone({ freq: base * m, dur: 0.22, type: 'triangle', gain: 0.15, delay: i * 0.075 }));
+    this.noise({ dur: 0.5, gain: 0.09, freq: 500, to: 2200, type: 'bandpass', q: 1.4, delay: 0.04 });
+  }
+
   chime() {
     this.tone({ freq: 880, dur: 0.18, type: 'sine', gain: 0.12 });
     this.tone({ freq: 1320, dur: 0.22, type: 'sine', gain: 0.09, delay: 0.07 });

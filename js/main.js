@@ -685,6 +685,9 @@ class Game {
     const sx = sp.x;
     const sz = sp.z;
     this.hole.reset(sx, sz, startR);
+    // the size-up cue tracks the tier the level actually starts at, so the first
+    // frame of a level never fires it
+    this._tierIdx = tierIndex(this.hole.radius);
     this.city.onBarrierHit = () => {
       this.shake = Math.max(this.shake, 0.4);
       this.audio.click();
@@ -1799,6 +1802,19 @@ class Game {
     const total = this.goalTotal();
     const tier = tierFor(this.hole.radius);
     const idx = tierIndex(this.hole.radius);
+    // crossing into a bigger size class is the beat the whole game is built on, so
+    // it gets its own sound, a flash on the size pill and a short buzz.
+    if (this._tierIdx === undefined) this._tierIdx = idx;
+    else if (idx > this._tierIdx) {
+      // the first half second is the level starting, not the player growing
+      const quiet = this.elapsed < 0.6;
+      this._tierIdx = idx;
+      if (!quiet) {
+        this.audio.sizeUp(idx);
+        this.ui.sizeUp(tier.name);
+        vibrate(14, this.save.settings.vibration);
+      }
+    }
     const next = TIERS[Math.min(TIERS.length - 1, idx + 1)];
     const prog = next.min > tier.min ? (this.hole.radius - tier.min) / (next.min - tier.min) : 1;
 

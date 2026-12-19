@@ -379,6 +379,12 @@ body {
 .size-track { width: 12px; height: 74px; border-radius: 99px; background: rgba(255, 255, 255, 0.14); overflow: hidden; position: relative; }
 .size-track i { position: absolute; bottom: 0; left: 0; right: 0; height: 6%; background: linear-gradient(180deg, #e9c8ff, var(--purple)); box-shadow: 0 0 10px rgba(168, 85, 247, 0.8); transition: height 0.3s ease; }
 .size-label { font-size: 10px; font-weight: 900; letter-spacing: 0.4px; text-transform: uppercase; opacity: 0.9; white-space: nowrap; }
+.size-label.grew { animation: sizeGrew 0.7s ease-out; }
+@keyframes sizeGrew {
+  0% { transform: scale(1); color: #fff; }
+  22% { transform: scale(1.35); color: #ffd54a; text-shadow: 0 0 10px rgba(255, 213, 74, 0.9); }
+  100% { transform: scale(1); color: #fff; text-shadow: none; }
+}
 
 .powerups { display: flex; gap: 8px; align-items: flex-end; flex-wrap: wrap; justify-content: flex-end; max-width: 70vw; }
 
