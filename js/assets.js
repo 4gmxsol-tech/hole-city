@@ -7,7 +7,7 @@
 
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { fetchJson } from './net.js?v=99';
+import { fetchJson } from './net.js?v=100';
 
 const FALLBACK_COLORS = ['#e2725f', '#5f86d9', '#63bf8a', '#d9a95f', '#a97fd9', '#5fb8c8'];
 
@@ -185,27 +185,46 @@ export class Assets {
         break;
       }
       case 'lighthouse': {
-        const white = new THREE.MeshStandardMaterial({ color: '#f4f1e8', roughness: 0.9, flatShading: true });
-        const red = new THREE.MeshStandardMaterial({ color: '#d64b3f', roughness: 0.9, flatShading: true });
-        const base = new THREE.Mesh(new THREE.CylinderGeometry(2.4, 2.9, 0.8, 12), white); base.position.y = 0.4; g.add(base);
-        const tower = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 2.0, 7.0, 12), white); tower.position.y = 4.3; tower.castShadow = true; g.add(tower);
-        const band = new THREE.Mesh(new THREE.CylinderGeometry(1.45, 1.6, 1.2, 12), red); band.position.y = 5.2; g.add(band);
-        const lamp = new THREE.Mesh(new THREE.CylinderGeometry(1.0, 1.0, 1.4, 10), new THREE.MeshStandardMaterial({ color: '#ffe9a8', emissive: '#ffd24a', emissiveIntensity: 1.4, roughness: 0.5 }));
-        lamp.position.y = 8.5; g.add(lamp);
-        const cap = new THREE.Mesh(new THREE.ConeGeometry(1.3, 1.2, 12), red); cap.position.y = 9.8; g.add(cap);
-        g.userData.height = 10.4;
+        // Read from directly above: the camera sees the cap and the lamp, not the
+        // tower's profile, so the wide red cap and the glowing lantern are the point.
+        const white = new THREE.MeshStandardMaterial({ color: '#f7f4ea', roughness: 0.9, flatShading: true });
+        const red = new THREE.MeshStandardMaterial({ color: '#e0453a', roughness: 0.85, flatShading: true });
+        const base = new THREE.Mesh(new THREE.CylinderGeometry(2.2, 2.6, 0.7, 12), white); base.position.y = 0.35; g.add(base);
+        const tower = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 1.9, 11.0, 12), white); tower.position.y = 6.2; tower.castShadow = true; g.add(tower);
+        const band = new THREE.Mesh(new THREE.CylinderGeometry(1.25, 1.45, 1.6, 12), red); band.position.y = 6.4; g.add(band);
+        const gallery = new THREE.Mesh(new THREE.CylinderGeometry(1.7, 1.7, 0.35, 12), red); gallery.position.y = 11.9; gallery.castShadow = true; g.add(gallery);
+        const lamp = new THREE.Mesh(new THREE.CylinderGeometry(1.0, 1.0, 1.5, 12), new THREE.MeshStandardMaterial({ color: '#fff3bd', emissive: '#ffcf3a', emissiveIntensity: 2.2, roughness: 0.4 }));
+        lamp.position.y = 12.8; g.add(lamp);
+        const cap = new THREE.Mesh(new THREE.ConeGeometry(1.55, 1.7, 12), red); cap.position.y = 14.3; cap.castShadow = true; g.add(cap);
+        const beacon = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 2.6, 6), new THREE.MeshStandardMaterial({ color: '#ffe9a8', emissive: '#ffd24a', emissiveIntensity: 1.6 }));
+        beacon.position.y = 15.6; g.add(beacon);
+        g.userData.height = 16.0;
         break;
       }
       case 'clocktower': {
+        // A clock face on all four sides and a bright pyramid on top: from above the
+        // roof is what you see, so the tower is thin, tall, and topped in colour.
         const stone = new THREE.MeshStandardMaterial({ color: c, roughness: 0.95, flatShading: true });
-        const dark = new THREE.MeshStandardMaterial({ color: '#3b3f4a', roughness: 0.8, flatShading: true });
-        const body = new THREE.Mesh(new THREE.BoxGeometry(3.6, 9.0, 3.6), stone); body.position.y = 4.5; body.castShadow = true; g.add(body);
-        const face = new THREE.Mesh(new THREE.CylinderGeometry(1.3, 1.3, 0.3, 14), new THREE.MeshStandardMaterial({ color: '#f7f3e6', roughness: 0.6 }));
-        face.rotation.x = Math.PI / 2; face.position.set(0, 7.6, 1.85); g.add(face);
-        const hand = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.9, 0.1), dark); hand.position.set(0, 7.85, 2.0); g.add(hand);
-        const roof = new THREE.Mesh(new THREE.ConeGeometry(2.7, 2.4, 4), new THREE.MeshStandardMaterial({ color: '#4f7f6a', roughness: 0.9, flatShading: true }));
-        roof.position.y = 10.2; roof.rotation.y = Math.PI / 4; g.add(roof);
-        g.userData.height = 11.4;
+        const dark = new THREE.MeshStandardMaterial({ color: '#33384a', roughness: 0.8, flatShading: true });
+        const body = new THREE.Mesh(new THREE.BoxGeometry(2.6, 13.0, 2.6), stone); body.position.y = 6.5; body.castShadow = true; g.add(body);
+        const collar = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.6, 3.2), stone); collar.position.y = 12.9; g.add(collar);
+        const faceMat = new THREE.MeshStandardMaterial({ color: '#fbf7ea', emissive: '#e8dca8', emissiveIntensity: 0.35, roughness: 0.6 });
+        for (let k = 0; k < 4; k++) {
+          const a = (k / 4) * Math.PI * 2;
+          const face = new THREE.Mesh(new THREE.CylinderGeometry(1.0, 1.0, 0.24, 14), faceMat);
+          face.rotation.x = Math.PI / 2;
+          face.rotation.z = a;
+          face.position.set(Math.sin(a) * 1.32, 11.4, Math.cos(a) * 1.32);
+          g.add(face);
+          const hand = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.62, 0.1), dark);
+          hand.position.set(Math.sin(a) * 1.48, 11.6, Math.cos(a) * 1.48);
+          g.add(hand);
+        }
+        const roof = new THREE.Mesh(new THREE.ConeGeometry(2.35, 3.4, 4), new THREE.MeshStandardMaterial({ color: '#3f8f7a', roughness: 0.85, flatShading: true }));
+        roof.position.y = 14.9; roof.rotation.y = Math.PI / 4; roof.castShadow = true; g.add(roof);
+        const spire = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 2.0, 5), new THREE.MeshStandardMaterial({ color: '#ffd24a', emissive: '#ffd24a', emissiveIntensity: 0.9 }));
+        spire.position.y = 17.4; g.add(spire);
+        g.userData.height = 18.0;
         break;
       }
       case 'neonsign': {
