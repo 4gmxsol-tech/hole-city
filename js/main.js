@@ -4,16 +4,16 @@
    ========================================================================== */
 
 import * as THREE from 'three';
-import { Assets } from './assets.js?v=109';
-import { City, PALETTES } from './city.js?v=109';
-import { Hole } from './hole.js?v=109';
-import { createRival, updateRival, updateRivalStolen } from './rival.js?v=109';
-import { buildStreetHazards, updateStreetHazards } from './street-hazards.js?v=109';
-import { Levels, TIERS, tierFor, tierIndex } from './levels.js?v=109';
-import { UI } from './ui.js?v=109';
-import { AudioEngine, vibrate } from './audio.js?v=109';
-import { Save } from './save.js?v=109';
-import { PowerUps, POWERUPS } from './powerups.js?v=109';
+import { Assets } from './assets.js?v=110';
+import { City, PALETTES } from './city.js?v=110';
+import { Hole } from './hole.js?v=110';
+import { createRival, updateRival, updateRivalStolen } from './rival.js?v=110';
+import { buildStreetHazards, updateStreetHazards } from './street-hazards.js?v=110';
+import { Levels, TIERS, tierFor, tierIndex } from './levels.js?v=110';
+import { UI } from './ui.js?v=110';
+import { AudioEngine, vibrate } from './audio.js?v=110';
+import { Save } from './save.js?v=110';
+import { PowerUps, POWERUPS } from './powerups.js?v=110';
 
 const START_RADIUS = 0.65;
 const RECOIL_INPUT = { x: 0, y: 0 };
@@ -1172,6 +1172,7 @@ class Game {
       const mats = Array.isArray(n.material) ? n.material : [n.material];
       const cloned = mats.map((m) => {
         const c = m.clone();
+        if (c.map) c.map = null;
         if (c.color) c.color.copy(gold);
         if (c.emissive) c.emissive = gold.clone().multiplyScalar(0.4);
         if (c.metalness !== undefined) c.metalness = 0.65;
