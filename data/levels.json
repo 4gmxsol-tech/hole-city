@@ -174,7 +174,7 @@
       "name": "Rush Hour",
       "district": "downtown",
       "seed": 6066,
-      "time": 46,
+      "time": 43,
       "city": {
         "blocksX": 4,
         "blocksZ": 4,
@@ -211,7 +211,7 @@
       "name": "Big Appetite",
       "district": "downtown",
       "seed": 7077,
-      "time": 49,
+      "time": 46,
       "city": {
         "blocksX": 4,
         "blocksZ": 4,
@@ -248,7 +248,7 @@
       "name": "Demolition Day",
       "district": "downtown",
       "seed": 8088,
-      "time": 53,
+      "time": 47,
       "city": {
         "blocksX": 3,
         "blocksZ": 3,
@@ -285,7 +285,7 @@
       "name": "Point Machine",
       "district": "sunset",
       "seed": 9099,
-      "time": 45,
+      "time": 42,
       "city": {
         "blocksX": 4,
         "blocksZ": 4,
@@ -323,7 +323,7 @@
       "name": "City Eater",
       "district": "night",
       "seed": 1010,
-      "time": 53,
+      "time": 47,
       "city": {
         "blocksX": 4,
         "blocksZ": 4,
@@ -361,7 +361,7 @@
       "name": "Street Sweep",
       "district": "downtown",
       "seed": 13747,
-      "time": 54,
+      "time": 53,
       "city": {
         "blocksX": 4,
         "blocksZ": 4,
@@ -397,7 +397,7 @@
       "name": "Night Market",
       "district": "sunset",
       "seed": 14724,
-      "time": 54,
+      "time": 51,
       "city": {
         "blocksX": 4,
         "blocksZ": 4,
@@ -434,7 +434,7 @@
       "name": "Rush Hour II",
       "district": "night",
       "seed": 15701,
-      "time": 53,
+      "time": 47,
       "city": {
         "blocksX": 4,
         "blocksZ": 4,
@@ -474,7 +474,7 @@
       "name": "Parking Lot",
       "district": "harbor",
       "seed": 16678,
-      "time": 53,
+      "time": 47,
       "city": {
         "blocksX": 4,
         "blocksZ": 4,
@@ -514,7 +514,7 @@
       "name": "Concrete Jungle",
       "district": "park",
       "seed": 17655,
-      "time": 51,
+      "time": 48,
       "city": {
         "blocksX": 4,
         "blocksZ": 4,
@@ -594,7 +594,7 @@
       "name": "Neon Grid",
       "district": "sunset",
       "seed": 19609,
-      "time": 50,
+      "time": 53,
       "city": {
         "blocksX": 4,
         "blocksZ": 4,
@@ -609,7 +609,7 @@
       },
       "goal": {
         "type": "cars",
-        "count": 45,
+        "count": 38,
         "icon": "car",
         "label": "Cars"
       },
