@@ -240,3 +240,27 @@ They only exist in the page, not in the UI, and change nothing about normal play
 - Capacitor wrap for Google Play, plus a service worker for offline play, are the next
   platform steps.
 - Arabic copy is a first pass; a native review would tighten the tone.
+
+## How levels are measured
+
+Every level number in `data/levels.json` comes from the game's own headless harness, not
+from playing it by eye.
+
+- **Objects levels** are measured with the built-in bot, five or more jittered runs each at
+  Normal. The target is a 75-80% win rate with 10-20% of the clock left. The bot is the
+  reference for this family.
+- **Landmark levels** cannot be measured with the bot: it does not path to a corner target,
+  so it reads 0-2/5 on every one of them and the number says nothing about the level. They
+  are measured with a scripted eater that walks at the landmark and, while it is still too
+  small to eat it, detours to food.
+- **The paced route is the reference for every new level, not the bot.** It runs at a human
+  pace: it re-plans three times a second instead of every frame, and steers with a seeded
+  error of up to 2.6 units. It is a pessimistic bound on player skill, close to a worst case.
+  On level 52 the bot wins 5/5 with 8-20% of the clock left while the paced route wins at
+  0.0-0.2%, so the route is much harsher than the bot. A landmark level should land at 0-15%
+  left under it.
+- **Two eaters are kept on purpose**: one takes the nearest thing it can eat, the other takes
+  the biggest. When they disagree about a level, the level is usually fine and the greedy
+  route is bad at it. Level 49 stalled at radius 4.9 against a 5.0 target under the
+  nearest-first eater and won in 19 seconds under the best-value one. Measure twice before
+  changing a level on the strength of one route.
