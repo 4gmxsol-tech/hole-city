@@ -1214,6 +1214,48 @@
       }
     },
     {
+      "id": "domechurch",
+      "procedural": "domechurch",
+      "category": "building",
+      "sizeClass": 5,
+      "footprint": 5.4,
+      "points": 300,
+      "coins": 46,
+      "rotY": 0,
+      "swallowable": true,
+      "color": "#e8dcc4",
+      "fallback": {
+        "shape": "cylinder",
+        "size": [
+          5.4,
+          13,
+          5.4
+        ],
+        "color": "#e8dcc4"
+      }
+    },
+    {
+      "id": "boat",
+      "procedural": "boat",
+      "category": "car",
+      "sizeClass": 3,
+      "footprint": 5.0,
+      "points": 75,
+      "coins": 8,
+      "rotY": 0,
+      "swallowable": true,
+      "color": "#b8763f",
+      "fallback": {
+        "shape": "box",
+        "size": [
+          5.0,
+          1.6,
+          2.2
+        ],
+        "color": "#b8763f"
+      }
+    },
+    {
       "id": "train",
       "procedural": "train",
       "category": "car",

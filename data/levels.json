@@ -1537,6 +1537,77 @@
         "barricades": 10,
         "street": "late"
       }
+    },
+    {
+      "id": 42,
+      "name": "Back Canals",
+      "nameAr": "القنوات الخلفية",
+      "district": "canal",
+      "seed": 4242,
+      "time": 54,
+      "city": {
+        "blocksX": 4,
+        "blocksZ": 4,
+        "block": 24,
+        "road": 11,
+        "buildings": 0.5,
+        "props": 1.25,
+        "parked": 2,
+        "traffic": 0,
+        "palette": "canal"
+      },
+      "goal": {
+        "type": "objects",
+        "count": 140,
+        "icon": "dot",
+        "label": "Objects"
+      },
+      "powerups": [
+        "magnet",
+        "speed",
+        "compass"
+      ],
+      "hazards": {
+        "police": 2,
+        "barricades": 8,
+        "street": "slick"
+      }
+    },
+    {
+      "id": 43,
+      "name": "The Dome",
+      "nameAr": "القبة",
+      "district": "canal",
+      "seed": 4343,
+      "time": 80,
+      "city": {
+        "blocksX": 5,
+        "blocksZ": 5,
+        "block": 22,
+        "road": 10,
+        "buildings": 0.55,
+        "props": 1.3,
+        "parked": 2,
+        "traffic": 0,
+        "palette": "canal"
+      },
+      "goal": {
+        "type": "landmark",
+        "count": 0,
+        "icon": "tower",
+        "label": "The dome"
+      },
+      "powerups": [
+        "magnet",
+        "speed",
+        "freeze",
+        "compass"
+      ],
+      "hazards": {
+        "police": 3,
+        "barricades": 10,
+        "street": "drag"
+      }
     }
   ],
   "generator": {

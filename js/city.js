@@ -79,7 +79,15 @@ export const PALETTES = {
     hemiSky: '#e2ecf4', hemiGround: '#6d6a58', hemi: 1.02, sun: 1.42, sunColor: '#ffe6c0', ambient: 0.45,
     silhouettes: ['#a9b4bf', '#bcc6cf', '#96a1ac']
   },
+  canal: {
+    sky: '#bfe6f2', skyTop: '#8fd0e6', ground: '#cbbfa4', grass: '#9fb87a',
+    paving: '#e6d7b8', pavingAlt: '#d8c6a4', road: '#3f8fa8', line: '#eaf6f8',
+    water: '#3f8fa8', curb: '#c2b193',
+    hemiSky: '#e8f6fa', hemiGround: '#8a7f66', hemi: 1.1, sun: 1.42, sunColor: '#fff0d0', ambient: 0.45,
+    silhouettes: ['#b9cfd8', '#cbe0e6', '#a6bdc8']
+  },
 };
+
 
 
 
@@ -97,7 +105,8 @@ const BUILDING_POOLS = {
   site: ['house_b', 'tower_c', 'tower_f', 'villa_d'],
   snow: ['villa_a', 'villa_b', 'house_a', 'house_c', 'tower_c'],
   fair: ['house_b', 'house_c', 'villa_a', 'villa_c', 'tower_c'],
-  depot: ['house_b', 'tower_c', 'tower_f', 'house_c']
+  depot: ['house_b', 'tower_c', 'tower_f', 'house_c'],
+  canal: ['villa_a', 'villa_b', 'house_a', 'house_b', 'villa_d']
 };
 
 const PROP_POOL = ['cone', 'cone', 'cone', 'sign_stop', 'rock_small', 'bush', 'flower', 'flower', 'bench', 'planter', 'lamp', 'dumpster', 'traffic_light', 'barrier', 'tree_small', 'tree_pine', 'bush_large'];
@@ -117,7 +126,8 @@ const SMALL_FOOD = {
   site: ['rock_small', 'rock_small', 'crate', 'cone', 'cone', 'trashbag', 'barrel', 'dirtpile'],
   snow: ['snowpile', 'snowpile', 'snowpile', 'rock_small', 'cone', 'sign_stop', 'crate', 'snowpile'],
   fair: ['flower', 'flower', 'cone', 'sign_stop', 'bush', 'rock_small', 'trashbag', 'flower'],
-  depot: ['crate', 'crate', 'barrel', 'cone', 'sign_stop', 'rock_small', 'trashbag', 'barrel']
+  depot: ['crate', 'crate', 'barrel', 'cone', 'sign_stop', 'rock_small', 'trashbag', 'barrel'],
+  canal: ['flower', 'flower', 'crate', 'barrel', 'bush', 'rock_small', 'flower', 'sign_stop']
 };
 const SMALL_FOOD_SHARE = 0.47;   // matches the old shared pool: 8 of 17 entries
 // Every place can still put down any piece of street furniture, so the size-2 mix
@@ -135,7 +145,8 @@ const FURNITURE_FAVOURITES = {
   site: ['barrier', 'barrier', 'cone', 'traffic_light', 'girders', 'planter'],
   snow: ['tree_pine', 'tree_pine', 'iceblock', 'planter', 'bench', 'lamp'],
   fair: ['bench', 'planter', 'stall', 'stall', 'lamp', 'traffic_light', 'tree_small'],
-  depot: ['barrier', 'signal', 'signal', 'lamp', 'dumpster', 'traffic_light', 'planter']
+  depot: ['barrier', 'signal', 'signal', 'lamp', 'dumpster', 'traffic_light', 'planter'],
+  canal: ['planter', 'bench', 'lamp', 'planter', 'tree_small', 'traffic_light']
 };
 const DISTRICT_FURNITURE = {};
 for (const [k, favs] of Object.entries(FURNITURE_FAVOURITES)) DISTRICT_FURNITURE[k] = FURNITURE_BASE.concat(favs);
@@ -470,7 +481,7 @@ export class City {
     // One signature building per place, on the block farthest from the start so a
     // player meets it as they work up the map. It takes the place of a corner
     // building rather than being added on top, so counts and goals do not move.
-    const LANDMARKS = { harbor: 'crane', sunset: 'lighthouse', downtown: 'clocktower', night: 'neonsign', airport: 'controltower', site: 'towercrane', snow: 'snowman', fair: 'ferriswheel', depot: 'watertower' };
+    const LANDMARKS = { harbor: 'crane', sunset: 'lighthouse', downtown: 'clocktower', night: 'neonsign', airport: 'controltower', site: 'towercrane', snow: 'snowman', fair: 'ferriswheel', depot: 'watertower', canal: 'domechurch' };
     const landmarkEntry = this.assets.get(LANDMARKS[district]);
     let lmX = -1, lmZ = -1, lmBest = -1, lmSlot = null;
     if (landmarkEntry) {
@@ -628,15 +639,15 @@ export class City {
     // A rail yard is a train, a row of wagons, then a gap. Putting the vehicles
     // in rows along a road line is what makes the place read as a yard instead
     // of a car park with a long blue car in it.
-    if (district === 'depot') {
+    if (district === 'depot' || district === 'canal') {
       const lines = [];
       for (const x of roadX) lines.push({ vertical: true, line: x });
       for (const z of roadZ) lines.push({ vertical: false, line: z });
       for (const ln of lines) {
-        if (rng() > 0.55) continue;
+        if (rng() > (district === 'canal' ? 0.62 : 0.55)) continue;
         const dir = rng() < 0.5 ? 1 : -1;
         const lane = dir * (R / 4 + 1.2);
-        const count = 2 + Math.floor(rng() * 3);
+        const count = district === 'canal' ? 1 + Math.floor(rng() * 3) : 2 + Math.floor(rng() * 3);
         const startAlong = (rng() - 0.5) * W * 0.5;
         const rot = ln.vertical ? (dir > 0 ? Math.PI : 0) : (dir > 0 ? Math.PI / 2 : -Math.PI / 2);
         for (let k = 0; k < count; k++) {
@@ -645,7 +656,7 @@ export class City {
           const z = ln.vertical ? along : ln.line + lane;
           if (Math.abs(x) > W * 0.46 || Math.abs(z) > W * 0.46) continue;
           if (this.nearBuilding(x, z, 3.2)) continue;
-          const entry = this.assets.get(k === 0 ? 'train' : 'wagon');
+          const entry = this.assets.get(district === 'canal' ? 'boat' : (k === 0 ? 'train' : 'wagon'));
           if (!entry) continue;
           this.addObject(entry, x, z, rot);
         }
@@ -677,14 +688,16 @@ export class City {
       [candidates[i], candidates[j]] = [candidates[j], candidates[i]];
     }
     const carBudget = Math.min(candidates.length, Math.round(parked * nx * nz * 0.9));
+    // in the canal town the roads are water, so what is parked on them is a boat
+    const canalTown = district === 'canal';
     for (let k = 0; k < carBudget; k++) {
       const [x, z, rot] = candidates[k];
-      const id = CAR_POOL[Math.floor(rng() * CAR_POOL.length)];
+      const id = canalTown ? 'boat' : CAR_POOL[Math.floor(rng() * CAR_POOL.length)];
       const entry = this.assets.get(id);
-      if (entry) this.addObject(entry, x, z, rot, { y: 0.11 });
+      if (entry) this.addObject(entry, x, z, rot, { y: canalTown ? 0.05 : 0.11 });
     }
     for (let k = 0; k < Math.max(1, Math.round(nx * 0.8)); k++) {
-      const entry = this.assets.get(BIG_CAR_POOL[k % BIG_CAR_POOL.length]);
+      const entry = this.assets.get(canalTown ? 'boat' : BIG_CAR_POOL[k % BIG_CAR_POOL.length]);
       const x = roadX[Math.floor(rng() * roadX.length)];
       const z = (rng() - 0.5) * W * 0.75;
       if (entry) this.addObject(entry, x + (R / 2 - 1.6), z, 0, { y: 0.11 });

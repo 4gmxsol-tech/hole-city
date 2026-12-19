@@ -7,7 +7,7 @@
 
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { fetchJson } from './net.js?v=123';
+import { fetchJson } from './net.js?v=124';
 
 const FALLBACK_COLORS = ['#e2725f', '#5f86d9', '#63bf8a', '#d9a95f', '#a97fd9', '#5fb8c8'];
 
@@ -225,6 +225,50 @@ export class Assets {
         const spire = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 2.0, 5), new THREE.MeshStandardMaterial({ color: '#ffd24a', emissive: '#ffd24a', emissiveIntensity: 0.9 }));
         spire.position.y = 17.4; g.add(spire);
         g.userData.height = 18.0;
+        break;
+      }
+      case 'domechurch': {
+        // A dome is the only curved roof in the game apart from the water tank, and
+        // it sits on a drum with a lantern on top, so from above it is a pale disc
+        // with a smaller disc on it.
+        const stone = new THREE.MeshStandardMaterial({ color: c, roughness: 0.9, flatShading: true });
+        const lead = new THREE.MeshStandardMaterial({ color: '#6f8fa8', roughness: 0.55, metalness: 0.25, flatShading: true });
+        const body = new THREE.Mesh(new THREE.BoxGeometry(7.2, 6.4, 7.2), stone);
+        body.position.y = 3.2; body.castShadow = true; g.add(body);
+        const drum = new THREE.Mesh(new THREE.CylinderGeometry(3.0, 3.2, 2.6, 14), stone);
+        drum.position.y = 7.6; drum.castShadow = true; g.add(drum);
+        const dome = new THREE.Mesh(new THREE.SphereGeometry(3.1, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2), lead);
+        dome.position.y = 8.9; dome.castShadow = true; g.add(dome);
+        const lantern = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 0.9, 1.5, 8), stone);
+        lantern.position.y = 12.1; g.add(lantern);
+        const cap = new THREE.Mesh(new THREE.ConeGeometry(1.05, 1.1, 8), lead);
+        cap.position.y = 13.4; g.add(cap);
+        const cross = new THREE.Mesh(new THREE.BoxGeometry(0.12, 1.1, 0.12),
+          new THREE.MeshStandardMaterial({ color: '#d9b44a', roughness: 0.5, metalness: 0.4 }));
+        cross.position.y = 14.4; g.add(cross);
+        for (const sx of [-2.6, 2.6]) {
+          const pilaster = new THREE.Mesh(new THREE.BoxGeometry(0.7, 6.4, 0.7), stone);
+          pilaster.position.set(sx, 3.2, 3.6); g.add(pilaster);
+        }
+        g.userData.height = 15.0;
+        break;
+      }
+      case 'boat': {
+        // A canal boat: pointed bow, flat stern, cabin in the middle.
+        const hull = new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.9, 1.9),
+          new THREE.MeshStandardMaterial({ color: c, roughness: 0.8, flatShading: true }));
+        hull.position.y = 0.65; hull.castShadow = true; g.add(hull);
+        const bow = new THREE.Mesh(new THREE.ConeGeometry(0.95, 1.6, 4),
+          new THREE.MeshStandardMaterial({ color: c, roughness: 0.8, flatShading: true }));
+        bow.rotation.z = -Math.PI / 2; bow.rotation.y = Math.PI / 4;
+        bow.position.set(3.0, 0.65, 0); bow.scale.y = 0.6; g.add(bow);
+        const cabin = new THREE.Mesh(new THREE.BoxGeometry(1.9, 1.1, 1.5),
+          new THREE.MeshStandardMaterial({ color: '#f2ead8', roughness: 0.85, flatShading: true }));
+        cabin.position.set(-0.4, 1.55, 0); cabin.castShadow = true; g.add(cabin);
+        const roof = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.16, 1.7),
+          new THREE.MeshStandardMaterial({ color: '#3f6fb5', roughness: 0.7, flatShading: true }));
+        roof.position.set(-0.4, 2.15, 0); g.add(roof);
+        g.userData.height = 2.3;
         break;
       }
       case 'watertower': {
