@@ -203,6 +203,24 @@ export class AudioEngine {
     this.noise({ dur: 0.22, gain: 0.12, freq: 3000, to: 600, type: 'bandpass', q: 2 });
   }
 
+  /** The landmark swallow. Not a louder rumble - a different animal: a sub thud
+      with a long bell chord over it, so it is told apart from eating a big building
+      by its shape in time, not by its volume. */
+  landmark() {
+    this.tone({ freq: 62, to: 30, dur: 1.1, type: 'sine', gain: 0.34 });
+    this.noise({ dur: 0.35, gain: 0.2, freq: 900, to: 180, q: 1.0 });
+    const chord = [523.25, 659.25, 783.99];
+    chord.forEach((f, i) => this.tone({ freq: f, dur: 1.5, type: 'sine', gain: 0.13, delay: 0.08 + i * 0.02, attack: 0.02 }));
+    this.tone({ freq: 1046.5, dur: 1.9, type: 'triangle', gain: 0.1, delay: 0.3 });
+  }
+
+  /** One tick per second in the last ten, pitched up as the clock runs out. */
+  tick(secondsLeft) {
+    const f = 660 + Math.max(0, 10 - secondsLeft) * 55;
+    this.tone({ freq: f, dur: 0.07, type: 'square', gain: 0.06 });
+    this.noise({ dur: 0.05, gain: 0.05, freq: 3200, type: 'bandpass', q: 3 });
+  }
+
   win() {
     const notes = [523.25, 659.25, 783.99, 1046.5];
     notes.forEach((f, i) => this.tone({ freq: f, dur: 0.34, type: 'triangle', gain: 0.2, delay: i * 0.11 }));

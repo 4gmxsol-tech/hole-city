@@ -688,6 +688,7 @@ class Game {
     // the size-up cue tracks the tier the level actually starts at, so the first
     // frame of a level never fires it
     this._tierIdx = tierIndex(this.hole.radius);
+    this._lastTick = undefined;
     this.city.onBarrierHit = () => {
       this.shake = Math.max(this.shake, 0.4);
       this.audio.click();
@@ -976,6 +977,17 @@ class Game {
 
     // Last 15 seconds and the goal is still short: say so once and keep a gold
     // beacon over the hole pointing at the nearest thing that closes the gap.
+    // the last ten seconds tick, once a second, so the clock is heard and not only seen
+    if (!this.isEndless && !this.goalMet && this.timeLeft <= 10 && this.timeLeft > 0) {
+      const whole = Math.ceil(this.timeLeft);
+      if (this._lastTick !== whole) {
+        this._lastTick = whole;
+        this.audio.tick(whole);
+      }
+    } else if (this._lastTick !== undefined && (this.timeLeft > 10 || this.goalMet)) {
+      this._lastTick = undefined;
+    }
+
     const finalPush = !this.isEndless && !this.goalMet && (this.timeLeft <= 15 || !!this.finale);
     if (finalPush && !this.finalPushShown) {
       this.finalPushShown = true;
@@ -1445,7 +1457,7 @@ class Game {
       this.ui.toast(this.ui.t('rivalDefeated'), 1900);
       vibrate([20, 30, 65], this.save.settings.vibration);
     } else if (o.sizeClass >= 5) {
-      this.audio.rumble();
+      if (o.isLandmark) this.audio.landmark(); else this.audio.rumble();
       this.shake = Math.max(this.shake, 1);
       this.hole.thump(0.14);
       this.camKick = 4.2;
