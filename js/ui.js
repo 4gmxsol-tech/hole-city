@@ -30,10 +30,10 @@ const TEXT = {
     soClose: 'So close!', youAte: 'You ate', retry: 'Retry', qualityDropped: 'Graphics lowered to keep the game smooth', replayPay: 'Replay: a quarter of the coins', needCoins: 'You need {n} coins for that', alreadyDoubled: 'Already doubled', extraTime: '+10 seconds · {n} coins',
     settings: 'Settings', sound: 'Sound', music: 'Music', vibration: 'Vibration',
     quality: 'Graphics', language: 'Language', reset: 'Reset progress', done: 'Done',
-    landmark_crane: 'Port crane!', landmark_lighthouse: 'Lighthouse!', landmark_clocktower: 'Clock tower!', landmark_neonsign: 'Neon sign!', landmark_controltower: 'Control tower!',
-    place_suburb: 'The Suburbs', place_downtown: 'Downtown', place_park: 'The Park', place_sunset: 'Sunset Strip', place_night: 'Neon Quarter', place_harbor: 'The Harbour', place_airport: 'The Airport',
+    landmark_crane: 'Port crane!', landmark_lighthouse: 'Lighthouse!', landmark_clocktower: 'Clock tower!', landmark_neonsign: 'Neon sign!', landmark_controltower: 'Control tower!', landmark_towercrane: 'Site crane!',
+    place_suburb: 'The Suburbs', place_downtown: 'Downtown', place_park: 'The Park', place_sunset: 'Sunset Strip', place_night: 'Neon Quarter', place_harbor: 'The Harbour', place_airport: 'The Airport', place_site: 'The Building Site',
     placeSub_suburb: 'Houses and gardens', placeSub_downtown: 'Tall blocks, tight streets', placeSub_park: 'Trees and open grass',
-    placeSub_sunset: 'Beach lights and parasols', placeSub_night: 'Neon and night traffic', placeSub_harbor: 'Cranes and containers', placeSub_airport: 'Runways and hangars',
+    placeSub_sunset: 'Beach lights and parasols', placeSub_night: 'Neon and night traffic', placeSub_harbor: 'Cranes and containers', placeSub_airport: 'Runways and hangars', placeSub_site: 'Cranes and girders',
     rival: 'Rival', rivalClosing: 'The rival is about to win!', rivalWon: 'The rival finished first',
     difficulty: 'Difficulty', diffEasy: 'Easy', diffNormal: 'Normal', diffHard: 'Hard',
     dragToMove: 'Drag to move', introEat: 'Eat the cones', introCars: 'You grew: now eat a car', dayStreak: 'day streak', playDaily: "Play today's city",
@@ -80,10 +80,10 @@ const TEXT = {
     soClose: 'قريب جداً!', youAte: 'أكلت', retry: 'حاول مرة أخرى', qualityDropped: 'خفّضنا الرسومات ليبقى اللعب سلساً', replayPay: 'إعادة: ربع العملات فقط', needCoins: 'تحتاج {n} عملة لذلك', alreadyDoubled: 'تمت المضاعفة', extraTime: '+10 ثوانٍ · {n} عملة',
     settings: 'الإعدادات', sound: 'الصوت', music: 'الموسيقى', vibration: 'الاهتزاز',
     quality: 'الرسومات', language: 'اللغة', reset: 'مسح التقدم', done: 'تم',
-    landmark_crane: 'رافعة الميناء!', landmark_lighthouse: 'المنارة!', landmark_clocktower: 'برج الساعة!', landmark_neonsign: 'لوحة النيون!', landmark_controltower: 'برج المراقبة!',
-    place_suburb: 'الضواحي', place_downtown: 'وسط المدينة', place_park: 'الحديقة', place_sunset: 'شريط الغروب', place_night: 'حي النيون', place_harbor: 'الميناء', place_airport: 'المطار',
+    landmark_crane: 'رافعة الميناء!', landmark_lighthouse: 'المنارة!', landmark_clocktower: 'برج الساعة!', landmark_neonsign: 'لوحة النيون!', landmark_controltower: 'برج المراقبة!', landmark_towercrane: 'رافعة الورشة!',
+    place_suburb: 'الضواحي', place_downtown: 'وسط المدينة', place_park: 'الحديقة', place_sunset: 'شريط الغروب', place_night: 'حي النيون', place_harbor: 'الميناء', place_airport: 'المطار', place_site: 'ورشة البناء',
     placeSub_suburb: 'بيوت وحدائق', placeSub_downtown: 'أبراج وشوارع ضيقة', placeSub_park: 'أشجار ومساحات خضراء',
-    placeSub_sunset: 'أنوار الشاطئ والمظلات', placeSub_night: 'نيون وحركة ليلية', placeSub_harbor: 'رافعات وحاويات', placeSub_airport: 'مدارج وحظائر',
+    placeSub_sunset: 'أنوار الشاطئ والمظلات', placeSub_night: 'نيون وحركة ليلية', placeSub_harbor: 'رافعات وحاويات', placeSub_airport: 'مدارج وحظائر', placeSub_site: 'رافعات وجسور حديد',
     rival: 'المنافس', rivalClosing: 'المنافس على وشك الفوز!', rivalWon: 'المنافس سبقك',
     difficulty: 'الصعوبة', diffEasy: 'سهل', diffNormal: 'عادي', diffHard: 'صعب',
     dragToMove: 'اسحب للتحرك', introEat: 'كل الأقماع', introCars: 'كبرت: كل عربية الآن', dayStreak: 'يوم متتالي', playDaily: 'العب مدينة اليوم',
@@ -142,8 +142,8 @@ const AR_NAMES = {
   }
 };
 
-import { UPGRADES, SKINS, ACHIEVEMENTS } from './save.js?v=115';
-import { POWERUPS } from './powerups.js?v=115';
+import { UPGRADES, SKINS, ACHIEVEMENTS } from './save.js?v=116';
+import { POWERUPS } from './powerups.js?v=116';
 
 // Inline SVG icons: no emoji fonts, no image files, crisp at every size.
 const SVG = {

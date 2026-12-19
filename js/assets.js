@@ -7,7 +7,7 @@
 
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { fetchJson } from './net.js?v=115';
+import { fetchJson } from './net.js?v=116';
 
 const FALLBACK_COLORS = ['#e2725f', '#5f86d9', '#63bf8a', '#d9a95f', '#a97fd9', '#5fb8c8'];
 
@@ -225,6 +225,71 @@ export class Assets {
         const spire = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 2.0, 5), new THREE.MeshStandardMaterial({ color: '#ffd24a', emissive: '#ffd24a', emissiveIntensity: 0.9 }));
         spire.position.y = 17.4; g.add(spire);
         g.userData.height = 18.0;
+        break;
+      }
+      case 'towercrane': {
+        // A site crane, not a port crane: thin lattice mast, a long jib with a hook
+        // line, and a counterweight block, so the shadow on the dirt says "crane".
+        const steel = new THREE.MeshStandardMaterial({ color: c, roughness: 0.7, metalness: 0.25, flatShading: true });
+        const dark = new THREE.MeshStandardMaterial({ color: '#4b4f57', roughness: 0.8, flatShading: true });
+        const base = new THREE.Mesh(new THREE.BoxGeometry(3.0, 1.0, 3.0), dark);
+        base.position.y = 0.5; base.castShadow = true; g.add(base);
+        const mast = new THREE.Mesh(new THREE.BoxGeometry(1.15, 15.5, 1.15), steel);
+        mast.position.y = 8.6; mast.castShadow = true; g.add(mast);
+        for (let k = 0; k < 5; k++) {
+          const brace = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.16, 0.16), steel);
+          brace.position.set(0, 2.6 + k * 3.0, 0.58);
+          brace.rotation.z = k % 2 ? 0.5 : -0.5; g.add(brace);
+        }
+        const jib = new THREE.Mesh(new THREE.BoxGeometry(14.0, 0.42, 0.62), steel);
+        jib.position.set(2.4, 16.2, 0); jib.castShadow = true; g.add(jib);
+        const counter = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.5, 0.7), dark);
+        counter.position.set(-4.6, 16.2, 0); g.add(counter);
+        const cab = new THREE.Mesh(new THREE.BoxGeometry(1.6, 1.5, 1.6),
+          new THREE.MeshStandardMaterial({ color: '#ffd766', roughness: 0.5, flatShading: true }));
+        cab.position.set(-0.4, 16.9, 0); g.add(cab);
+        const cable = new THREE.Mesh(new THREE.BoxGeometry(0.07, 5.6, 0.07), dark);
+        cable.position.set(7.4, 13.2, 0); g.add(cable);
+        const hook = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.7, 1.0), dark);
+        hook.position.set(7.4, 10.2, 0); g.add(hook);
+        g.userData.height = 17.6;
+        break;
+      }
+      case 'dirtpile': {
+        const dirt = new THREE.MeshStandardMaterial({ color: c, roughness: 1, flatShading: true });
+        const mound = new THREE.Mesh(new THREE.ConeGeometry(1.35, 1.5, 7), dirt);
+        mound.position.y = 0.75; mound.castShadow = true; g.add(mound);
+        const lump = new THREE.Mesh(new THREE.ConeGeometry(0.75, 0.9, 6), dirt);
+        lump.position.set(0.95, 0.45, 0.5); g.add(lump);
+        g.userData.height = 1.5;
+        break;
+      }
+      case 'girders': {
+        const steel = new THREE.MeshStandardMaterial({ color: c, roughness: 0.55, metalness: 0.35, flatShading: true });
+        for (let k = 0; k < 3; k++) {
+          const beam = new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.42, 0.7), steel);
+          beam.position.set(0, 0.25 + k * 0.46, (k - 1) * 0.72);
+          beam.castShadow = true; g.add(beam);
+        }
+        g.userData.height = 1.6;
+        break;
+      }
+      case 'mixer': {
+        const body = new THREE.Mesh(new THREE.BoxGeometry(5.4, 1.5, 2.3),
+          new THREE.MeshStandardMaterial({ color: c, roughness: 0.6, flatShading: true }));
+        body.position.y = 1.0; body.castShadow = true; g.add(body);
+        const drum = new THREE.Mesh(new THREE.CylinderGeometry(1.0, 0.75, 2.9, 10),
+          new THREE.MeshStandardMaterial({ color: '#e8e2d6', roughness: 0.7, flatShading: true }));
+        drum.rotation.x = Math.PI / 2.6; drum.position.set(-0.6, 1.9, 0); drum.castShadow = true; g.add(drum);
+        const cab = new THREE.Mesh(new THREE.BoxGeometry(1.5, 1.3, 2.2),
+          new THREE.MeshStandardMaterial({ color: '#dfe6ec', roughness: 0.4, flatShading: true }));
+        cab.position.set(1.9, 1.5, 0); g.add(cab);
+        for (const sx of [-1.7, 1.7]) for (const sz of [-0.95, 0.95]) {
+          const w = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.3, 9),
+            new THREE.MeshStandardMaterial({ color: '#2b2e36', roughness: 0.9 }));
+          w.rotation.z = Math.PI / 2; w.position.set(sx, 0.42, sz); g.add(w);
+        }
+        g.userData.height = 2.8;
         break;
       }
       case 'plane': {

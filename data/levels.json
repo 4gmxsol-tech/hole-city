@@ -1253,6 +1253,77 @@
         "barricades": 9,
         "street": "sweeper"
       }
+    },
+    {
+      "id": 34,
+      "name": "Breaking Ground",
+      "nameAr": "بدء الحفر",
+      "district": "site",
+      "seed": 3434,
+      "time": 51,
+      "city": {
+        "blocksX": 4,
+        "blocksZ": 4,
+        "block": 24,
+        "road": 10,
+        "buildings": 0.42,
+        "props": 1.25,
+        "parked": 4,
+        "traffic": 2,
+        "palette": "site"
+      },
+      "goal": {
+        "type": "objects",
+        "count": 152,
+        "icon": "dot",
+        "label": "Objects"
+      },
+      "powerups": [
+        "magnet",
+        "speed",
+        "freeze"
+      ],
+      "hazards": {
+        "police": 2,
+        "barricades": 10,
+        "street": "press"
+      }
+    },
+    {
+      "id": 35,
+      "name": "Steel Frame",
+      "nameAr": "الهيكل الفولاذي",
+      "district": "site",
+      "seed": 3535,
+      "time": 53,
+      "city": {
+        "blocksX": 5,
+        "blocksZ": 5,
+        "block": 22,
+        "road": 9,
+        "buildings": 0.5,
+        "props": 1.3,
+        "parked": 4,
+        "traffic": 2,
+        "palette": "site"
+      },
+      "goal": {
+        "type": "blocks",
+        "count": 17,
+        "icon": "dot",
+        "label": "Every block"
+      },
+      "powerups": [
+        "magnet",
+        "speed",
+        "freeze",
+        "compass"
+      ],
+      "hazards": {
+        "police": 3,
+        "barricades": 11,
+        "street": "sweeper"
+      }
     }
   ],
   "generator": {

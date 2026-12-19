@@ -1128,6 +1128,90 @@
         ],
         "color": "#e6ebf0"
       }
+    },
+    {
+      "id": "towercrane",
+      "procedural": "towercrane",
+      "category": "building",
+      "sizeClass": 5,
+      "footprint": 5.2,
+      "points": 300,
+      "coins": 45,
+      "rotY": 0,
+      "swallowable": true,
+      "color": "#e8a33d",
+      "fallback": {
+        "shape": "box",
+        "size": [
+          5.2,
+          14,
+          5.2
+        ],
+        "color": "#e8a33d"
+      }
+    },
+    {
+      "id": "dirtpile",
+      "procedural": "dirtpile",
+      "category": "prop",
+      "sizeClass": 2,
+      "footprint": 2.6,
+      "points": 16,
+      "coins": 2,
+      "rotY": 0,
+      "swallowable": true,
+      "color": "#a9793f",
+      "fallback": {
+        "shape": "cylinder",
+        "size": [
+          2.6,
+          1.2,
+          2.6
+        ],
+        "color": "#a9793f"
+      }
+    },
+    {
+      "id": "girders",
+      "procedural": "girders",
+      "category": "prop",
+      "sizeClass": 3,
+      "footprint": 4.4,
+      "points": 60,
+      "coins": 6,
+      "rotY": 0,
+      "swallowable": true,
+      "color": "#8d939c",
+      "fallback": {
+        "shape": "box",
+        "size": [
+          4.4,
+          1.6,
+          2.2
+        ],
+        "color": "#8d939c"
+      }
+    },
+    {
+      "id": "mixer",
+      "procedural": "mixer",
+      "category": "car",
+      "sizeClass": 3,
+      "footprint": 5.6,
+      "points": 90,
+      "coins": 10,
+      "rotY": 0,
+      "swallowable": true,
+      "color": "#e0663d",
+      "fallback": {
+        "shape": "box",
+        "size": [
+          5.6,
+          2.6,
+          2.6
+        ],
+        "color": "#e0663d"
+      }
     }
   ]
 }
