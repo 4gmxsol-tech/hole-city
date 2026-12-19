@@ -1,6 +1,11 @@
 const esbuild = require('esbuild');
 const fs = require('fs'), path = require('path');
-const ROOT = '/downloads/hole-city';
+const ROOT = path.resolve(__dirname, '..');
+const VENDOR = fs.existsSync(path.join(ROOT, 'vendor/three.module.js'));
+const THREE_MAIN = VENDOR ? path.join(ROOT, 'vendor/three.module.js')
+  : path.join(path.dirname(require.resolve('three')), 'three.module.js');
+const THREE_ADDONS = VENDOR ? path.join(ROOT, 'vendor/addons')
+  : path.join(path.dirname(require.resolve('three')), '..', 'examples/jsm');
 
 function inlineGlbTextures(buf, dir) {
   if (buf.length < 20 || buf.readUInt32LE(0) !== 0x46546c67) return buf;
@@ -48,8 +53,8 @@ function inlineGlbTextures(buf, dir) {
     plugins: [{
       name: 'three-alias',
       setup(b) {
-        b.onResolve({ filter: /^three$/ }, () => ({ path: '/tmp/hc-build/node_modules/three/build/three.module.js' }));
-        b.onResolve({ filter: /^three\/addons\// }, (a) => ({ path: '/tmp/hc-build/node_modules/three/examples/jsm/' + a.path.replace('three/addons/', '') }));
+        b.onResolve({ filter: /^three$/ }, () => ({ path: THREE_MAIN }));
+        b.onResolve({ filter: /^three\/addons\// }, (a) => ({ path: path.join(THREE_ADDONS, a.path.replace('three/addons/', '')) }));
       }
     }]
   });
@@ -87,6 +92,6 @@ window.fetch=function(u,o){var k=String(u).replace(/^\\.?\\//,'');if(Object.prot
   // newlines or stray markup can never break the document.
   const uri = (t) => 'data:text/javascript;charset=utf-8;base64,' + Buffer.from(t, 'utf8').toString('base64');
   html = html.replace('<!--BUNDLE-->', '<script src="' + uri(shim) + '"></script>\n<script src="' + uri(code) + '"></script>');
-  fs.writeFileSync('/downloads/hole-city.html', html);
+  fs.writeFileSync(process.env.OUT || path.join(ROOT, '..', 'hole-city.html'), html);
   console.log(JSON.stringify({ bundleKB: Math.round(code.length / 1024), htmlMB: +(fs.statSync('/downloads/hole-city.html').size / 1048576).toFixed(2), modelsInlined: inlined, modelsMissing: missing }));
 })();
