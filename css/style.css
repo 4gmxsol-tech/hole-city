@@ -795,3 +795,11 @@ body {
   font-variant-numeric: tabular-nums;
   font-feature-settings: "tnum" 1;
 }
+
+/* ------------------------------ rival bar -------------------------------- */
+/* Hard is a race, so the other hole's progress sits under yours where he can see
+   it closing. Difficulty he cannot see reads as unfair. */
+.rival-bar { display: flex; align-items: center; gap: 8px; margin: 6px auto 0; width: min(300px, 70vw); }
+.rival-bar span { font-size: 11px; font-weight: 900; letter-spacing: 0.08em; color: #ffd0d0; text-transform: uppercase; text-shadow: 0 2px 6px rgba(0, 0, 0, 0.5); }
+.rival-bar .goal-bar { flex: 1; height: 10px; }
+.rival-bar .goal-bar i { background: linear-gradient(90deg, #f87171, #fca5a5); box-shadow: 0 0 12px rgba(248, 113, 113, 0.6); }

@@ -4,16 +4,16 @@
    ========================================================================== */
 
 import * as THREE from 'three';
-import { Assets } from './assets.js?v=103';
-import { City, PALETTES } from './city.js?v=103';
-import { Hole } from './hole.js?v=103';
-import { createRival, updateRival, updateRivalStolen } from './rival.js?v=103';
-import { buildStreetHazards, updateStreetHazards } from './street-hazards.js?v=103';
-import { Levels, TIERS, tierFor, tierIndex } from './levels.js?v=103';
-import { UI } from './ui.js?v=103';
-import { AudioEngine, vibrate } from './audio.js?v=103';
-import { Save } from './save.js?v=103';
-import { PowerUps, POWERUPS } from './powerups.js?v=103';
+import { Assets } from './assets.js?v=104';
+import { City, PALETTES } from './city.js?v=104';
+import { Hole } from './hole.js?v=104';
+import { createRival, updateRival, updateRivalStolen } from './rival.js?v=104';
+import { buildStreetHazards, updateStreetHazards } from './street-hazards.js?v=104';
+import { Levels, TIERS, tierFor, tierIndex } from './levels.js?v=104';
+import { UI } from './ui.js?v=104';
+import { AudioEngine, vibrate } from './audio.js?v=104';
+import { Save } from './save.js?v=104';
+import { PowerUps, POWERUPS } from './powerups.js?v=104';
 
 const START_RADIUS = 0.65;
 const RECOIL_INPUT = { x: 0, y: 0 };
@@ -649,12 +649,16 @@ class Game {
     this.effects.clear();
     this.city = new City(this.scene, this.assets);
     this.city.build(this.level, mulberry(this.level.seed || n * 977), { low: this.quality === 'low' });
-    this.city.rival = !this.isDaily && !this.isEndless && this.level.hazards?.rival ? createRival(this.city) : null;
+    this.hardMode = this.save.settings.difficulty === 'hard' && !this.isEndless && !this.isDaily;
+    this.city.rival = !this.isDaily && !this.isEndless && (this.level.hazards?.rival || this.hardMode) ? createRival(this.city) : null;
     this.city.streetHazards = !this.isDaily && !this.isEndless ? buildStreetHazards(this.city, this.level.hazards?.street, this.level.hazards?.street2) : [];
     this.hazardSlowUntil = 0;
     this.hazardClockUntil = 0;
     this.hazardSlick = false;
     this.rivalRecoil = 0;
+    // Hard is a race, not a timer: the rival is trying to finish the level too.
+    this.rivalGoal = this.hardMode && this.city.rival ? Math.max(6, Math.ceil(this.goalTotal() * 0.7)) : 0;
+    this.rivalWarned = false;
     this.rivalNoticeUntil = 0;
 
     this.applyPalette(this.city.palette);
@@ -686,9 +690,14 @@ class Game {
 
     // Difficulty is the player's own dial: it stretches or squeezes the clock, and
     // nothing else, so the level he liked is still the level he liked.
-    const DIFF_TIME = { easy: 1.18, normal: 1, hard: 0.84 };
+    const DIFF_TIME = { easy: 1.18, normal: 1, hard: 0.9 };
     const diffMul = DIFF_TIME[this.save.settings.difficulty] || 1;
     this.timeLeft = this.isEndless ? 0 : Math.round(((this.level.time || 70) + this.save.upgradeValue('extraTime')) * diffMul);
+    // Hard asks for more than the level was tuned for: the goal is a bigger share
+    // of what the map can actually supply, so there is no comfortable margin.
+    if (this.hardMode && this.level.goal && typeof this.level.goal.count === 'number' && this.level.goal.type !== 'endless') {
+      this.level.goal.count = Math.max(1, Math.ceil(this.level.goal.count * 1.0));
+    }
     this.levelTime = this.timeLeft;
     this.score = 0;
     this.coinsEarned = 0;
@@ -965,7 +974,18 @@ class Game {
     }
 
     this.checkSwallows(dt);
-    if (city.rival) updateRival(this, city.rival, dt);
+    if (city.rival) {
+      updateRival(this, city.rival, dt);
+      if (this.rivalGoal && city.rival.state === 'idle') {
+        const done = city.rival.stolen || 0;
+        if (!this.rivalWarned && done >= this.rivalGoal * 0.7) {
+          this.rivalWarned = true;
+          this.ui.toast(this.ui.t('rivalClosing'), 2200);
+          this.audio.chime();
+        }
+        if (done >= this.rivalGoal) { this.rivalWins(); return; }
+      }
+    }
     this.updateSwallows(dt);
     this.updateCompass(dt);
 
@@ -995,6 +1015,21 @@ class Game {
 
     if (this.shake > 0) this.shake = Math.max(0, this.shake - dt * 2.6);
     if (this.hitGrace > 0) this.hitGrace = Math.max(0, this.hitGrace - dt);
+  }
+
+  /** The rival's progress on Hard, under the player's own goal bar. */
+  updateRivalBar() {
+    const wrap = document.getElementById('rival-bar');
+    const fill = document.getElementById('rival-fill');
+    if (!wrap || !fill) return;
+    if (!this.rivalGoal || !this.city || !this.city.rival || this.state === 'home') {
+      wrap.classList.add('hidden');
+      return;
+    }
+    wrap.classList.remove('hidden');
+    const done = this.city.rival.stolen || 0;
+    const pct = Math.max(0, Math.min(100, (done / this.rivalGoal) * 100));
+    fill.style.width = pct.toFixed(1) + '%';
   }
 
   updateSun() {
@@ -1130,6 +1165,16 @@ class Game {
     this.hole.pos.y += (dz / d) * 2.8;
     this.hole.vel.set((dx / d) * 9, (dz / d) * 9);
     this.timeLeft = Math.max(0, this.timeLeft - 2);
+    // On Hard the police end the run in three hits, not one: a single unlucky
+    // touch was killing runs before the player had learned where the cruisers are.
+    if (this.hardMode) {
+      this.hits = (this.hits || 0) + 1;
+      this.timeLeft = Math.max(0, this.timeLeft - 3);
+      this.hole.setRadius(Math.max(START_RADIUS, this.hole.targetRadius * 0.88), true);
+      if (this.hits >= 3) { this.busted(); return; }
+      this.ui.toast(this.ui.t('police') + ' ' + this.hits + '/3', 1800);
+      return;
+    }
     // a hit has to cost growth as well as seconds, or the police are only a nuisance
     this.hole.setRadius(Math.max(START_RADIUS, this.hole.targetRadius * 0.94), true);
     this.hits = (this.hits || 0) + 1;
@@ -1139,6 +1184,17 @@ class Game {
     this.ui.floatAt('−2' + this.ui.t('secondsShort'), window.innerWidth / 2, window.innerHeight * 0.42, 'gold big');
     if (this.hits >= 4) this.busted();
     else this.ui.toast(this.ui.t('police') + ' ' + this.hits + '/4');
+  }
+
+  rivalWins() {
+    if (this.state !== 'playing') return;
+    this.state = 'lose';
+    this.save.save();
+    this.ui.showLose({
+      progress: this.goalValue(), total: this.goalTotal(), revive: 0,
+      coins: this.save.data.coins, goal: this.level && this.level.goal,
+      reason: 'rival'
+    });
   }
 
   busted() {
@@ -1540,6 +1596,7 @@ class Game {
   }
 
   updateHUD(force = false) {
+    this.updateRivalBar();
     if (this.isEndless) {
       const best = (this.save.data.best.endless && this.save.data.best.endless.score) || 0;
       const total = Math.max(this.score, best, 1);

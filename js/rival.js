@@ -161,21 +161,21 @@ export function updateRival(game, o, dt) {
     game.rivalImpact(o,lost);
   }
   if(o.prey && !stealable(o.prey))o.prey=null;
-  if(d>14 || o.stolen>=5)return;
+  if(d>(game.hardMode?60:14) || o.stolen>=(game.hardMode?999:5))return;
   if(!o.prey) {
     o.stealDelay-=dt;
     if(o.stealDelay>0)return;
-    o.prey=game.city.nearest(o.x,o.z,v=>stealable(v)&&Math.hypot(o.x-v.x,o.z-v.z)<=STEAL_RANGE);
-    if(!o.prey){o.stealDelay=.55;return;}
+    o.prey=game.city.nearest(o.x,o.z,v=>stealable(v)&&Math.hypot(o.x-v.x,o.z-v.z)<=(game.hardMode?9.4:STEAL_RANGE));
+    if(!o.prey){o.stealDelay=game.hardMode?.3:.55;return;}
   }
   const p=o.prey, px=o.x-p.x,pz=o.z-p.z,dist=Math.hypot(px,pz);
-  const step=Math.min(dist,dt*(1.35+Math.max(0,4-dist)*.64));
+  const step=Math.min(dist,dt*((game.hardMode?1.9:1.35)+Math.max(0,4-dist)*.64));
   const norm=dist||1;
   p.x+=px/norm*step;p.z+=pz/norm*step;
   p.group.position.x=p.x;p.group.position.z=p.z;
   if(dist<o.radius*.68) {
     p.state='rivalStolen';p.t=0;
-    o.stolen++;o.stealDelay=1.15;o.prey=null;
+    o.stolen++;o.stealDelay=game.hardMode?0.75:1.15;o.prey=null;
   }
 }
 
