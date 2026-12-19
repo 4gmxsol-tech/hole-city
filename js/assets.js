@@ -7,7 +7,7 @@
 
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { fetchJson } from './net.js?v=122';
+import { fetchJson } from './net.js?v=123';
 
 const FALLBACK_COLORS = ['#e2725f', '#5f86d9', '#63bf8a', '#d9a95f', '#a97fd9', '#5fb8c8'];
 
@@ -228,26 +228,39 @@ export class Assets {
         break;
       }
       case 'watertower': {
-        // A tank on stilts: from above it is a big circle with a conical lid, which
-        // is the only round roof on the depot map.
+        // The tank has to be the widest thing on the tower, with air under it, or
+        // from the play camera it is a grey column with a lid. Legs are short and
+        // splayed so the gap reads, and the lid overhangs in its own colour.
         const steel = new THREE.MeshStandardMaterial({ color: '#6d727c', roughness: 0.75, metalness: 0.2, flatShading: true });
         const tankMat = new THREE.MeshStandardMaterial({ color: c, roughness: 0.85, flatShading: true });
+        const lidMat = new THREE.MeshStandardMaterial({ color: '#7a4b3a', roughness: 0.8, flatShading: true });
+        const legH = 6.2;
         for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
-          const leg = new THREE.Mesh(new THREE.BoxGeometry(0.42, 7.6, 0.42), steel);
-          leg.position.set(sx * 1.7, 3.8, sz * 1.7);
-          leg.rotation.z = sx * 0.06; leg.rotation.x = -sz * 0.06;
+          const leg = new THREE.Mesh(new THREE.BoxGeometry(0.5, legH, 0.5), steel);
+          leg.position.set(sx * 2.5, legH / 2, sz * 2.5);
+          leg.rotation.z = sx * 0.14; leg.rotation.x = -sz * 0.14;
           leg.castShadow = true; g.add(leg);
         }
-        const tank = new THREE.Mesh(new THREE.CylinderGeometry(2.7, 2.7, 3.4, 14), tankMat);
-        tank.position.y = 9.4; tank.castShadow = true; g.add(tank);
-        const band = new THREE.Mesh(new THREE.CylinderGeometry(2.78, 2.78, 0.35, 14), steel);
-        band.position.y = 9.4; g.add(band);
-        const lid = new THREE.Mesh(new THREE.ConeGeometry(2.95, 1.5, 14),
-          new THREE.MeshStandardMaterial({ color: '#8c6b4f', roughness: 0.85, flatShading: true }));
-        lid.position.y = 11.9; lid.castShadow = true; g.add(lid);
-        const ladder = new THREE.Mesh(new THREE.BoxGeometry(0.12, 7.4, 0.5), steel);
-        ladder.position.set(0, 3.8, 1.75); g.add(ladder);
-        g.userData.height = 12.6;
+        const braceGeo = new THREE.BoxGeometry(0.22, 0.22, 5.0);
+        for (const sy of [2.4, 4.6]) {
+          for (const [rx, rz] of [[0, 1], [0, -1], [1, 0], [-1, 0]]) {
+            const brace = new THREE.Mesh(braceGeo, steel);
+            brace.position.set(rx * 2.2, sy, rz * 2.2);
+            if (rx !== 0) brace.rotation.y = Math.PI / 2;
+            g.add(brace);
+          }
+        }
+        const tank = new THREE.Mesh(new THREE.CylinderGeometry(3.7, 3.7, 3.6, 16), tankMat);
+        tank.position.y = legH + 1.9; tank.castShadow = true; g.add(tank);
+        const hoop = new THREE.Mesh(new THREE.CylinderGeometry(3.8, 3.8, 0.34, 16), steel);
+        hoop.position.y = legH + 1.0; g.add(hoop);
+        const hoop2 = new THREE.Mesh(new THREE.CylinderGeometry(3.8, 3.8, 0.34, 16), steel);
+        hoop2.position.y = legH + 2.9; g.add(hoop2);
+        const lid = new THREE.Mesh(new THREE.ConeGeometry(4.15, 2.0, 16), lidMat);
+        lid.position.y = legH + 4.7; lid.castShadow = true; g.add(lid);
+        const ladder = new THREE.Mesh(new THREE.BoxGeometry(0.14, legH + 2.4, 0.6), steel);
+        ladder.position.set(0, (legH + 2.4) / 2, 2.55); g.add(ladder);
+        g.userData.height = legH + 5.7;
         break;
       }
       case 'train': {

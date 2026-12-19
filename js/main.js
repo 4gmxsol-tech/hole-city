@@ -4,16 +4,16 @@
    ========================================================================== */
 
 import * as THREE from 'three';
-import { Assets } from './assets.js?v=122';
-import { City, PALETTES } from './city.js?v=122';
-import { Hole } from './hole.js?v=122';
-import { createRival, updateRival, updateRivalStolen } from './rival.js?v=122';
-import { buildStreetHazards, updateStreetHazards } from './street-hazards.js?v=122';
-import { Levels, TIERS, tierFor, tierIndex } from './levels.js?v=122';
-import { UI } from './ui.js?v=122';
-import { AudioEngine, vibrate } from './audio.js?v=122';
-import { Save } from './save.js?v=122';
-import { PowerUps, POWERUPS } from './powerups.js?v=122';
+import { Assets } from './assets.js?v=123';
+import { City, PALETTES } from './city.js?v=123';
+import { Hole } from './hole.js?v=123';
+import { createRival, updateRival, updateRivalStolen } from './rival.js?v=123';
+import { buildStreetHazards, updateStreetHazards } from './street-hazards.js?v=123';
+import { Levels, TIERS, tierFor, tierIndex } from './levels.js?v=123';
+import { UI } from './ui.js?v=123';
+import { AudioEngine, vibrate } from './audio.js?v=123';
+import { Save } from './save.js?v=123';
+import { PowerUps, POWERUPS } from './powerups.js?v=123';
 
 const START_RADIUS = 0.65;
 const RECOIL_INPUT = { x: 0, y: 0 };

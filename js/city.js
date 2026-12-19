@@ -521,7 +521,21 @@ export class City {
       // The wheel only reads as a wheel if its disc faces the camera, so it is
       // turned to the camera azimuth instead of the block's own rotation.
       const lmRot = landmarkEntry.id === 'ferriswheel' ? Math.atan2(0.58, 0.84) : lmSlot.rot;
-      const lobj = this.addObject(landmarkEntry, lmSlot.x, lmSlot.z, lmRot, { static: true });
+      // The water tower belongs on the outside edge of the yard, not on the corner
+      // of a block where four roads meet: pushed out along its own direction from
+      // the middle until it is clear of the junction.
+      let lx = lmSlot.x, lz = lmSlot.z;
+      if (landmarkEntry.id === 'watertower') {
+        // the slot is a building corner, which on a yard sits on a junction; walk it
+        // most of the way to its own block centre so the legs stand on open ground
+        const bi = this.blockAt(lx, lz);
+        if (bi >= 0) {
+          const i2 = Math.floor(bi / this.blockZ.length), j2 = bi % this.blockZ.length;
+          lx += (this.blockX[i2] - lx) * 0.72;
+          lz += (this.blockZ[j2] - lz) * 0.72;
+        }
+      }
+      const lobj = this.addObject(landmarkEntry, lx, lz, lmRot, { static: true });
       if (lobj) { lobj.isBuilding = true; lobj.isLandmark = true; this.landmark = lobj; }
     }
 
