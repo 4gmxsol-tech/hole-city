@@ -714,7 +714,7 @@
       "name": "District Boss",
       "district": "park",
       "seed": 22540,
-      "time": 48,
+      "time": 24,
       "city": {
         "blocksX": 5,
         "blocksZ": 5,
