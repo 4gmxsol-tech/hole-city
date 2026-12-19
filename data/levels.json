@@ -1579,7 +1579,7 @@
       "nameAr": "القبة",
       "district": "canal",
       "seed": 4343,
-      "time": 80,
+      "time": 27,
       "city": {
         "blocksX": 5,
         "blocksZ": 5,
@@ -1724,7 +1724,7 @@
       "nameAr": "أبراج التبريد",
       "district": "plant",
       "seed": 4747,
-      "time": 64,
+      "time": 24,
       "city": {
         "blocksX": 5,
         "blocksZ": 5,
@@ -1797,7 +1797,7 @@
       "nameAr": "المكبس",
       "district": "yard",
       "seed": 4949,
-      "time": 62,
+      "time": 26,
       "city": {
         "blocksX": 5,
         "blocksZ": 5,
@@ -1870,7 +1870,7 @@
       "nameAr": "المستشفى",
       "district": "hospital",
       "seed": 5151,
-      "time": 62,
+      "time": 25,
       "city": {
         "blocksX": 5,
         "blocksZ": 5,
@@ -1943,7 +1943,7 @@
       "nameAr": "الهروب",
       "district": "prison",
       "seed": 5353,
-      "time": 64,
+      "time": 24,
       "city": {
         "blocksX": 5,
         "blocksZ": 5,
