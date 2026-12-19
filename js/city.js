@@ -72,7 +72,15 @@ export const PALETTES = {
     hemiSky: '#fff2d8', hemiGround: '#7fa25a', hemi: 1.12, sun: 1.45, sunColor: '#fff0c4', ambient: 0.45,
     silhouettes: ['#b7d3e6', '#cbe0ee', '#a4c2d8']
   },
+  depot: {
+    sky: '#b9cddc', skyTop: '#8fb0c8', ground: '#9a9184', grass: '#8a8f6a',
+    paving: '#a89e8f', pavingAlt: '#9a9082', road: '#4a4d55', line: '#e8d9b0',
+    water: '#4a90b8', curb: '#8f8778',
+    hemiSky: '#e2ecf4', hemiGround: '#6d6a58', hemi: 1.02, sun: 1.42, sunColor: '#ffe6c0', ambient: 0.45,
+    silhouettes: ['#a9b4bf', '#bcc6cf', '#96a1ac']
+  },
 };
+
 
 
 
@@ -88,7 +96,8 @@ const BUILDING_POOLS = {
   airport: ['house_b', 'house_c', 'tower_f', 'villa_d', 'villa_b'],
   site: ['house_b', 'tower_c', 'tower_f', 'villa_d'],
   snow: ['villa_a', 'villa_b', 'house_a', 'house_c', 'tower_c'],
-  fair: ['house_b', 'house_c', 'villa_a', 'villa_c', 'tower_c']
+  fair: ['house_b', 'house_c', 'villa_a', 'villa_c', 'tower_c'],
+  depot: ['house_b', 'tower_c', 'tower_f', 'house_c']
 };
 
 const PROP_POOL = ['cone', 'cone', 'cone', 'sign_stop', 'rock_small', 'bush', 'flower', 'flower', 'bench', 'planter', 'lamp', 'dumpster', 'traffic_light', 'barrier', 'tree_small', 'tree_pine', 'bush_large'];
@@ -107,7 +116,8 @@ const SMALL_FOOD = {
   airport: ['crate', 'crate', 'barrel', 'cone', 'cone', 'trashbag', 'rock_small', 'buoy'],
   site: ['rock_small', 'rock_small', 'crate', 'cone', 'cone', 'trashbag', 'barrel', 'dirtpile'],
   snow: ['snowpile', 'snowpile', 'snowpile', 'rock_small', 'cone', 'sign_stop', 'crate', 'snowpile'],
-  fair: ['flower', 'flower', 'cone', 'sign_stop', 'bush', 'rock_small', 'trashbag', 'flower']
+  fair: ['flower', 'flower', 'cone', 'sign_stop', 'bush', 'rock_small', 'trashbag', 'flower'],
+  depot: ['crate', 'crate', 'barrel', 'cone', 'sign_stop', 'rock_small', 'trashbag', 'barrel']
 };
 const SMALL_FOOD_SHARE = 0.47;   // matches the old shared pool: 8 of 17 entries
 // Every place can still put down any piece of street furniture, so the size-2 mix
@@ -124,7 +134,8 @@ const FURNITURE_FAVOURITES = {
   airport: ['barrier', 'lamp', 'planter', 'traffic_light', 'container'],
   site: ['barrier', 'barrier', 'cone', 'traffic_light', 'girders', 'planter'],
   snow: ['tree_pine', 'tree_pine', 'iceblock', 'planter', 'bench', 'lamp'],
-  fair: ['bench', 'planter', 'stall', 'stall', 'lamp', 'traffic_light', 'tree_small']
+  fair: ['bench', 'planter', 'stall', 'stall', 'lamp', 'traffic_light', 'tree_small'],
+  depot: ['barrier', 'signal', 'signal', 'lamp', 'dumpster', 'traffic_light', 'planter']
 };
 const DISTRICT_FURNITURE = {};
 for (const [k, favs] of Object.entries(FURNITURE_FAVOURITES)) DISTRICT_FURNITURE[k] = FURNITURE_BASE.concat(favs);
@@ -459,7 +470,7 @@ export class City {
     // One signature building per place, on the block farthest from the start so a
     // player meets it as they work up the map. It takes the place of a corner
     // building rather than being added on top, so counts and goals do not move.
-    const LANDMARKS = { harbor: 'crane', sunset: 'lighthouse', downtown: 'clocktower', night: 'neonsign', airport: 'controltower', site: 'towercrane', snow: 'snowman', fair: 'ferriswheel' };
+    const LANDMARKS = { harbor: 'crane', sunset: 'lighthouse', downtown: 'clocktower', night: 'neonsign', airport: 'controltower', site: 'towercrane', snow: 'snowman', fair: 'ferriswheel', depot: 'watertower' };
     const landmarkEntry = this.assets.get(LANDMARKS[district]);
     let lmX = -1, lmZ = -1, lmBest = -1, lmSlot = null;
     if (landmarkEntry) {
@@ -595,6 +606,34 @@ export class City {
           if (!entry) continue;
           const rot = (rng() < 0.5 ? 0 : Math.PI / 2) + (rng() - 0.5) * 0.18;
           this.addObject(entry, cx + (rng() - 0.5) * 3, cz + (rng() - 0.5) * 3, rot);
+        }
+      }
+    }
+
+    // --- sidings -----------------------------------------------------------
+    // A rail yard is a train, a row of wagons, then a gap. Putting the vehicles
+    // in rows along a road line is what makes the place read as a yard instead
+    // of a car park with a long blue car in it.
+    if (district === 'depot') {
+      const lines = [];
+      for (const x of roadX) lines.push({ vertical: true, line: x });
+      for (const z of roadZ) lines.push({ vertical: false, line: z });
+      for (const ln of lines) {
+        if (rng() > 0.55) continue;
+        const dir = rng() < 0.5 ? 1 : -1;
+        const lane = dir * (R / 4 + 1.2);
+        const count = 2 + Math.floor(rng() * 3);
+        const startAlong = (rng() - 0.5) * W * 0.5;
+        const rot = ln.vertical ? (dir > 0 ? Math.PI : 0) : (dir > 0 ? Math.PI / 2 : -Math.PI / 2);
+        for (let k = 0; k < count; k++) {
+          const along = startAlong + k * 8.6;
+          const x = ln.vertical ? ln.line + lane : along;
+          const z = ln.vertical ? along : ln.line + lane;
+          if (Math.abs(x) > W * 0.46 || Math.abs(z) > W * 0.46) continue;
+          if (this.nearBuilding(x, z, 3.2)) continue;
+          const entry = this.assets.get(k === 0 ? 'train' : 'wagon');
+          if (!entry) continue;
+          this.addObject(entry, x, z, rot);
         }
       }
     }

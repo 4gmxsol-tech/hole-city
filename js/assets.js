@@ -7,7 +7,7 @@
 
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { fetchJson } from './net.js?v=121';
+import { fetchJson } from './net.js?v=122';
 
 const FALLBACK_COLORS = ['#e2725f', '#5f86d9', '#63bf8a', '#d9a95f', '#a97fd9', '#5fb8c8'];
 
@@ -225,6 +225,80 @@ export class Assets {
         const spire = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 2.0, 5), new THREE.MeshStandardMaterial({ color: '#ffd24a', emissive: '#ffd24a', emissiveIntensity: 0.9 }));
         spire.position.y = 17.4; g.add(spire);
         g.userData.height = 18.0;
+        break;
+      }
+      case 'watertower': {
+        // A tank on stilts: from above it is a big circle with a conical lid, which
+        // is the only round roof on the depot map.
+        const steel = new THREE.MeshStandardMaterial({ color: '#6d727c', roughness: 0.75, metalness: 0.2, flatShading: true });
+        const tankMat = new THREE.MeshStandardMaterial({ color: c, roughness: 0.85, flatShading: true });
+        for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+          const leg = new THREE.Mesh(new THREE.BoxGeometry(0.42, 7.6, 0.42), steel);
+          leg.position.set(sx * 1.7, 3.8, sz * 1.7);
+          leg.rotation.z = sx * 0.06; leg.rotation.x = -sz * 0.06;
+          leg.castShadow = true; g.add(leg);
+        }
+        const tank = new THREE.Mesh(new THREE.CylinderGeometry(2.7, 2.7, 3.4, 14), tankMat);
+        tank.position.y = 9.4; tank.castShadow = true; g.add(tank);
+        const band = new THREE.Mesh(new THREE.CylinderGeometry(2.78, 2.78, 0.35, 14), steel);
+        band.position.y = 9.4; g.add(band);
+        const lid = new THREE.Mesh(new THREE.ConeGeometry(2.95, 1.5, 14),
+          new THREE.MeshStandardMaterial({ color: '#8c6b4f', roughness: 0.85, flatShading: true }));
+        lid.position.y = 11.9; lid.castShadow = true; g.add(lid);
+        const ladder = new THREE.Mesh(new THREE.BoxGeometry(0.12, 7.4, 0.5), steel);
+        ladder.position.set(0, 3.8, 1.75); g.add(ladder);
+        g.userData.height = 12.6;
+        break;
+      }
+      case 'train': {
+        // A locomotive: long body, window band, roof, bogies. Long is the point;
+        // it is the only nine-metre thing on any map.
+        const body = new THREE.Mesh(new THREE.BoxGeometry(9.2, 2.3, 2.6),
+          new THREE.MeshStandardMaterial({ color: c, roughness: 0.55, flatShading: true }));
+        body.position.y = 1.9; body.castShadow = true; g.add(body);
+        const band = new THREE.Mesh(new THREE.BoxGeometry(8.2, 0.8, 2.66),
+          new THREE.MeshStandardMaterial({ color: '#bfe6f7', roughness: 0.25, metalness: 0.15 }));
+        band.position.y = 2.4; g.add(band);
+        const roof = new THREE.Mesh(new THREE.BoxGeometry(9.4, 0.22, 2.7),
+          new THREE.MeshStandardMaterial({ color: '#2f3644', roughness: 0.8, flatShading: true }));
+        roof.position.y = 3.15; g.add(roof);
+        const nose = new THREE.Mesh(new THREE.BoxGeometry(1.2, 1.8, 2.4),
+          new THREE.MeshStandardMaterial({ color: '#e8c34a', roughness: 0.6, flatShading: true }));
+        nose.position.set(5.1, 1.6, 0); g.add(nose);
+        for (const sx of [-3.0, 2.6]) {
+          const bogie = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.7, 2.2),
+            new THREE.MeshStandardMaterial({ color: '#2b2e36', roughness: 0.9 }));
+          bogie.position.set(sx, 0.55, 0); g.add(bogie);
+        }
+        g.userData.height = 3.4;
+        break;
+      }
+      case 'wagon': {
+        const body = new THREE.Mesh(new THREE.BoxGeometry(7.0, 1.7, 2.5),
+          new THREE.MeshStandardMaterial({ color: c, roughness: 0.85, flatShading: true }));
+        body.position.y = 1.5; body.castShadow = true; g.add(body);
+        const load = new THREE.Mesh(new THREE.BoxGeometry(6.0, 1.0, 2.1),
+          new THREE.MeshStandardMaterial({ color: '#9aa3ad', roughness: 0.9, flatShading: true }));
+        load.position.y = 2.6; g.add(load);
+        for (const sx of [-2.2, 2.2]) {
+          const bogie = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.6, 2.1),
+            new THREE.MeshStandardMaterial({ color: '#2b2e36', roughness: 0.9 }));
+          bogie.position.set(sx, 0.5, 0); g.add(bogie);
+        }
+        g.userData.height = 3.1;
+        break;
+      }
+      case 'signal': {
+        const post = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.16, 3.4, 6),
+          new THREE.MeshStandardMaterial({ color: c, roughness: 0.8, flatShading: true }));
+        post.position.y = 1.7; post.castShadow = true; g.add(post);
+        const head = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.9, 0.4),
+          new THREE.MeshStandardMaterial({ color: '#2b2e36', roughness: 0.8, flatShading: true }));
+        head.position.y = 3.5; g.add(head);
+        const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.17, 6, 5),
+          new THREE.MeshStandardMaterial({ color: '#ff4d4d', emissive: '#ff2f2f', emissiveIntensity: 1.4 }));
+        lamp.position.set(0, 3.7, 0.22); g.add(lamp);
+        g.userData.height = 3.9;
         break;
       }
       case 'ferriswheel': {

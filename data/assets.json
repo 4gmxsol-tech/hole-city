@@ -1193,6 +1193,90 @@
       }
     },
     {
+      "id": "watertower",
+      "procedural": "watertower",
+      "category": "building",
+      "sizeClass": 5,
+      "footprint": 5.2,
+      "points": 295,
+      "coins": 45,
+      "rotY": 0,
+      "swallowable": true,
+      "color": "#c8b89a",
+      "fallback": {
+        "shape": "cylinder",
+        "size": [
+          5.2,
+          12,
+          5.2
+        ],
+        "color": "#c8b89a"
+      }
+    },
+    {
+      "id": "train",
+      "procedural": "train",
+      "category": "car",
+      "sizeClass": 4,
+      "footprint": 9.6,
+      "points": 170,
+      "coins": 24,
+      "rotY": 0,
+      "swallowable": true,
+      "color": "#3f6fb5",
+      "fallback": {
+        "shape": "box",
+        "size": [
+          9.6,
+          2.8,
+          2.8
+        ],
+        "color": "#3f6fb5"
+      }
+    },
+    {
+      "id": "wagon",
+      "procedural": "wagon",
+      "category": "car",
+      "sizeClass": 3,
+      "footprint": 7.2,
+      "points": 85,
+      "coins": 9,
+      "rotY": 0,
+      "swallowable": true,
+      "color": "#8a5a34",
+      "fallback": {
+        "shape": "box",
+        "size": [
+          7.2,
+          2.4,
+          2.6
+        ],
+        "color": "#8a5a34"
+      }
+    },
+    {
+      "id": "signal",
+      "procedural": "signal",
+      "category": "prop",
+      "sizeClass": 2,
+      "footprint": 2.4,
+      "points": 18,
+      "coins": 2,
+      "rotY": 0,
+      "swallowable": true,
+      "color": "#4b4f57",
+      "fallback": {
+        "shape": "cylinder",
+        "size": [
+          2.4,
+          4,
+          2.4
+        ],
+        "color": "#4b4f57"
+      }
+    },
+    {
       "id": "stall",
       "procedural": "stall",
       "category": "prop",

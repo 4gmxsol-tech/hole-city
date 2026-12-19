@@ -1466,6 +1466,77 @@
         "barricades": 11,
         "street": "drag"
       }
+    },
+    {
+      "id": 40,
+      "name": "Sidings",
+      "nameAr": "سكك التخزين",
+      "district": "depot",
+      "seed": 4040,
+      "time": 54,
+      "city": {
+        "blocksX": 4,
+        "blocksZ": 4,
+        "block": 24,
+        "road": 10,
+        "buildings": 0.4,
+        "props": 1.2,
+        "parked": 4,
+        "traffic": 2,
+        "palette": "depot"
+      },
+      "goal": {
+        "type": "objects",
+        "count": 150,
+        "icon": "dot",
+        "label": "Objects"
+      },
+      "powerups": [
+        "magnet",
+        "speed",
+        "freeze"
+      ],
+      "hazards": {
+        "police": 2,
+        "barricades": 9,
+        "street": "snatcher"
+      }
+    },
+    {
+      "id": 41,
+      "name": "Night Freight",
+      "nameAr": "شحن الليل",
+      "district": "depot",
+      "seed": 4141,
+      "time": 42,
+      "city": {
+        "blocksX": 5,
+        "blocksZ": 5,
+        "block": 22,
+        "road": 9,
+        "buildings": 0.45,
+        "props": 1.25,
+        "parked": 5,
+        "traffic": 2,
+        "palette": "depot"
+      },
+      "goal": {
+        "type": "cars",
+        "count": 38,
+        "icon": "car",
+        "label": "Trains"
+      },
+      "powerups": [
+        "magnet",
+        "speed",
+        "freeze",
+        "compass"
+      ],
+      "hazards": {
+        "police": 3,
+        "barricades": 10,
+        "street": "late"
+      }
     }
   ],
   "generator": {
