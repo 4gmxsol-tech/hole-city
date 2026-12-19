@@ -1155,7 +1155,7 @@
       "nameAr": "برج المراقبة",
       "district": "airport",
       "seed": 3131,
-      "time": 70,
+      "time": 25,
       "city": {
         "blocksX": 4,
         "blocksZ": 4,
@@ -1437,7 +1437,7 @@
       "nameAr": "العجلة الكبيرة",
       "district": "fair",
       "seed": 3939,
-      "time": 60,
+      "time": 22,
       "city": {
         "blocksX": 5,
         "blocksZ": 5,
@@ -1651,7 +1651,7 @@
       "nameAr": "تحت الأضواء",
       "district": "stadium",
       "seed": 4545,
-      "time": 64,
+      "time": 25,
       "city": {
         "blocksX": 5,
         "blocksZ": 5,
