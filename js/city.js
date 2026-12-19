@@ -67,8 +67,8 @@ export const PALETTES = {
   },
   fair: {
     sky: '#a8e0ff', skyTop: '#6cc6f2', ground: '#8fd06a', grass: '#7cc257',
-    paving: '#f6e6c8', pavingAlt: '#eed3a8', road: '#5f6470', line: '#fff2c8',
-    water: '#3fb0e8', curb: '#e2cfa8',
+    paving: '#f7cfae', pavingAlt: '#f0b9a4', road: '#4f5462', line: '#a8f0d8',
+    water: '#3fb0e8', curb: '#f2a8bd',
     hemiSky: '#fff2d8', hemiGround: '#7fa25a', hemi: 1.12, sun: 1.45, sunColor: '#fff0c4', ambient: 0.45,
     silhouettes: ['#b7d3e6', '#cbe0ee', '#a4c2d8']
   },

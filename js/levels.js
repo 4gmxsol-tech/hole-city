@@ -3,7 +3,7 @@
    endless generator and the daily challenge.
    ========================================================================== */
 
-import { fetchJson } from './net.js?v=120';
+import { fetchJson } from './net.js?v=121';
 
 export function mulberry32(seed) {
   let a = seed >>> 0;
