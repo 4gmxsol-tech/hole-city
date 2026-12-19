@@ -186,7 +186,6 @@ export class City {
   tex(t) { this.textures.add(t); return t; }
 
   build(level, rng, opts = {}) {
-    this.dispose();
     this.low = !!opts.low;
     const cfg = level.city || {};
     const B = cfg.block || 22;
@@ -197,6 +196,7 @@ export class City {
     const propDensity = cfg.props ?? 1.1;
     const parkChance = cfg.parkBlocks ?? 0.12;
     const district = level.district || 'suburb';
+    this.district = district;
     this.palette = PALETTES[cfg.palette] || PALETTES.day;
 
     this.group = new THREE.Group();
@@ -642,6 +642,33 @@ export class City {
       this.driving.push(obj);
     }
 
+    // --- weather -----------------------------------------------------------
+    // Frostfield gets falling snow. It costs one draw call and a few hundred
+    // points, it never touches gameplay, and it is the cheapest way to make a
+    // place feel like somewhere rather than a colour swap.
+    if (district === 'snow') {
+      const COUNT = this.low ? 260 : 600;
+      const pos = new Float32Array(COUNT * 3);
+      const drift = new Float32Array(COUNT);
+      for (let k = 0; k < COUNT; k++) {
+        pos[k * 3] = (rng() - 0.5) * 44;
+        pos[k * 3 + 1] = rng() * 22 + 1;
+        pos[k * 3 + 2] = (rng() - 0.5) * 44;
+        drift[k] = 0.4 + rng() * 0.9;
+      }
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+      const flake = this.flakeTexture();
+      const mat = new THREE.PointsMaterial({
+        size: 1.8, map: flake, transparent: true, opacity: 0.92, depthWrite: false,
+        sizeAttenuation: true, color: '#ffffff'
+      });
+      const points = new THREE.Points(geo, mat);
+      points.frustumCulled = false;
+      this.group.add(points);
+      this.snow = { points, geo, pos, drift, count: COUNT, span: 44, top: 23 };
+    }
+
     // --- distant skyline ---------------------------------------------------
     const silGroup = new THREE.Group();
     const silMats = this.palette.silhouettes.map((c) => this.mat(new THREE.MeshStandardMaterial({ color: c, roughness: 1, flatShading: true })));
@@ -726,11 +753,34 @@ export class City {
     return bi * this.blockZ.length + bj;
   }
 
+  /** A soft round dot for the snow, drawn once into a canvas. */
+  flakeTexture() {
+    if (this._flake) return this._flake;
+    const c = document.createElement('canvas');
+    c.width = c.height = 32;
+    const g = c.getContext('2d');
+    const grad = g.createRadialGradient(16, 16, 0, 16, 16, 16);
+    grad.addColorStop(0, 'rgba(255,255,255,1)');
+    grad.addColorStop(0.55, 'rgba(255,255,255,0.85)');
+    grad.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = grad;
+    g.fillRect(0, 0, 32, 32);
+    const tex = new THREE.CanvasTexture(c);
+    tex.needsUpdate = true;
+    this._flake = tex;
+    if (this.textures) this.textures.add(tex);
+    return tex;
+  }
+
   addObject(entry, x, z, rotY = 0, opts = {}) {
     const group = this.assets.create(entry, this.objects.length);
     const baseY = opts.y !== undefined ? opts.y : 0.17;
     if ((entry.category === 'building' || entry.category === 'house') && !group.userData.fallback && !group.userData.procedural) {
-      const tint = new THREE.Color().setHSL(BUILDING_HUES[Math.floor(Math.random() * BUILDING_HUES.length)], 0.8, 0.76);
+      const hue = BUILDING_HUES[Math.floor(Math.random() * BUILDING_HUES.length)];
+      // in the snow the roofs are under a layer of it: same variety, almost no colour
+      const tint = this.district === 'snow'
+        ? new THREE.Color().setHSL(hue, 0.16, 0.93)
+        : new THREE.Color().setHSL(hue, 0.8, 0.76);
       group.traverse((n) => {
         if (!n.isMesh) return;
         const mats = Array.isArray(n.material) ? n.material : [n.material];
@@ -775,6 +825,22 @@ export class City {
   update(dt, hole) {
     this.time += dt;
     this.respawnTraffic(dt);
+    if (this.snow) {
+      const { pos, drift, count, span, top } = this.snow;
+      // the field follows the player, so the snow is dense where it is looked at
+      this.snow.points.position.set(hole.x, 0, hole.z);
+      for (let k = 0; k < count; k++) {
+        const i3 = k * 3;
+        pos[i3 + 1] -= drift[k] * dt * 2.4;
+        pos[i3] += Math.sin(this.time * 0.7 + k) * dt * 0.35;
+        if (pos[i3 + 1] < 0.2) {
+          pos[i3 + 1] = top;
+          pos[i3] = (Math.random() - 0.5) * span;
+          pos[i3 + 2] = (Math.random() - 0.5) * span;
+        }
+      }
+      this.snow.geo.attributes.position.needsUpdate = true;
+    }
     for (const o of this.driving) {
       if (o.state !== 'idle') continue;
       const d = o.driving;
