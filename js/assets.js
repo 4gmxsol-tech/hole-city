@@ -285,34 +285,68 @@ export class Assets {
         break;
       }
       case 'carcrusher': {
-        // The machine that makes the yard: a hopper on legs, a press plate, a stack
-        // of crushed cubes beside it and a chimney. From above it is a dark block
-        // with a bright plate and a row of cubes, which nothing else looks like.
-        const steel = new THREE.MeshStandardMaterial({ color: '#7d8590', roughness: 0.75, metalness: 0.25, flatShading: true });
-        const rust = new THREE.MeshStandardMaterial({ color: c, roughness: 0.95, flatShading: true });
-        const body = new THREE.Mesh(new THREE.BoxGeometry(4.6, 4.2, 4.0), steel);
-        body.position.y = 4.6; body.castShadow = true; g.add(body);
-        const hopper = new THREE.Mesh(new THREE.CylinderGeometry(2.9, 1.9, 2.2, 4), rust);
-        hopper.rotation.y = Math.PI / 4; hopper.position.y = 7.8; hopper.castShadow = true; g.add(hopper);
-        const plate = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.5, 3.0),
-          new THREE.MeshStandardMaterial({ color: '#e8c34a', roughness: 0.6, metalness: 0.3 }));
-        plate.position.y = 2.5; g.add(plate);
-        for (const sx of [-1.7, 1.7]) for (const sz of [-1.5, 1.5]) {
-          const leg = new THREE.Mesh(new THREE.BoxGeometry(0.5, 2.4, 0.5), steel);
-          leg.position.set(sx, 1.2, sz); g.add(leg);
+        // The crusher, built for the fixed play camera: a tall rust-red press tower
+        // with a wide funnel mouth, a yellow ram frame standing over it, a car perched
+        // at the lip, a skip ramp climbing to the mouth and a tower of crushed cubes
+        // beside it. Tall and rust-red is the point: it is the only warm-red tower in
+        // the game, and the funnel plus the car on the ramp make it a crusher rather
+        // than another water tower.
+        const body = new THREE.MeshStandardMaterial({ color: '#b4552f', roughness: 0.9, flatShading: true });
+        const dark = new THREE.MeshStandardMaterial({ color: '#3c424b', roughness: 0.85, flatShading: true });
+        const steel = new THREE.MeshStandardMaterial({ color: '#8a929c', roughness: 0.7, metalness: 0.3, flatShading: true });
+        const hazard = new THREE.MeshStandardMaterial({ color: '#e8c34a', roughness: 0.55, metalness: 0.3 });
+        const concrete = new THREE.MeshStandardMaterial({ color: '#9aa0a6', roughness: 0.95, flatShading: true });
+        const plinth = new THREE.Mesh(new THREE.BoxGeometry(5.2, 0.8, 4.6), concrete);
+        plinth.position.y = 0.4; plinth.receiveShadow = true; g.add(plinth);
+        const tower = new THREE.Mesh(new THREE.BoxGeometry(3.2, 6.6, 3.0), body);
+        tower.position.y = 4.1; tower.castShadow = true; g.add(tower);
+        for (const sx of [-1.0, 1.0]) {
+          const rib = new THREE.Mesh(new THREE.BoxGeometry(0.34, 6.4, 0.3), steel);
+          rib.position.set(sx, 4.1, 1.55); g.add(rib);
         }
-        const stack = new THREE.Group();
-        for (let k = 0; k < 5; k++) {
-          const cube = new THREE.Mesh(new THREE.BoxGeometry(1.7, 1.1, 1.5),
-            new THREE.MeshStandardMaterial({ color: k % 2 ? '#b8643c' : '#5f7f96', roughness: 0.9, flatShading: true }));
-          cube.position.set(0, 0.55 + k * 1.15, 0);
-          cube.rotation.y = (k % 2) * 0.16;
-          cube.castShadow = true; stack.add(cube);
+        const band = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.7, 3.2), hazard);
+        band.position.y = 1.5; g.add(band);
+        const band2 = new THREE.Mesh(new THREE.BoxGeometry(3.35, 0.35, 3.15), hazard);
+        band2.position.y = 6.6; g.add(band2);
+        const funnel = new THREE.Mesh(new THREE.CylinderGeometry(3.0, 1.7, 2.2, 4), body);
+        funnel.rotation.y = Math.PI / 4; funnel.position.y = 8.5; funnel.castShadow = true; g.add(funnel);
+        const mouth = new THREE.Mesh(new THREE.CylinderGeometry(1.75, 1.75, 0.4, 4), dark);
+        mouth.rotation.y = Math.PI / 4; mouth.position.y = 9.4; g.add(mouth);
+        for (const sx of [-1.5, 1.5]) {
+          const post = new THREE.Mesh(new THREE.BoxGeometry(0.3, 2.4, 0.3), hazard);
+          post.position.set(sx, 11.0, 0); post.castShadow = true; g.add(post);
         }
-        stack.position.set(3.6, 0, 0.4); g.add(stack);
-        const chimney = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.65, 9.0, 10), rust);
-        chimney.position.set(-2.9, 4.5, -0.6); chimney.castShadow = true; g.add(chimney);
-        g.userData.height = 12.0;
+        const beam = new THREE.Mesh(new THREE.BoxGeometry(3.6, 0.45, 0.6), hazard);
+        beam.position.y = 12.2; beam.castShadow = true; g.add(beam);
+        const car = new THREE.Group();
+        const carMat = new THREE.MeshStandardMaterial({ color: '#4f7fa8', roughness: 0.8, flatShading: true });
+        const carBody = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.75, 1.3), carMat);
+        carBody.position.y = 0.55; carBody.castShadow = true; car.add(carBody);
+        const cab = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.6, 1.15), carMat);
+        cab.position.set(-0.2, 1.2, 0); car.add(cab);
+        car.position.set(0.35, 9.75, 0.15); car.rotation.set(0.1, 0.3, 0.42); g.add(car);
+        const ramp = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.3, 6.4), steel);
+        ramp.position.set(0.2, 4.3, 3.1); ramp.rotation.x = 1.12; ramp.castShadow = true; g.add(ramp);
+        for (const side of [-1, 1]) {
+          const rail = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.45, 6.4), hazard);
+          rail.position.set(0.2 + side * 0.9, 4.52, 3.1); rail.rotation.x = 1.12; g.add(rail);
+        }
+        const car2 = new THREE.Group();
+        const car2Mat = new THREE.MeshStandardMaterial({ color: '#c4532f', roughness: 0.8, flatShading: true });
+        const b2 = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.7, 1.2), car2Mat); b2.position.y = 0.5; b2.castShadow = true; car2.add(b2);
+        const c2 = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.55, 1.05), car2Mat); c2.position.set(-0.15, 1.0, 0); car2.add(c2);
+        car2.position.set(0.2, 6.4, 3.6); car2.rotation.x = 1.12; g.add(car2);
+        const cubeSpots = [[-3.2, 0.2], [-3.0, 1.9], [3.1, 1.6], [2.9, -0.6], [-1.6, -2.6]];
+        cubeSpots.forEach(([cx, cz], k) => {
+          const cube = new THREE.Mesh(new THREE.BoxGeometry(1.7, 1.0, 1.5),
+            new THREE.MeshStandardMaterial({ color: ['#b8643c', '#5f7f96', '#c9b45a', '#8a5f7f', '#6f9a7a'][k], roughness: 0.9, flatShading: true }));
+          cube.position.set(cx, 0.9, cz); cube.rotation.y = (k % 2) * 0.22;
+          cube.castShadow = true; g.add(cube);
+          if (k < 2) {
+            const up = cube.clone(); up.position.y = 1.95; up.rotation.y += 0.14; g.add(up);
+          }
+        });
+        g.userData.height = 12.4;
         break;
       }
       case 'crushedcar': {
