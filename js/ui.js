@@ -41,6 +41,7 @@ const TEXT = {
     nice: 'Nice', tip1: 'Swallow everything smaller than you.', tip2: 'Chain swallows for combo points.',
     tip3: 'Grow big enough and the buildings are on the menu.', timeUp: "Time's up!",
     growFirst: 'Grow bigger first!', notEnough: 'Not enough coins', locked: 'Locked',
+    bountySpawn: 'Golden van! Catch it', bountyCaught: 'Golden van swallowed!',
     buy: 'Buy', equip: 'Equip', equipped: 'Equipped', maxed: 'MAX', upgrade: 'Upgrade',
     missions: 'Missions', missionsDone: 'All missions done today', missionReward: 'Mission reward',
     msn_swallow: 'Eat {n} things', msn_cars: 'Eat {n} cars', msn_towers: 'Swallow {n} buildings',
@@ -90,6 +91,7 @@ const TEXT = {
     nice: 'تمام', tip1: 'ابلع كل شيء أصغر منك.', tip2: 'سلسل البلع لتحصل على كومبو.',
     tip3: 'كبّر الحفرة لتبلع المباني.', timeUp: 'انتهى الوقت!',
     growFirst: 'كبّر الحفرة أولاً!', notEnough: 'لا توجد عملات كافية', locked: 'مقفل',
+    bountySpawn: 'الشاحنة الذهبية! الحقها', bountyCaught: 'بلعت الشاحنة الذهبية!',
     buy: 'شراء', equip: 'استخدام', equipped: 'مُستخدم', maxed: 'الأقصى', upgrade: 'ترقية',
     missions: 'المهام', missionsDone: 'أنجزت كل مهام اليوم', missionReward: 'مكافأة المهمة',
     msn_swallow: 'ابلع {n} شيئاً', msn_cars: 'ابلع {n} سيارة', msn_towers: 'ابلع {n} مبنى',
@@ -140,8 +142,8 @@ const AR_NAMES = {
   }
 };
 
-import { UPGRADES, SKINS, ACHIEVEMENTS } from './save.js?v=107';
-import { POWERUPS } from './powerups.js?v=107';
+import { UPGRADES, SKINS, ACHIEVEMENTS } from './save.js?v=109';
+import { POWERUPS } from './powerups.js?v=109';
 
 // Inline SVG icons: no emoji fonts, no image files, crisp at every size.
 const SVG = {

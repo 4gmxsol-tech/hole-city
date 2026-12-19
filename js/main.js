@@ -4,16 +4,16 @@
    ========================================================================== */
 
 import * as THREE from 'three';
-import { Assets } from './assets.js?v=107';
-import { City, PALETTES } from './city.js?v=107';
-import { Hole } from './hole.js?v=107';
-import { createRival, updateRival, updateRivalStolen } from './rival.js?v=107';
-import { buildStreetHazards, updateStreetHazards } from './street-hazards.js?v=107';
-import { Levels, TIERS, tierFor, tierIndex } from './levels.js?v=107';
-import { UI } from './ui.js?v=107';
-import { AudioEngine, vibrate } from './audio.js?v=107';
-import { Save } from './save.js?v=107';
-import { PowerUps, POWERUPS } from './powerups.js?v=107';
+import { Assets } from './assets.js?v=109';
+import { City, PALETTES } from './city.js?v=109';
+import { Hole } from './hole.js?v=109';
+import { createRival, updateRival, updateRivalStolen } from './rival.js?v=109';
+import { buildStreetHazards, updateStreetHazards } from './street-hazards.js?v=109';
+import { Levels, TIERS, tierFor, tierIndex } from './levels.js?v=109';
+import { UI } from './ui.js?v=109';
+import { AudioEngine, vibrate } from './audio.js?v=109';
+import { Save } from './save.js?v=109';
+import { PowerUps, POWERUPS } from './powerups.js?v=109';
 
 const START_RADIUS = 0.65;
 const RECOIL_INPUT = { x: 0, y: 0 };
@@ -729,6 +729,8 @@ class Game {
     this.shieldUsed = false; // Second Wind is one free hit PER LEVEL
     this.policeSpawned = false;
     this.finalPushShown = false;
+    this.bounty = null;
+    this.bountyDone = false;
     this.finale = null;
     this.buildingBase = 0;
     this.ensureCompass(); // the last-15-seconds beacon reuses this mesh
@@ -917,6 +919,7 @@ class Game {
     city.updateBarriers(dt);
     city.updateOcclusion(this.camera, hole);
     this.updateMarker(hole);
+    this.updateBounty(dt);
 
     // police arrive once the hole is worth chasing, and you can eat them later
     if (this.levelNumber >= 2 || this.isDaily || this.isEndless) {
@@ -1109,6 +1112,116 @@ class Game {
         }
       }
     }
+  }
+
+  // --- golden van ---------------------------------------------------------
+  /**
+   * Once a level, a gold delivery van drives down the road nearest the player and
+   * is on the map for a few seconds. It pays four times a car and a pocket of
+   * coins, so it is worth leaving the safe route for. Everything else in a level
+   * is a hazard or a chore; this is the one thing that is simply good news.
+   */
+  updateBounty(dt) {
+    if (this.state !== 'playing') return;
+    if (!this.bounty) {
+      if (this.bountyDone || this.elapsed < 8 || this.elapsed > 24) return;
+      this.spawnBounty();
+      return;
+    }
+    const b = this.bounty;
+    if (b.state !== 'idle') { this.clearBounty(); return; }
+    b.age = (b.age || 0) + dt;
+    b.x += b.vx * dt;
+    b.z += b.vz * dt;
+    b.group.position.set(b.x, b.baseY, b.z);
+    if (b.halo) {
+      b.halo.position.set(b.x, 0.24, b.z);
+      b.halo.material.opacity = 0.34 + Math.sin(b.age * 6) * 0.16;
+      b.halo.scale.setScalar(1 + Math.sin(b.age * 3.4) * 0.07);
+    }
+    const bd = this.city.bounds;
+    const out = b.x < bd.minX - 3 || b.x > bd.maxX + 3 || b.z < bd.minZ - 3 || b.z > bd.maxZ + 3;
+    if (out || b.age > 15) this.clearBounty();
+  }
+
+  spawnBounty() {
+    const city = this.city;
+    const hole = this.hole;
+    this.bountyDone = true;
+    if (this.levelNumber <= 1 && !this.isEndless) return;
+    const entry = city.assets.get('delivery') || city.assets.get('truck') || city.assets.get('car_van');
+    if (!entry || !city.layout) return;
+    const { roadX, roadZ, R } = city.layout;
+    let vertical = true, line = null, best = Infinity;
+    for (const x of roadX) {
+      const d = Math.abs(x - hole.x);
+      if (d < best) { best = d; vertical = true; line = x; }
+    }
+    for (const z of roadZ) {
+      const d = Math.abs(z - hole.z);
+      if (d < best) { best = d; vertical = false; line = z; }
+    }
+    if (line === null) return;
+    const o = city.addObject(entry, 0, 0, 0, { y: 0.11 });
+    if (!o) return;
+
+    // gold paint, so it reads as treasure from across the map
+    const gold = new THREE.Color('#ffc72e');
+    o.group.traverse((n) => {
+      if (!n.isMesh) return;
+      const mats = Array.isArray(n.material) ? n.material : [n.material];
+      const cloned = mats.map((m) => {
+        const c = m.clone();
+        if (c.color) c.color.copy(gold);
+        if (c.emissive) c.emissive = gold.clone().multiplyScalar(0.4);
+        if (c.metalness !== undefined) c.metalness = 0.65;
+        if (c.roughness !== undefined) c.roughness = 0.32;
+        city.disposables.add(c);
+        return c;
+      });
+      n.material = Array.isArray(n.material) ? cloned : cloned[0];
+    });
+
+    const dir = Math.random() < 0.5 ? 1 : -1;
+    const lane = R / 4;
+    const side = Math.random() < 0.5 ? 1 : -1;
+    const speed = 7.4;
+    o.x = vertical ? line + lane * side : hole.x - dir * 34;
+    o.z = vertical ? hole.z - dir * 34 : line + lane * side;
+    o.vx = vertical ? 0 : dir * speed;
+    o.vz = vertical ? dir * speed : 0;
+    o.group.position.set(o.x, o.baseY, o.z);
+    o.group.rotation.y = vertical ? (dir > 0 ? Math.PI : 0) : (dir > 0 ? Math.PI / 2 : -Math.PI / 2);
+    o.bounty = true;
+    o.age = 0;
+    o.req = Math.min(o.req, 1.6);
+    o.points = Math.max(140, Math.round((o.points || 20) * 4));
+    o.coins = 15;
+
+    const ringGeo = new THREE.RingGeometry(2.1, 3.0, 30);
+    const ringMat = new THREE.MeshBasicMaterial({
+      color: '#ffd54a', transparent: true, opacity: 0.45, side: THREE.DoubleSide, depthWrite: false
+    });
+    city.disposables.add(ringGeo);
+    city.disposables.add(ringMat);
+    const halo = new THREE.Mesh(ringGeo, ringMat);
+    halo.rotation.x = -Math.PI / 2;
+    halo.position.set(o.x, 0.24, o.z);
+    city.group.add(halo);
+    o.halo = halo;
+
+    this.bounty = o;
+    this.ui.toast(this.ui.t('bountySpawn'), 2200);
+    this.audio.chime();
+  }
+
+  clearBounty() {
+    const b = this.bounty;
+    this.bounty = null;
+    this.bountyDone = true;
+    if (!b) return;
+    if (b.halo) { b.halo.visible = false; if (b.halo.parent) b.halo.parent.remove(b.halo); b.halo = null; }
+    if (b.state === 'idle') { b.state = 'gone'; b.group.visible = false; }
   }
 
   checkPolice() {
@@ -1346,6 +1459,13 @@ class Game {
       this.audio.gulp(Math.min(8, this.combo));
     }
     if (mult > 1) this.audio.comboUp(mult);
+    if (o.bounty) {
+      this.effects.burst(wp, '#ffd54a', 52, 10.5, 10, 1.15);
+      this.shake = Math.max(this.shake, .72);
+      this.audio.chime();
+      this.ui.toast(this.ui.t('bountyCaught'), 2200);
+      vibrate([25, 40, 80], this.save.settings.vibration);
+    }
 
     // The marked goal tower only finishes the level when the goal is that one
     // building. With a counted building goal it must go through the count below.

@@ -124,7 +124,7 @@ Pack: https://kenney.nl/assets/city-kit-suburban - licence: CC0 1.0 (see `Licens
 
 | Item | Version | Licence | Notes |
 | --- | --- | --- | --- |
-| [Three.js](https://threejs.org) | 0.160.0 (pinned in the import map) | MIT | Loaded as ES modules from jsDelivr, not vendored |
+| [Three.js](https://threejs.org) | 0.160.0 | MIT | Vendored: `vendor/three.module.js` and `vendor/addons/`, loaded through the import map. Nothing is fetched from a CDN at runtime. |
 | GLTFLoader | three/addons 0.160.0 | MIT | Part of Three.js |
 | Game code, UI, shaders, sounds | - | original | Written for this project |
 
