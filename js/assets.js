@@ -7,7 +7,7 @@
 
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { fetchJson } from './net.js?v=129';
+import { fetchJson } from './net.js?v=130';
 
 const FALLBACK_COLORS = ['#e2725f', '#5f86d9', '#63bf8a', '#d9a95f', '#a97fd9', '#5fb8c8'];
 
@@ -225,6 +225,67 @@ export class Assets {
         const spire = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 2.0, 5), new THREE.MeshStandardMaterial({ color: '#ffd24a', emissive: '#ffd24a', emissiveIntensity: 0.9 }));
         spire.position.y = 17.4; g.add(spire);
         g.userData.height = 18.0;
+        break;
+      }
+      case 'stadium': {
+        // A bowl: a green pitch in the middle, a raised ring of stands around it,
+        // and four floodlight pylons at the corners. From above it is the only
+        // green oval in the game with a grey ring around it.
+        const standMat = new THREE.MeshStandardMaterial({ color: '#c9d3dc', roughness: 0.9, flatShading: true });
+        const seatMat = new THREE.MeshStandardMaterial({ color: c, roughness: 0.85, flatShading: true });
+        const pitchMat = new THREE.MeshStandardMaterial({ color: '#4caf50', roughness: 0.95 });
+        const lineMat = new THREE.MeshBasicMaterial({ color: '#f4fbf4' });
+        const pitch = new THREE.Mesh(new THREE.CylinderGeometry(5.6, 5.6, 0.22, 26), pitchMat);
+        pitch.position.y = 0.11; pitch.receiveShadow = true; g.add(pitch);
+        // touchlines and a centre circle, so the green reads as a pitch
+        const circle = new THREE.Mesh(new THREE.RingGeometry(1.5, 1.75, 26), lineMat);
+        circle.rotation.x = -Math.PI / 2; circle.position.y = 0.23; g.add(circle);
+        const halfway = new THREE.Mesh(new THREE.PlaneGeometry(11.0, 0.16), lineMat);
+        halfway.rotation.x = -Math.PI / 2; halfway.position.y = 0.23; g.add(halfway);
+        for (let k = 0; k < 18; k++) {
+          const a2 = (k / 18) * Math.PI * 2;
+          const block = new THREE.Mesh(new THREE.BoxGeometry(2.6, 2.1, 1.5), k % 2 ? seatMat : standMat);
+          block.position.set(Math.cos(a2) * 6.6, 1.05, Math.sin(a2) * 6.6);
+          block.rotation.y = -a2;
+          block.castShadow = true; g.add(block);
+        }
+        const rim = new THREE.Mesh(new THREE.TorusGeometry(6.7, 0.5, 6, 30), standMat);
+        rim.rotation.x = Math.PI / 2; rim.position.y = 2.2; g.add(rim);
+        for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
+          const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.22, 9.5, 6), standMat);
+          mast.position.set(sx * 7.4, 4.75, sz * 7.4); mast.castShadow = true; g.add(mast);
+          const bank = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.9, 0.3),
+            new THREE.MeshStandardMaterial({ color: '#fff8d8', emissive: '#fff2b8', emissiveIntensity: 0.9 }));
+          bank.position.set(sx * 7.4, 9.6, sz * 7.4); bank.rotation.y = Math.atan2(-sx, -sz); g.add(bank);
+        }
+        g.userData.height = 10.4;
+        break;
+      }
+      case 'floodlight': {
+        const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.26, 8.4, 6),
+          new THREE.MeshStandardMaterial({ color: c, roughness: 0.7, metalness: 0.2, flatShading: true }));
+        mast.position.y = 4.2; mast.castShadow = true; g.add(mast);
+        const head = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.7, 0.3),
+          new THREE.MeshStandardMaterial({ color: '#fff8d8', emissive: '#fff2b8', emissiveIntensity: 0.85 }));
+        head.position.y = 8.6; g.add(head);
+        const foot = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.75, 0.5, 8),
+          new THREE.MeshStandardMaterial({ color: '#8d97a2', roughness: 0.9 }));
+        foot.position.y = 0.25; g.add(foot);
+        g.userData.height = 8.9;
+        break;
+      }
+      case 'goalpost': {
+        const white = new THREE.MeshStandardMaterial({ color: c, roughness: 0.6, flatShading: true });
+        for (const sx of [-1.2, 1.2]) {
+          const post = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 2.2, 6), white);
+          post.position.set(sx, 1.1, 0); g.add(post);
+        }
+        const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 2.6, 6), white);
+        bar.rotation.z = Math.PI / 2; bar.position.y = 2.2; g.add(bar);
+        const net = new THREE.Mesh(new THREE.BoxGeometry(2.5, 1.5, 0.9),
+          new THREE.MeshStandardMaterial({ color: '#e8eef2', roughness: 1, transparent: true, opacity: 0.5 }));
+        net.position.set(0, 1.2, -0.5); g.add(net);
+        g.userData.height = 2.4;
         break;
       }
       case 'domechurch': {

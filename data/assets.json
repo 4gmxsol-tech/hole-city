@@ -1235,6 +1235,69 @@
       }
     },
     {
+      "id": "stadium",
+      "procedural": "stadium",
+      "category": "building",
+      "sizeClass": 5,
+      "footprint": 9.0,
+      "points": 340,
+      "coins": 50,
+      "rotY": 0,
+      "swallowable": true,
+      "color": "#e8eef2",
+      "fallback": {
+        "shape": "cylinder",
+        "size": [
+          9,
+          10,
+          9
+        ],
+        "color": "#e8eef2"
+      }
+    },
+    {
+      "id": "floodlight",
+      "procedural": "floodlight",
+      "category": "prop",
+      "sizeClass": 3,
+      "footprint": 3.0,
+      "points": 70,
+      "coins": 7,
+      "rotY": 0,
+      "swallowable": true,
+      "color": "#cfd8e0",
+      "fallback": {
+        "shape": "cylinder",
+        "size": [
+          3,
+          9,
+          3
+        ],
+        "color": "#cfd8e0"
+      }
+    },
+    {
+      "id": "goalpost",
+      "procedural": "goalpost",
+      "category": "prop",
+      "sizeClass": 2,
+      "footprint": 2.6,
+      "points": 20,
+      "coins": 2,
+      "rotY": 0,
+      "swallowable": true,
+      "color": "#f2f6fa",
+      "fallback": {
+        "shape": "box",
+        "size": [
+          2.6,
+          2.4,
+          0.4
+        ],
+        "color": "#f2f6fa"
+      }
+    },
+    {
       "id": "boat",
       "procedural": "boat",
       "category": "car",

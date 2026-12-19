@@ -1608,6 +1608,79 @@
         "barricades": 10,
         "street": "drag"
       }
+    },
+    {
+      "id": 44,
+      "name": "Match Day",
+      "nameAr": "يوم المباراة",
+      "district": "stadium",
+      "seed": 4444,
+      "time": 52,
+      "city": {
+        "blocksX": 4,
+        "blocksZ": 4,
+        "block": 24,
+        "road": 10,
+        "buildings": 0.5,
+        "props": 1.25,
+        "parked": 4,
+        "traffic": 2,
+        "palette": "stadium",
+        "parkBlocks": 0.12
+      },
+      "goal": {
+        "type": "objects",
+        "count": 145,
+        "icon": "dot",
+        "label": "Objects"
+      },
+      "powerups": [
+        "magnet",
+        "speed",
+        "compass"
+      ],
+      "hazards": {
+        "police": 2,
+        "barricades": 9,
+        "street": "skimmer"
+      }
+    },
+    {
+      "id": 45,
+      "name": "Under the Lights",
+      "nameAr": "تحت الأضواء",
+      "district": "stadium",
+      "seed": 4545,
+      "time": 64,
+      "city": {
+        "blocksX": 5,
+        "blocksZ": 5,
+        "block": 22,
+        "road": 9,
+        "buildings": 0.55,
+        "props": 1.3,
+        "parked": 4,
+        "traffic": 2,
+        "palette": "stadium",
+        "parkBlocks": 0.12
+      },
+      "goal": {
+        "type": "landmark",
+        "count": 0,
+        "icon": "tower",
+        "label": "The stadium"
+      },
+      "powerups": [
+        "magnet",
+        "speed",
+        "freeze",
+        "compass"
+      ],
+      "hazards": {
+        "police": 3,
+        "barricades": 10,
+        "street": "clock"
+      }
     }
   ],
   "generator": {
