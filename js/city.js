@@ -107,6 +107,13 @@ export const PALETTES = {
     hemiSky: '#e8eef2', hemiGround: '#6b6152', hemi: 1.02, sun: 1.4, sunColor: '#ffe4bc', ambient: 0.48,
     silhouettes: ['#a9b0b6', '#bcc2c7', '#96a0a6']
   },
+  prison: {
+    sky: '#dbe7ef', skyTop: '#b9cfdd', ground: '#b0a48c', grass: '#9aa06a',
+    paving: '#c4bcae', pavingAlt: '#b3ab9d', road: '#4a4a4c', line: '#efe7cf',
+    water: '#5f8fa6', curb: '#a89f90',
+    hemiSky: '#f0f4f8', hemiGround: '#7f7861', hemi: 1.06, sun: 1.44, sunColor: '#ffefd2', ambient: 0.5,
+    silhouettes: ['#b4b8b6', '#c6c9c5', '#9fa5a3']
+  },
   hospital: {
     sky: '#cfeaf7', skyTop: '#a8d6ea', ground: '#a9b59a', grass: '#8fc47a',
     paving: '#e3e8ea', pavingAlt: '#d3dadd', road: '#565d66', line: '#f6fbfd',
@@ -141,7 +148,8 @@ const BUILDING_POOLS = {
   stadium: ['tower_c', 'tower_f', 'house_b', 'house_c', 'tower_a'],
   plant: ['house_b', 'tower_f', 'tower_c', 'house_c'],
   yard: ['house_b', 'house_c', 'villa_d', 'tower_c'],
-  hospital: ['tower_c', 'house_b', 'house_c', 'tower_f', 'villa_d']
+  hospital: ['tower_c', 'house_b', 'house_c', 'tower_f', 'villa_d'],
+  prison: ['house_b', 'tower_c', 'house_c', 'villa_d']
 };
 
 const PROP_POOL = ['cone', 'cone', 'cone', 'sign_stop', 'rock_small', 'bush', 'flower', 'flower', 'bench', 'planter', 'lamp', 'dumpster', 'traffic_light', 'barrier', 'tree_small', 'tree_pine', 'bush_large'];
@@ -166,7 +174,8 @@ const SMALL_FOOD = {
   stadium: ['cone', 'cone', 'sign_stop', 'rock_small', 'trashbag', 'flower', 'goalpost', 'cone'],
   plant: ['rock_small', 'rock_small', 'coalpile', 'coalpile', 'crate', 'barrel', 'cone', 'trashbag'],
   yard: ['tyrestack', 'tyrestack', 'crushedcar', 'cone', 'rock_small', 'crate', 'barrel', 'tyrestack'],
-  hospital: ['flower', 'flower', 'crate', 'cone', 'hydrant', 'trashbag', 'rock_small', 'bench']
+  hospital: ['flower', 'flower', 'crate', 'cone', 'hydrant', 'trashbag', 'rock_small', 'bench'],
+  prison: ['rock_small', 'crate', 'cone', 'trashbag', 'barrel', 'rock_small', 'hydrant', 'cone']
 };
 const SMALL_FOOD_SHARE = 0.47;   // matches the old shared pool: 8 of 17 entries
 // Every place can still put down any piece of street furniture, so the size-2 mix
@@ -189,7 +198,8 @@ const FURNITURE_FAVOURITES = {
   stadium: ['bench', 'floodlight', 'bench', 'planter', 'traffic_light', 'lamp'],
   plant: ['barrier', 'pipe', 'pipe', 'dumpster', 'lamp', 'traffic_light', 'planter'],
   yard: ['crushedcar', 'crushedcar', 'dumpster', 'barrier', 'tyrestack', 'lamp'],
-  hospital: ['bench', 'ambulance', 'planter', 'lamp', 'hydrant', 'bench']
+  hospital: ['bench', 'ambulance', 'planter', 'lamp', 'hydrant', 'bench'],
+  prison: ['barrier', 'lamp', 'dumpster', 'barrier', 'bench']
 };
 const DISTRICT_FURNITURE = {};
 for (const [k, favs] of Object.entries(FURNITURE_FAVOURITES)) DISTRICT_FURNITURE[k] = FURNITURE_BASE.concat(favs);
@@ -524,7 +534,7 @@ export class City {
     // One signature building per place, on the block farthest from the start so a
     // player meets it as they work up the map. It takes the place of a corner
     // building rather than being added on top, so counts and goals do not move.
-    const LANDMARKS = { harbor: 'crane', sunset: 'lighthouse', downtown: 'clocktower', night: 'neonsign', airport: 'controltower', site: 'towercrane', snow: 'snowman', fair: 'ferriswheel', depot: 'watertower', canal: 'domechurch', stadium: 'stadium', plant: 'coolingtower', yard: 'carcrusher', hospital: 'hospital' };
+    const LANDMARKS = { harbor: 'crane', sunset: 'lighthouse', downtown: 'clocktower', night: 'neonsign', airport: 'controltower', site: 'towercrane', snow: 'snowman', fair: 'ferriswheel', depot: 'watertower', canal: 'domechurch', stadium: 'stadium', plant: 'coolingtower', yard: 'carcrusher', hospital: 'hospital', prison: 'prison' };
     const landmarkEntry = this.assets.get(LANDMARKS[district]);
     let lmX = -1, lmZ = -1, lmBest = -1, lmSlot = null;
     if (landmarkEntry) {

@@ -81,7 +81,7 @@ One finger is enough. The game is portrait-first but plays in landscape and on d
   teaching beat in the game and it happens by playing, not by reading.
 
 ### Levels and goals
-- 51 hand-tuned levels in `data/levels.json` (each one shortens the clock, adds a
+- 53 hand-tuned levels in `data/levels.json` (each one shortens the clock, adds a
   cruiser or a barricade, or grows the map), then an endless seeded generator
   (districts: suburb, downtown, park, sunset, night, harbor).
 - Goal types: objects, cars, reach a size tier, points, swallow N towers.
@@ -138,7 +138,7 @@ hole-city/
 │   └── powerups.js         magnet, speed, freeze, lightning, compass
 ├── assets/models/          38 CC0 GLB files (Kenney), one folder per kit
 ├── data/assets.json        asset manifest (size class, points, fallback...)
-├── data/levels.json        51 hand-tuned levels + generator parameters
+├── data/levels.json        53 hand-tuned levels + generator parameters
 ├── CREDITS.md              every asset: file, author, licence
 └── README.md
 ```

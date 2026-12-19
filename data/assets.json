@@ -1674,6 +1674,27 @@
         ],
         "color": "#f2f6f8"
       }
+    },
+    {
+      "id": "prison",
+      "procedural": "prison",
+      "category": "building",
+      "sizeClass": 5,
+      "footprint": 11.0,
+      "points": 340,
+      "coins": 50,
+      "rotY": 0,
+      "swallowable": true,
+      "color": "#b3ada0",
+      "fallback": {
+        "shape": "box",
+        "size": [
+          11,
+          7.4,
+          11
+        ],
+        "color": "#b3ada0"
+      }
     }
   ]
 }

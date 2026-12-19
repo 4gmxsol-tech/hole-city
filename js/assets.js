@@ -430,6 +430,65 @@ export class Assets {
         g.userData.height = 2.1;
         break;
       }
+      case 'prison': {
+        // A prison, built for the camera that looks straight down: a square concrete
+        // perimeter wall with a watchtower at each corner, a cell block inside it and a
+        // striped gate on the front. From above the shape is a grey ring with four
+        // towers on it, which nothing else in the game has.
+        const wallMat = new THREE.MeshStandardMaterial({ color: '#b3ada0', roughness: 0.95, flatShading: true });
+        const capMat = new THREE.MeshStandardMaterial({ color: '#8d887d', roughness: 0.95, flatShading: true });
+        const blockMat = new THREE.MeshStandardMaterial({ color: '#cfc9bd', roughness: 0.9, flatShading: true });
+        const darkMat = new THREE.MeshStandardMaterial({ color: '#3b4148', roughness: 0.85, flatShading: true });
+        const steel = new THREE.MeshStandardMaterial({ color: '#8a929c', roughness: 0.7, metalness: 0.3, flatShading: true });
+        const stripe = new THREE.MeshStandardMaterial({ color: '#e8c34a', roughness: 0.6, metalness: 0.2 });
+        const R = 5.4, H = 3.0, T = 0.8;
+        // four walls, with a gap in the front one for the gate
+        const walls = [[0, -R, 2 * R, T], [0, R, 2 * R, T], [-R, 0, T, 2 * R - T], [R, 0, T, 2 * R - T]];
+        walls.forEach(([wx, wz, sx, sz]) => {
+          const w = new THREE.Mesh(new THREE.BoxGeometry(sx, H, sz), wallMat);
+          w.position.set(wx, H / 2, wz); w.castShadow = true; w.receiveShadow = true; g.add(w);
+          const cap = new THREE.Mesh(new THREE.BoxGeometry(sx + 0.18, 0.22, sz + 0.18), capMat);
+          cap.position.set(wx, H + 0.11, wz); g.add(cap);
+        });
+        // the gate: two pillars, a lintel and a striped arm across the opening
+        for (const sx of [-1.5, 1.5]) {
+          const pil = new THREE.Mesh(new THREE.BoxGeometry(0.9, 3.6, 1.0), capMat);
+          pil.position.set(sx, 1.8, R); pil.castShadow = true; g.add(pil);
+        }
+        const lintel = new THREE.Mesh(new THREE.BoxGeometry(3.9, 0.6, 1.0), capMat);
+        lintel.position.set(0, 3.9, R); g.add(lintel);
+        const arm = new THREE.Mesh(new THREE.BoxGeometry(3.0, 0.3, 0.3), stripe);
+        arm.position.set(0, 2.6, R + 0.2); g.add(arm);
+        // a watchtower at each corner: post, cabin, dark window band, red light
+        for (const sx of [-R, R]) for (const sz of [-R, R]) {
+          const post = new THREE.Mesh(new THREE.BoxGeometry(1.3, 5.2, 1.3), wallMat);
+          post.position.set(sx, 2.6, sz); post.castShadow = true; g.add(post);
+          const cabin = new THREE.Mesh(new THREE.BoxGeometry(2.3, 1.5, 2.3), blockMat);
+          cabin.position.set(sx, 5.9, sz); cabin.castShadow = true; g.add(cabin);
+          const glass = new THREE.Mesh(new THREE.BoxGeometry(2.36, 0.8, 2.36), darkMat);
+          glass.position.set(sx, 6.0, sz); g.add(glass);
+          const roof = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.24, 2.6), capMat);
+          roof.position.set(sx, 6.75, sz); g.add(roof);
+          const lamp = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.5, 8), stripe);
+          lamp.position.set(sx, 7.1, sz); g.add(lamp);
+        }
+        // the cell block inside, with a row of barred windows on the long side
+        const block = new THREE.Mesh(new THREE.BoxGeometry(5.6, 3.2, 3.6), blockMat);
+        block.position.set(0, 1.6, -1.0); block.castShadow = true; g.add(block);
+        const roofSlab = new THREE.Mesh(new THREE.BoxGeometry(5.9, 0.25, 3.9), capMat);
+        roofSlab.position.set(0, 3.3, -1.0); g.add(roofSlab);
+        for (let k = -2; k <= 2; k++) {
+          const win = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.75, 0.12), darkMat);
+          win.position.set(k * 1.0, 2.1, 0.82); g.add(win);
+        }
+        // a floodlight mast in the yard, so the compound is lit from above
+        const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.2, 5.0, 8), steel);
+        mast.position.set(3.0, 2.5, 2.6); g.add(mast);
+        const head = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.4, 0.6), steel);
+        head.position.set(3.0, 5.1, 2.6); g.add(head);
+        g.userData.height = 7.4;
+        break;
+      }
       case 'stadium': {
         // A bowl: a green pitch in the middle, a raised ring of stands around it,
         // and four floodlight pylons at the corners. From above it is the only

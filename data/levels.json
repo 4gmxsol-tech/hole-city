@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "handTunedCount": 51,
+  "handTunedCount": 53,
   "levels": [
     {
       "id": 1,
@@ -1899,6 +1899,79 @@
         "police": 3,
         "barricades": 10,
         "street": "gate"
+      }
+    },
+    {
+      "id": 52,
+      "name": "Lockdown",
+      "nameAr": "إغلاق شامل",
+      "district": "prison",
+      "seed": 5252,
+      "time": 52,
+      "city": {
+        "blocksX": 4,
+        "blocksZ": 4,
+        "block": 24,
+        "road": 10,
+        "buildings": 0.45,
+        "props": 1.3,
+        "parked": 4,
+        "traffic": 2,
+        "palette": "prison",
+        "parkBlocks": 0.1
+      },
+      "goal": {
+        "type": "objects",
+        "count": 75,
+        "icon": "dot",
+        "label": "Objects"
+      },
+      "powerups": [
+        "magnet",
+        "speed",
+        "freeze"
+      ],
+      "hazards": {
+        "police": 3,
+        "barricades": 10,
+        "street": "gate"
+      }
+    },
+    {
+      "id": 53,
+      "name": "Breakout",
+      "nameAr": "الهروب",
+      "district": "prison",
+      "seed": 5353,
+      "time": 64,
+      "city": {
+        "blocksX": 5,
+        "blocksZ": 5,
+        "block": 22,
+        "road": 9,
+        "buildings": 0.5,
+        "props": 1.35,
+        "parked": 4,
+        "traffic": 2,
+        "palette": "prison",
+        "parkBlocks": 0.1
+      },
+      "goal": {
+        "type": "landmark",
+        "count": 0,
+        "icon": "tower",
+        "label": "The prison"
+      },
+      "powerups": [
+        "magnet",
+        "speed",
+        "freeze",
+        "compass"
+      ],
+      "hazards": {
+        "police": 4,
+        "barricades": 11,
+        "street": "snatcher"
       }
     }
   ],
