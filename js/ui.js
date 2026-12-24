@@ -333,7 +333,7 @@ export class UI {
     const count = document.getElementById('goal-count');
     const fill = document.getElementById('goal-fill');
     if (icon) icon.innerHTML = SVG[ICONS[goal.icon] || 'dot'] || SVG.dot;
-    if (label) label.textContent = this.goalLabel(goal);
+    if (label) label.textContent = goal && goal.landmarkId ? this.landmarkLabel(goal.landmarkId) : this.goalLabel(goal);
     const v = Math.min(value, total);
     if (count) count.textContent = this.count(v, total);
     if (fill) fill.style.width = Math.min(100, (v / Math.max(1, total)) * 100) + '%';
@@ -510,6 +510,15 @@ export class UI {
   }
 
   /** The goal pill's words. */
+  /** The landmark's own name for the goal pill, in the current language, without
+      the exclamation mark the swallow toast uses. The Arabic HUD used to say only
+      "the landmark", which lost the one instruction the level gives. */
+  landmarkLabel(id) {
+    if (!id) return '';
+    const s = this.t(`landmark_${id}`);
+    return (s || '').replace(/[!]+$/, '').trim();
+  }
+
   goalLabel(goal) {
     if (this.lang !== 'ar' || !goal) return goal ? (goal.label || '') : '';
     return AR_NAMES.goal[goal.type] || goal.label || '';

@@ -1835,7 +1835,15 @@ class Game {
       mode: this.isDaily,
       stars: this.isDaily ? 0 : this.save.levelStars(this.levelNumber),
       time: this.timeLeft,
-      goal: { ...g, label: g.type === 'size' ? (this.ui.lang === 'ar' ? 'كبّر الحفرة' : `Reach ${TIERS[g.tier]?.name || 'Large'}`) : this.ui.goalLabel(g) },
+      goal: {
+        ...g,
+        landmarkId: g.type === 'landmark' && this.city.landmark ? this.city.landmark.id : null,
+        label: g.type === 'size'
+          ? (this.ui.lang === 'ar' ? 'كبّر الحفرة' : `Reach ${TIERS[g.tier]?.name || 'Large'}`)
+          : g.type === 'landmark' && this.city.landmark
+            ? this.ui.landmarkLabel(this.city.landmark.id)
+            : this.ui.goalLabel(g)
+      },
       goalValue: g.type === 'size' ? val * 100 : val,
       goalTotal: g.type === 'size' ? 100 : total,
       tier: tier.name,
